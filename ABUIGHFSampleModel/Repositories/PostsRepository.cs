@@ -1,0 +1,127 @@
+﻿using System.Linq;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using AB.Data.Model;
+using AB.UIGHFSample.Model.Entity;
+using System;
+
+namespace AB.UIGHFSample.Model
+{
+    public class PostsRepository : GenericDataLoggedRepository<posts, ABUIGHFSampleModel>
+    {
+        public PostsRepository() : base() { }
+
+        public override void Add(params posts[] items)
+        {
+            base.Add(items);
+
+            foreach(posts item in items)
+            {
+                postsadditionals postsadditionals = new postsadditionals();
+                postsadditionals.posts_id = item.posts_id;
+                postsadditionals.postsadditionals_note = null;
+                BaseModel.PostsAdditionals.Add(postsadditionals);
+            }
+        }
+
+        public override void Remove(params posts[] items)
+        {
+            foreach (posts item in items)
+            {
+                BaseModel.PostsAdditionals.Remove(BaseModel.PostsAdditionals.Find(item.posts_id));
+            }
+
+            base.Remove(items);
+        }
+
+        public override bool CanAdd(ref string[] errors, params posts[] items)
+        {
+            errors = new string[] { };
+
+            bool ret = base.CanAdd(ref errors, items);
+            if (!ret)
+                return ret;
+
+            foreach (posts item in items)
+            {
+                if (BaseModel.Blogs.List(r => r.blogs_id == item.blogs_id).Count <= 0)
+                {
+                    ret = false;
+                    errors = errors.Concat(new string[] { "A Blog must be selected." }).ToArray();
+                }
+                
+                if (String.IsNullOrEmpty(item.posts_title))
+                {
+                    ret = false;
+                    errors = errors.Concat(new string[] { "Post title can not be null or empty." }).ToArray();
+                }
+
+                if (ret)
+                {
+                    if (List(r => r.blogs_id == item.blogs_id && r.posts_title == item.posts_title).Count() > 0)
+                    {
+                        ret = false;
+                        errors = errors.Concat(new string[] { "Post already inserted." }).ToArray();
+                    }
+                }
+
+                if (!ret)
+                    break;
+            }
+
+            return ret;
+        }
+
+        public override bool CanUpdate(ref string[] errors, params posts[] items)
+        {
+            errors = new string[] { };
+
+            bool ret = base.CanUpdate(ref errors, items);
+            if (!ret)
+                return ret;
+
+            foreach (posts item in items)
+            {
+                if (BaseModel.Blogs.List(r => r.blogs_id == item.blogs_id).Count <= 0)
+                {
+                    ret = false;
+                    errors = errors.Concat(new string[] { "A Blog must be selected." }).ToArray();
+                }
+
+                if (String.IsNullOrEmpty(item.posts_title))
+                {
+                    ret = false;
+                    errors = errors.Concat(new string[] { "Post title can not be null or empty." }).ToArray();
+                }
+
+                if (ret)
+                {
+                    if (List(r => r.blogs_id == item.blogs_id && r.posts_id != item.posts_id && r.posts_title == item.posts_title).Count() > 0)
+                    {
+                        ret = false;
+                        errors = errors.Concat(new string[] { "Post already inserted." }).ToArray();
+                    }
+                }
+
+                if (!ret)
+                    break;
+            }
+
+            return ret;
+        }
+
+        public override bool CanRemove(bool checkForeingKeys, ref string[] errors, params posts[] items)
+        {
+            errors = new string[] { };
+
+            List<string> excludedForeingKeys = new List<string>()
+            {
+                "postsadditionals"    
+            };
+
+            return base.CanRemove(checkForeingKeys, excludedForeingKeys.ToArray(), ref errors, items);
+        }
+
+    }
+
+}

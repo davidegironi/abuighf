@@ -1,0 +1,690 @@
+﻿#region License
+// Copyright (c) 2014 AvioBrain
+//                    Davide Gironi
+//
+// Please refer to LICENSE file for licensing information.
+#endregion
+
+using System;
+using System.Drawing;
+using System.Reflection;
+using System.Threading;
+using System.Windows.Forms;
+using AB.DataConcurrencyHelper;
+using AB.License;
+using AB.Permissions;
+using AB.Settings;
+using AB.UserLogin;
+
+namespace AB.UI.GHF
+{
+    public class ABUIGHFApplication
+    {
+        /// <summary>
+        /// Setup the Application
+        /// </summary>
+        public struct ABUIGHFApplicationConfig
+        {
+            /// <summary>
+            /// License levels
+            /// </summary>
+            public enum LicenseLevel { Disabled, Warning, Block };
+
+            /// <summary>
+            /// Permissions levels
+            /// </summary>
+            public enum PermissionsLevel { Disabled, Form, FormTab, FormTabButton };
+
+            /// <summary>
+            /// License level
+            /// </summary>
+            public LicenseLevel licenseLevel;
+            
+            /// <summary>
+            /// Global Permissions level
+            /// </summary>
+            public PermissionsLevel permissionsLevel;
+
+            /// <summary>
+            /// Global Permissions connection string
+            /// </summary>
+            public string permissionsConnectionString;
+
+            /// <summary>
+            /// Global Settings enabler
+            /// </summary>
+            public bool isSettingsEnabled;
+
+            /// <summary>
+            /// Global Settings connection string
+            /// </summary>
+            public string settingsConnectionString;
+
+            /// <summary>
+            /// Global Data Concurrency Helper enabler
+            /// </summary>
+            public bool isConcurrecyHelperEnabled;
+
+            /// <summary>
+            /// Tab Elements default Data Concurrency Helper enabler
+            /// </summary>
+            public bool defaultConcurrecyHelperEnabled;
+
+            /// <summary>
+            /// Tab Elements default Data Concurrency Helper is blocking
+            /// </summary>
+            public bool defaultConcurrecyHelperIsBlocking;
+
+            /// <summary>
+            /// Global Concurrency Helper connection string
+            /// </summary>
+            public string concurrecyHelperConnectionString;
+
+            /// <summary>
+            /// Tab Elements default data consistency check on save
+            /// </summary>
+            public bool defaultConsistencyCheckOnSave;
+
+            /// <summary>
+            /// Global UserLogin filename
+            /// </summary>
+            public string userLoginPath;
+
+            /// <summary>
+            /// Global UserLogin parameters
+            /// </summary>
+            public object[] userLoginArgs;
+
+            /// <summary>
+            /// First form to be loaded
+            /// </summary>
+            public Type entryFormType;
+
+            /// <summary>
+            /// First form constructor parameter
+            /// </summary>
+            public object[] entryFormParameters;
+
+            /// <summary>
+            /// Display the splash screen on first Run
+            /// </summary>
+            public bool displaySplashScreen;
+
+            /// <summary>
+            /// Enable or disable the custom exception handler
+            /// </summary>
+            public bool isStackTracerEnabled;
+
+            /// <summary>
+            /// Enable or disable the custom exception handler sender
+            /// </summary>
+            public bool isStackTracerSenderEnabled;
+
+            /// <summary>
+            /// Alternative sender email
+            /// </summary>
+            public string stackTracerSenderMail;
+
+            /// <summary>
+            /// URI of the sender api
+            /// </summary>
+            public string stackTracerSenderURI;
+
+            /// <summary>
+            /// Sign seed for the sender service token
+            /// </summary>
+            public string stackTracerSenderSignSeed;
+
+            /// <summary>
+            /// Sender of the exception handler
+            /// </summary>
+            public string stackTracerSenderFrom;
+
+            /// <summary>
+            /// Application Web link
+            /// </summary>
+            public string appWeblink;
+
+            /// <summary>
+            /// About page logo
+            /// </summary>
+            public Image aboutLogo;
+
+            /// <summary>
+            /// SplashScreen page logo
+            /// </summary>
+            public Image splashScreenLogo;
+
+            /// <summary>
+            /// Global loggerEvents enabler
+            /// </summary>
+            public bool isLoggerEventsEnabled;
+
+            /// <summary>
+            /// Global loggerEvents Connection string
+            /// </summary>
+            public string loggerEventsConnectionString;
+
+            /// <summary>
+            /// Global loggerSQL enabler
+            /// </summary>
+            public bool isLoggerSQLEnabled;
+
+            /// <summary>
+            /// Global loggerSQL Connection string
+            /// </summary>
+            public string loggerSQLConnectionString;
+
+            /// <summary>
+            /// Global logger Expiration Date
+            /// </summary>
+            public Nullable<DateTime> loggerExpirationDate;
+
+            /// <summary>
+            /// Initialized the Application Configuration
+            /// </summary>
+            /// <param name="licenseLevel"></param>
+            /// <param name="permissionsLevel"></param>
+            /// <param name="permissionsConnectionString"></param>
+            /// <param name="isSettingsEnabled"></param>
+            /// <param name="settingsConnectionString"></param>
+            /// <param name="isConcurrecyHelperEnabled"></param>
+            /// <param name="defaultConcurrecyHelperEnabled"></param>
+            /// <param name="defaultConcurrecyHelperIsBlocking"></param>
+            /// <param name="concurrecyHelperConnectionString"></param>
+            /// <param name="defaultConsistencyCheckOnSave"></param>
+            /// <param name="userLoginPath"></param>
+            /// <param name="userLoginArgs"></param>
+            /// <param name="entryFormType"></param>
+            /// <param name="entryFormParameters"></param>
+            /// <param name="displaySplashScreen"></param>
+            /// <param name="isStackTracerEnabled"></param>
+            /// <param name="isStackTracerSenderEnabled"></param>
+            /// <param name="stackTracerSenderMail"></param>
+            /// <param name="stackTracerSenderURI"></param>
+            /// <param name="stackTracerSenderSignSeed"></param>
+            /// <param name="stackTracerSenderFrom"></param>
+            /// <param name="appWeblink"></param>
+            /// <param name="aboutLogo"></param>
+            /// <param name="splashScreenLogo"></param>
+            /// <param name="isLoggerEventsEnabled"></param>
+            /// <param name="loggerEventsConnectionString"></param>
+            /// <param name="isLoggerSQLEnabled"></param>
+            /// <param name="loggerSQLConnectionString"></param>
+            /// <param name="loggerExpirationDate"></param>
+            public ABUIGHFApplicationConfig(
+                LicenseLevel licenseLevel,
+                PermissionsLevel permissionsLevel,
+                string permissionsConnectionString,
+                bool isSettingsEnabled,
+                string settingsConnectionString,
+                bool isConcurrecyHelperEnabled,
+                bool defaultConcurrecyHelperEnabled,
+                bool defaultConcurrecyHelperIsBlocking,
+                string concurrecyHelperConnectionString,
+                bool defaultConsistencyCheckOnSave,
+                string userLoginPath,
+                object[] userLoginArgs,
+                Type entryFormType,
+                object[] entryFormParameters,
+                bool displaySplashScreen,
+                bool isStackTracerEnabled,
+                bool isStackTracerSenderEnabled,
+                string stackTracerSenderMail,
+                string stackTracerSenderURI,
+                string stackTracerSenderSignSeed,
+                string stackTracerSenderFrom,
+                string appWeblink,
+                Image aboutLogo,
+                Image splashScreenLogo,
+                bool isLoggerEventsEnabled,
+                string loggerEventsConnectionString,
+                bool isLoggerSQLEnabled,
+                string loggerSQLConnectionString,
+                Nullable<DateTime> loggerExpirationDate)
+            {
+                this.licenseLevel = licenseLevel;
+                this.permissionsLevel = permissionsLevel;
+                this.permissionsConnectionString = permissionsConnectionString;
+                this.isSettingsEnabled = isSettingsEnabled;
+                this.settingsConnectionString = settingsConnectionString;
+                this.isConcurrecyHelperEnabled = isConcurrecyHelperEnabled;
+                this.defaultConcurrecyHelperEnabled = defaultConcurrecyHelperEnabled;
+                this.defaultConcurrecyHelperIsBlocking = defaultConcurrecyHelperIsBlocking;
+                this.concurrecyHelperConnectionString = concurrecyHelperConnectionString;
+                this.defaultConsistencyCheckOnSave = defaultConsistencyCheckOnSave;
+                this.userLoginPath = userLoginPath;
+                this.userLoginArgs = userLoginArgs;
+                this.entryFormType = entryFormType;
+                this.entryFormParameters = entryFormParameters;
+                this.displaySplashScreen = displaySplashScreen;
+                this.isStackTracerEnabled = isStackTracerEnabled;
+                this.isStackTracerSenderEnabled = isStackTracerSenderEnabled;
+                this.stackTracerSenderMail = stackTracerSenderMail;
+                this.stackTracerSenderURI = stackTracerSenderURI;
+                this.stackTracerSenderSignSeed = stackTracerSenderSignSeed;
+                this.stackTracerSenderFrom = stackTracerSenderFrom;
+                this.appWeblink = appWeblink;
+                this.aboutLogo = aboutLogo;
+                this.splashScreenLogo = splashScreenLogo;
+                this.isLoggerEventsEnabled = isLoggerEventsEnabled;
+                this.loggerEventsConnectionString = loggerEventsConnectionString;
+                this.isLoggerSQLEnabled = isLoggerSQLEnabled;
+                this.loggerSQLConnectionString = loggerSQLConnectionString;
+                this.loggerExpirationDate = loggerExpirationDate;
+            }
+        }
+        
+        /// <summary>
+        /// Check if any form is Editing
+        /// </summary>
+        public bool IsEditing { get; set; }
+
+        /// <summary>
+        /// Application Version
+        /// </summary>
+        public string AppVersion { get; private set; }
+
+        /// <summary>
+        /// Application Name
+        /// </summary>
+        public string AppName { get; private set; }
+
+        /// <summary>
+        /// Application Title
+        /// </summary>
+        public string AppTitle { get; private set; }
+
+        /// <summary>
+        /// Application Title
+        /// </summary>
+        public string AppProduct { get; private set; }
+
+        /// <summary>
+        /// Application Copyright
+        /// </summary>
+        public string AppCopyright { get; private set; }
+
+        /// <summary>
+        /// Application Company
+        /// </summary>
+        public string AppCompany { get; private set; }
+
+        /// <summary>
+        /// Application Web link
+        /// </summary>
+        public string AppWeblink { get; private set; }
+
+        /// <summary>
+        /// About page logo
+        /// </summary>
+        public Image AboutLogo { get; private set; }
+
+        /// <summary>
+        /// SplashScreen page logo
+        /// </summary>
+        public Image SplashScreenLogo { get; private set; }
+
+        /// <summary>
+        /// Get License
+        /// </summary>
+        public ABLicense License { get; private set; }
+
+        /// <summary>
+        /// Get License level
+        /// </summary>
+        public ABUIGHFApplicationConfig.LicenseLevel LicenseLevel { get; private set; }
+
+        /// <summary>
+        /// Get License filename
+        /// </summary>
+        public string LicenseFilename { get; private set; }
+
+        /// <summary>
+        /// Get License Owner
+        /// </summary>
+        public string LicenseOwner { get; private set; }
+
+        /// <summary>
+        /// Current user login
+        /// </summary>
+        public IABUserLogin UserLogin { get; private set; }
+        
+        /// <summary>
+        /// Get Permission level
+        /// </summary>
+        public ABUIGHFApplicationConfig.PermissionsLevel PermissionsLevel { get; private set; }
+
+        /// <summary>
+        /// Permissions Client that load permissions
+        /// </summary>
+        public ABPermissionsClient PermissionsClient { get; private set; }
+
+        /// <summary>
+        /// Check if Settings is enabled
+        /// </summary>
+        public bool IsSettingsEnabled { get; private set; }
+        
+        /// <summary>
+        /// Settings Client that load settings
+        /// </summary>
+        public ABSettingsClient SettingsClient { get; private set; }
+
+        /// <summary>
+        /// Check if Data Concurrency Helper is enabled
+        /// </summary>
+        public bool IsConcurrencyHelperEnabled { get; private set; }
+
+        /// <summary>
+        /// Data Concurrency Helper enabler inherited by Tab Elements
+        /// </summary>
+        public bool DefaultConcurrencyHelperEnabled { get; private set; }
+
+        /// <summary>
+        /// Data Concurrency Helper is blocking check inherited by Tab Elements
+        /// </summary>
+        public bool DefaultConcurrecyHelperIsBlocking { get; private set; }
+
+        /// <summary>
+        /// Data Concurrency Helper
+        /// </summary>
+        public ABDataConcurrencyHelper ConcurrencyHelper { get; private set; }
+
+        /// <summary>
+        /// Data consistency check On Save check inherited by Tab Elements
+        /// </summary>
+        public bool DefaultConsistencyCheckOnSave { get; private set; }
+
+        /// <summary>
+        /// Check if StackTracer is enabled
+        /// </summary>
+        public bool IsStackTracerEnabled { get; private set; }
+
+        /// <summary>
+        /// Check if StackTracer sender is enabled
+        /// </summary>
+        public bool IsStackTracerSenderEnabled { get; private set; }
+
+        /// <summary>
+        /// Email used to send exception feedback
+        /// </summary>
+        public string StackTracerSenderMail { get; private set; }
+
+        /// <summary>
+        /// Web Service used to send exception feedback
+        /// </summary>
+        public string StackTracerSenderURI { get; private set; }
+
+        /// <summary>
+        /// Web Service used to send exception feedback
+        /// </summary>
+        private string StackTracerSenderSignSeed { get; set; }
+
+        /// <summary>
+        /// Sender for the exception feedback
+        /// </summary>
+        public string StackTracerSenderFrom { get; private set; }
+
+        /// <summary>
+        /// Check if LoggerEvents is enabled
+        /// </summary>
+        public bool IsLoggerEventsEnabled { get; private set; }
+
+        /// <summary>
+        /// LoggerEvents Connection string
+        /// </summary>
+        public string LoggerEventsConnectionString { get; private set; }
+
+        /// <summary>
+        /// Check if LoggerSQL is enabled
+        /// </summary>
+        public bool IsLoggerSQLEnabled { get; private set; }
+
+        /// <summary>
+        /// LoggerSQL Connection string
+        /// </summary>
+        public string LoggerSQLConnectionString { get; private set; }
+
+        /// <summary>
+        /// Logger default Expiration Date
+        /// </summary>
+        public Nullable<DateTime> LoggerExporationDate { get; private set; }
+
+        /// <summary>
+        /// Application configuration
+        /// </summary>
+        private ABUIGHFApplicationConfig m_applicationConfig = new ABUIGHFApplicationConfig();
+
+        /// <summary>
+        /// Entry form to be loaded at Run
+        /// </summary>
+        private Type m_entryFormType = null;
+
+        /// <summary>
+        /// Entry form parameters
+        /// </summary>
+        private object[] m_entryFormParameters = null;
+
+        /// <summary>
+        /// Display splash screen on Run
+        /// </summary>
+        private bool m_displaySplashScreen = false;
+        
+        /// <summary>
+        /// Initialize
+        /// </summary>
+        /// <param name="applicationConfig"></param>
+        public ABUIGHFApplication(ABUIGHFApplicationConfig applicationConfig)
+        {
+            //set application configuration
+            m_applicationConfig = applicationConfig;
+
+            //get the current user
+            UserLogin = ABUserLoginInstantiator.CreateUserLoginInstance(applicationConfig.userLoginPath, applicationConfig.userLoginArgs);
+
+            //get app info
+            AppVersion = Assembly.GetCallingAssembly().GetName().Version.ToString();
+            AppName = Assembly.GetCallingAssembly().GetName().Name.ToString();
+            AppTitle = ((AssemblyTitleAttribute)Attribute.GetCustomAttribute(Assembly.GetCallingAssembly(), typeof(AssemblyTitleAttribute), false)).Title;
+            AppProduct = ((AssemblyProductAttribute)Attribute.GetCustomAttribute(Assembly.GetCallingAssembly(), typeof(AssemblyProductAttribute), false)).Product;
+            AppCopyright = ((AssemblyCopyrightAttribute)Attribute.GetCustomAttribute(Assembly.GetCallingAssembly(), typeof(AssemblyCopyrightAttribute), false)).Copyright;
+            AppCompany = ((AssemblyCompanyAttribute)Attribute.GetCustomAttribute(Assembly.GetCallingAssembly(), typeof(AssemblyCompanyAttribute), false)).Company;
+            AppWeblink = applicationConfig.appWeblink;
+
+            //about page logo
+            AboutLogo = applicationConfig.aboutLogo;
+
+            //splash screen logo
+            SplashScreenLogo = applicationConfig.splashScreenLogo;
+
+            //set entryForm
+            m_entryFormType = applicationConfig.entryFormType;
+            m_entryFormParameters = applicationConfig.entryFormParameters;
+
+            //set splash screen display
+            m_displaySplashScreen = applicationConfig.displaySplashScreen;
+
+            //set license level and filename
+            LicenseLevel = applicationConfig.licenseLevel;
+            LicenseFilename = Assembly.GetCallingAssembly().ManifestModule.ScopeName + ".lic";
+
+            //initialize license
+            if (LicenseLevel != ABUIGHFApplicationConfig.LicenseLevel.Disabled)
+            {
+                License = new ABLicense(LicenseFilename);
+            }
+
+            //set Permission level
+            PermissionsLevel = applicationConfig.permissionsLevel;
+
+            //initialize PermissionsClient
+            if (PermissionsLevel != ABUIGHFApplicationConfig.PermissionsLevel.Disabled)
+                PermissionsClient = new ABPermissionsClient(applicationConfig.permissionsConnectionString, UserLogin.Id, AppName);
+
+            //initialize SettingsClient
+            IsSettingsEnabled = applicationConfig.isSettingsEnabled;
+            if (IsSettingsEnabled)
+                SettingsClient = new ABSettingsClient(applicationConfig.settingsConnectionString, UserLogin.Id, UserLogin.LogUsername, AppName);
+
+            //initialize DataConcurrencyHelper
+            IsConcurrencyHelperEnabled = applicationConfig.isConcurrecyHelperEnabled;
+            DefaultConcurrencyHelperEnabled = applicationConfig.defaultConcurrecyHelperEnabled;
+            DefaultConcurrecyHelperIsBlocking = applicationConfig.defaultConcurrecyHelperIsBlocking;
+            if (DefaultConcurrencyHelperEnabled && !IsConcurrencyHelperEnabled)
+            {
+                throw new Exception("Concurrency Helper may not be disabled globally and enabled on elements.");
+            }
+            if (IsConcurrencyHelperEnabled)
+                ConcurrencyHelper = new ABDataConcurrencyHelper(applicationConfig.concurrecyHelperConnectionString);
+
+            //initialize consistency check
+            DefaultConsistencyCheckOnSave = applicationConfig.defaultConsistencyCheckOnSave;
+
+            //set stacktracer enabler
+            IsStackTracerEnabled = applicationConfig.isStackTracerEnabled;
+            IsStackTracerSenderEnabled = applicationConfig.isStackTracerSenderEnabled;
+            StackTracerSenderMail = applicationConfig.stackTracerSenderMail;
+            StackTracerSenderURI = applicationConfig.stackTracerSenderURI;
+            StackTracerSenderSignSeed = applicationConfig.stackTracerSenderSignSeed;
+            StackTracerSenderFrom = applicationConfig.stackTracerSenderFrom;
+
+            //set loggerevents parameter
+            IsLoggerEventsEnabled = applicationConfig.isLoggerEventsEnabled;
+            LoggerEventsConnectionString = applicationConfig.loggerEventsConnectionString;
+            IsLoggerSQLEnabled = applicationConfig.isLoggerSQLEnabled;
+            LoggerSQLConnectionString = applicationConfig.loggerSQLConnectionString;
+            LoggerExporationDate = applicationConfig.loggerExpirationDate;
+        }
+
+        /// <summary>
+        /// Called after login or user changed
+        /// </summary>
+        /// <param name="applicationConfig"></param>
+        public static void ReloadAfterUserLogin(ABUIGHFApplication uighfApplication)
+        {
+            //initialize PermissionsClient
+            if (uighfApplication.PermissionsLevel != ABUIGHFApplicationConfig.PermissionsLevel.Disabled)
+                uighfApplication.PermissionsClient = new ABPermissionsClient(uighfApplication.m_applicationConfig.permissionsConnectionString, uighfApplication.UserLogin.Id, uighfApplication.AppName);
+
+            //initialize SettingsClient
+            if (uighfApplication.IsSettingsEnabled)
+                uighfApplication.SettingsClient = new ABSettingsClient(uighfApplication.m_applicationConfig.settingsConnectionString, uighfApplication.UserLogin.Id, uighfApplication.UserLogin.LogUsername, uighfApplication.AppName);
+        }
+
+        /// <summary>
+        /// Handle a Thread exception
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="t"></param>
+        /// <param name="isstacktracerSenderEnabled"></param>
+        /// <param name="stacktracerSenderMail"></param>
+        /// <param name="stacktracerSenderServiceURI"></param>
+        /// <param name="stacktracerSenderSignSeed"></param>
+        /// <param name="stacktracerSenderFrom"></param>
+        private static void ThreadException_Hanlder(object sender, ThreadExceptionEventArgs t, bool isstacktracerSenderEnabled, string stacktracerSenderMail, string stacktracerSenderServiceURI, string stacktracerSenderSignSeed, string stacktracerSenderFrom)
+        {
+            try
+            {
+                if (new ABUIGHFFormStackTracer(t.Exception, false, isstacktracerSenderEnabled, stacktracerSenderMail, stacktracerSenderServiceURI, stacktracerSenderSignSeed, stacktracerSenderFrom).ShowDialog() == DialogResult.Abort)
+                {
+                    System.Environment.Exit(0);
+                }
+            }
+            catch
+            {
+                if (MessageBox.Show("There was an error loading the Exception.\nClose the application?\nIf you click Yes the application will be shutdown immediately. If you click No the application will ignore this error.\nPlease report us this error at the mail address: " + stacktracerSenderMail, "Error", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Abort)
+                {
+                    System.Environment.Exit(0);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Hanlde an Unhandled exception
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="isstacktracerSenderEnabled"></param>
+        /// <param name="stacktracerSenderMail"></param>
+        /// <param name="stacktracerSenderServiceURI"></param>
+        /// <param name="stacktracerSenderSignSeed"></param>
+        /// <param name="stacktracerSenderFrom"></param>
+        private static void CurrentDomainUnhandledException_Handler(object sender, UnhandledExceptionEventArgs e, bool isstacktracerSenderEnabled, string stacktracerSenderMail, string stacktracerSenderServiceURI, string stacktracerSenderSignSeed, string stacktracerSenderFrom)
+        {
+            try
+            {
+                Exception ex = e.ExceptionObject as Exception;
+                if (new ABUIGHFFormStackTracer(ex, true, isstacktracerSenderEnabled, stacktracerSenderMail, stacktracerSenderServiceURI, stacktracerSenderSignSeed, stacktracerSenderFrom).ShowDialog() == DialogResult.Abort)
+                {
+                    System.Environment.Exit(0);
+                }
+            }
+            catch
+            {
+                if (MessageBox.Show("There was an error loading the Exception.\nClose the application?\nIf you click Yes the application will be shutdown immediately. If you click No the application will ignore this error.\nPlease report us this error at the mail address: " + stacktracerSenderMail, "Error", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Abort)
+                {
+                    System.Environment.Exit(0);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Run the entry Form
+        /// </summary>
+        /// <param name="uighfApplication"></param>
+        public static void Run(ABUIGHFApplication uighfApplication)
+        {
+            //attach the custom stackTracker
+            if (uighfApplication.IsStackTracerEnabled)
+            {
+                Application.ThreadException += new ThreadExceptionEventHandler((sender, t) => ThreadException_Hanlder(sender, t, uighfApplication.IsStackTracerSenderEnabled, uighfApplication.StackTracerSenderMail, uighfApplication.StackTracerSenderURI, uighfApplication.StackTracerSenderSignSeed, uighfApplication.StackTracerSenderFrom));
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+                AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler((sender, e) => CurrentDomainUnhandledException_Handler(sender, e, uighfApplication.IsStackTracerSenderEnabled, uighfApplication.StackTracerSenderMail, uighfApplication.StackTracerSenderURI, uighfApplication.StackTracerSenderSignSeed, uighfApplication.StackTracerSenderFrom));
+            }
+
+            //check license
+            bool licensed = false;
+            if (uighfApplication.LicenseLevel != ABUIGHFApplicationConfig.LicenseLevel.Disabled)
+            {
+                if (uighfApplication.License != null)
+                {
+                    if (uighfApplication.License.CurrentLicense != null)
+                    {
+                        try
+                        {
+                            if (uighfApplication.License.ValidateCurrentLicense(Assembly.GetCallingAssembly().ManifestModule.Name))
+                            {
+                                uighfApplication.LicenseOwner = uighfApplication.License.CurrentLicense.Owner;
+                                licensed = true;
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
+            else
+                licensed = true;
+            if (!licensed)
+            {
+                MessageBox.Show("An error happens while loading or checking this product License.\nPlease contact your system Administrator or the Software provider.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (uighfApplication.LicenseLevel == ABUIGHFApplicationConfig.LicenseLevel.Block)
+                {
+                    return;
+                }
+            }
+
+            Form form = (Form)Activator.CreateInstance(uighfApplication.m_entryFormType, uighfApplication.m_entryFormParameters);
+            if (uighfApplication.m_displaySplashScreen)
+            {
+                ABUIGHFFormSplashScreen.DisplaySplashScreen(form, uighfApplication.AppProduct, uighfApplication.AppCopyright, uighfApplication.SplashScreenLogo);
+            }
+
+            //try to login
+            uighfApplication.UserLogin.Login();
+            ReloadAfterUserLogin(uighfApplication);
+
+            Application.Run(form);
+        }
+
+    }
+}

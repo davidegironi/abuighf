@@ -1,0 +1,3184 @@
+﻿#region License
+// Copyright (c) 2014 AvioBrain
+//                    Davide Gironi
+//
+// Please refer to LICENSE file for licensing information.
+#endregion
+
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using AB.Permissions;
+using AB.Logger;
+using AB.Settings;
+using AB.DataConcurrencyHelper;
+using AB.DataConcurrencyHelper.Objects;
+
+namespace AB.UI.GHF
+{
+
+    public class ABUIGHFForm : Form
+    {
+        /// <summary>
+        /// Forces the reload for this form
+        /// </summary>
+        private bool m_forceFormReload = false;
+
+        /// <summary>
+        /// Permissions for this form
+        /// </summary>
+        private List<string> m_permissions = new List<string>();
+
+        /// <summary>
+        /// Settings for this form
+        /// </summary>
+        private Dictionary<string, string> m_settings = new Dictionary<string, string>();
+
+        /// <summary>
+        /// String to display whenever a permission is denied
+        /// </summary>
+        public const string PermissionsDeniedText = "You do not have permission for this operation.";
+
+        /// <summary>
+        /// String to display whenever a permission for resource is denied
+        /// </summary>
+        public const string PermissionsDeniedResourceText = "You do not have permission to access this resource.";
+
+        /// <summary>
+        /// String to display whenever a permission for action is denied
+        /// </summary>
+        public const string PermissionsDeniedActionText = "You do not have permission to perform this action.";
+
+        /// <summary>
+        /// String to display whenever a setting value can not be written
+        /// </summary>
+        public const string SettingsSetErrorText = "Errors happens saving the setting '{0}' value.";
+
+        /// <summary>
+        /// String to display whenever a setting value can not be found
+        /// </summary>
+        public const string SettingsHasErrorText = "Setting '{0}' can not be found.";
+
+        /// <summary>
+        /// String to display as deleting messagebox default question
+        /// </summary>
+        public const string DeleteQuestionText = "Do you really want to delete this item?";
+
+        /// <summary>
+        /// String to display as concurrency messagebox default question
+        /// </summary>
+        public const string ConcurrencyUserNonBlockingQuestionText = "User '{0}' is editing this item. Do you want to unlock this record?";
+        
+        /// <summary>
+        /// String to display as concurrency messagebox default question
+        /// </summary>
+        public const string ConcurrencyNonBlockingQuestionText = "Another user is editing this item. Do you want to unlock this record";
+
+        /// <summary>
+        /// String to display as concurrency messagebox default question
+        /// </summary>
+        public const string ConcurrencyUserBlockingQuestionText = "User '{0}' is editing this item. You must wait for the user to finish the operation, or contact administrator if the problem persists.";
+
+        /// <summary>
+        /// String to display as concurrency messagebox default question
+        /// </summary>
+        public const string ConcurrencyBlockingQuestionText = "Another user is editing this item. You must wait for the user to finish the operation, or contact administrator if the problem persists.";
+
+        /// <summary>
+        /// Get Permission level
+        /// </summary>
+        public ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel PermissionsLevel { get; private set; }
+
+        /// <summary>
+        /// Additional permissions to be used
+        /// </summary>
+        public List<ABPermissionsClient.PermissionsSchema.Permission> customPermissionsSchema = new List<ABPermissionsClient.PermissionsSchema.Permission>();
+        
+        /// <summary>
+        /// Additional settings to be used
+        /// </summary>
+        public List<ABSettingsClient.SettingsSchema.Setting> customSettingsSchema = new List<ABSettingsClient.SettingsSchema.Setting>();
+        
+        /// <summary>
+        /// Permission for main form
+        /// </summary>
+        protected enum FormPermission { Load };
+
+        /// <summary>
+        /// Permission for tab
+        /// </summary>
+        protected enum TabPermission { View, Update };
+
+        /// <summary>
+        /// Permission for buttons
+        /// </summary>
+        protected enum ButtonPermission { Add, Update, Remove };
+
+        /// <summary>
+        /// EditingMode enumerator, C is for create, R for read, U for update, D for Delete
+        /// </summary>
+        protected enum EditingMode { R, C, U, D, parentC, parentR, parentU, parentD, childC, childR, childU, childD };
+
+        /// <summary>
+        /// Check and the BindingSource is loading status
+        /// </summary>
+        protected bool IsBindingSourceLoading { get; set; }
+
+        /// <summary>
+        /// Check if LoggerEvents is enabled
+        /// </summary>
+        protected bool IsLoggerEventsEnabled { get; private set; }
+
+        /// <summary>
+        /// Event Logger for this form
+        /// </summary>
+        protected ABLoggerEvents LoggerEvents { get; private set; }
+
+        /// <summary>
+        /// Check if LoggerSQL is enabled
+        /// </summary>
+        protected bool IsLoggerSQLEnabled { get; private set; }
+
+        /// <summary>
+        /// Event Logger for this form
+        /// </summary>
+        protected ABLoggerSQL LoggerSQL { get; private set; }
+
+        /// <summary>
+        /// UIGHFApplication reference
+        /// </summary>
+        protected ABUIGHFApplication UIGHFApplication { get; set; }
+
+        /// <summary>
+        /// Set the Type of Control for which the Readonly method is disabled when SetEditingMode is called
+        /// </summary>
+        protected List<Type> DisableReadonlyCheckOnSetEditingModeControlCollection = new List<Type>();
+
+        /// <summary>
+        /// Concurrency Helper Record used to define current record editing
+        /// </summary>
+        public struct ConcurrencyHelperRecord
+        {
+            /// <summary>
+            /// Concurrency helper database for the current record
+            /// </summary>
+            public string database;
+
+            /// <summary>
+            /// Concurrency helper table for the current record
+            /// </summary>
+            public string table;
+
+            /// <summary>
+            /// Concurrency helper record Id for the current record
+            /// </summary>
+            public string recordId;
+
+            /// <summary>
+            /// Concurrency Helper record initializer
+            /// </summary>
+            /// <param name="database"></param>
+            /// <param name="table"></param>
+            /// <param name="recordId"></param>
+            public ConcurrencyHelperRecord(string database, string table, string recordId)
+            {
+                this.database = database;
+                this.table = table;
+                this.recordId = recordId;
+            }
+        }
+
+        #region Main view Controls
+
+        /// <summary>
+        /// Panel that contains filter or search controls for the Main view BindingSource
+        /// </summary>
+        protected Panel PanelFiltersMain { get; set; }
+
+        /// <summary>
+        /// Panel that contains other controls for the Main view BindingSource
+        /// </summary>
+        protected Panel[] PanelsExtraMain { get; set; }
+
+        /// <summary>
+        /// Panel that contains items listed in the Main view BindingSource
+        /// </summary>
+        protected Panel PanelListMain { get; set; }
+
+        /// <summary>
+        /// Main view BindingSource
+        /// </summary>
+        protected BindingSource BindingSourceMain { get; set; }
+
+        /// <summary>
+        /// Fuction that return elements listed in the Main view BindingSource
+        /// </summary>
+        protected Func<object> GetDataSourceMain { get; set; }
+
+        /// <summary>
+        /// TabControl that contains child TabPages
+        /// </summary>
+        protected TabControl TabControlMain { get; set; }
+
+        /// <summary>
+        /// Child TabElements for the this Form
+        /// </summary>
+        protected List<TabElement> TabElements = new List<TabElement>();
+
+        #endregion
+
+
+        #region TabElements definitions
+
+        /// <summary>
+        /// TabElement structure
+        /// </summary>
+        protected class TabElement
+        {
+            /// <summary>
+            /// TabPage related to this TabElement
+            /// </summary>
+            public TabPage TabPageElement { get; set; }
+
+            /// <summary>
+            /// Get Permission level
+            /// </summary>
+            public ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel PermissionsLevel { get; private set; }
+
+            /// <summary>
+            /// Is permissions level set to user value
+            /// </summary>
+            internal bool inheritPermissionsLevel = true;
+
+            /// <summary>
+            /// Get or Set the LazyLoad property of this TabElement
+            /// </summary>
+            public bool IsLaziLoaded { get; set; }
+
+            /// <summary>
+            /// The item that can be edited
+            /// </summary>
+            public TabElementItem ElementItem { get; set; }
+
+            /// <summary>
+            /// A list with items that can be edited
+            /// </summary>
+            public TabElementListItem ElementListItem { get; set; }
+            
+            /// <summary>
+            /// Child TabElements
+            /// </summary>
+            public TabElementTabs ElementTabs { get; set; }
+
+            /// <summary>
+            /// A list with child TabElements
+            /// </summary>
+            public TabElementListTabs ElementListTabs { get; set; }
+
+            /// <summary>
+            /// EditingMode for the current TabElement
+            /// </summary>
+            public EditingMode CurrentEditingMode { get; set; }
+
+            /// <summary>
+            /// Default constructor
+            /// </summary>
+            public TabElement()
+            { 
+                TabPageElement = null;
+                IsLaziLoaded = false;
+                ElementItem = null;
+                ElementListItem = null;
+                ElementTabs = null;
+                ElementListTabs = null;
+                CurrentEditingMode = EditingMode.R;
+                if (inheritPermissionsLevel)
+                {
+                    PermissionsLevel = ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled;
+                }
+            }
+
+            /// <summary>
+            /// Default constructor with permission
+            /// </summary>
+            public TabElement(ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel permissionsLevel)
+                : this()
+            {
+                SetPermissionsLevel(permissionsLevel);
+            }
+
+            /// <summary>
+            /// Set the Permissions level
+            /// </summary>
+            /// <param name="permissionsLevel"></param>
+            internal void SetPermissionsLevel(ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel permissionsLevel)
+            {
+                inheritPermissionsLevel = false;
+                PermissionsLevel = permissionsLevel;
+            }
+
+            /// <summary>
+            /// Item that can be edited
+            /// </summary>
+            public class TabElementItem
+            {
+                /// <summary>
+                /// Panel that contains data or other elements
+                /// </summary>
+                public Panel PanelData { get; set; }
+                
+                /// <summary>
+                /// Panel that contains Action buttons or controls
+                /// </summary>
+                public Panel PanelActions { get; set; }
+
+                /// <summary>
+                /// /// <summary>
+                /// Panel that contains Update buttons or controls
+                /// </summary>
+                public Panel PanelUpdates { get; set; }
+                
+                /// <summary>
+                /// BindingSource that lists elements that could be edited
+                /// </summary>
+                public BindingSource BindingSourceList { get; set; }
+
+                /// <summary>
+                /// Function that returs the DataSource for the item to be listed, loaded in the List BindingSource
+                /// </summary>
+                public Func<object> GetDataSourceList { get; set; }
+
+                /// <summary>
+                /// BindingSource for item to be edited
+                /// </summary>
+                public BindingSource BindingSourceEdit { get; set; }
+
+                /// <summary>
+                /// Function that returs the DataSource for the item to be edited, it just return one element DataSource
+                /// </summary>
+                public Func<object> GetDataSourceEdit { get; set; }
+                
+                /// <summary>
+                /// Check if Concurrency after check is enabled, inherited from application preference
+                /// </summary>
+                public Nullable<bool> IsConcurrencyCheckEnabled { get; set; }
+
+                /// <summary>
+                /// Check if Data Concurrency Helper is enabled, inherited from application preference
+                /// </summary>
+                public Nullable<bool> IsConcurrencyHelperEnabled { get; set; }
+
+                /// <summary>
+                /// Check if Data Concurrency Helper is blocking, inherited from application preference
+                /// </summary>
+                public Nullable<bool> IsConcurrencyHelperBlocking { get; set; }
+
+                /// <summary>
+                /// Function that returs identifier for the current record beeing edited
+                /// </summary>
+                public Func<object, Nullable<ConcurrencyHelperRecord>> GetConcurrencyHelperRecord { get; set; }
+
+                /// <summary>
+                /// Check if data consistency check is enabled on save, inherited from application preference
+                /// </summary>
+                public Nullable<bool> IsConsistencyCheckOnSaveEnabled { get; set; }
+
+                /// <summary>
+                /// Current Property values of the item being edited
+                /// </summary>
+                internal IDictionary<string, object> CurrentEditValues { get; set; }
+
+                /// <summary>
+                /// Current Property values of the item being edited
+                /// </summary>
+                public Func<IDictionary<string, object>> GetEditValues { get; set; }
+
+                /// <summary>
+                /// Current Property values of the item being edited
+                /// </summary>
+                public Func<object, IDictionary<string, object>, bool> AreEditValuesChanged { get; set; }
+
+                /// <summary>
+                /// Parse function for the property values comparer form
+                /// </summary>
+                public IDictionary<string, Func<object, string>> EditValuesViewerParseFieldValuesFunc { get; set; }
+
+                /// <summary>
+                /// Parse dictionary for the property field name comparer form
+                /// </summary>
+                public IDictionary<string, string> EditValuesViewerParseFieldNameDict { get; set; }
+
+                /// <summary>
+                /// Button used to raise the AddClick event
+                /// </summary>
+                public Control AddButton { get; set; }
+
+                /// <summary>
+                /// Attach an AddClick event to the Add button on Initialize
+                /// </summary>
+                public bool IsAddButtonDefaultClickEventAttached { get; set; }
+
+                /// <summary>
+                /// Button used to raise the UpdateClick event
+                /// </summary>
+                public Control UpdateButton { get; set; }
+
+                /// <summary>
+                /// Attach an UpdateClick event to the Update button on Initialize
+                /// </summary>
+                public bool IsUpdateButtonDefaultClickEventAttached { get; set; }
+
+                /// <summary>
+                /// Button used to raise the RemoveClick event
+                /// </summary>
+                public Control RemoveButton { get; set; }
+
+                /// <summary>
+                /// Attach an RemoveClick event to the Remove button on Initialize
+                /// </summary>
+                public bool IsRemoveButtonDefaultClickEventAttached { get; set; }
+
+                /// <summary>
+                /// Button used to raise the SaveClick event
+                /// </summary>
+                public Control SaveButton { get; set; }
+
+                /// <summary>
+                /// Attach an SaveClick event to the Save button on Initialize
+                /// </summary>
+                public bool IsSaveButtonDefaultClickEventAttached { get; set; }
+
+                /// <summary>
+                /// Button used to raise the CancelClick event
+                /// </summary>
+                public Control CancelButton { get; set; }
+
+                /// <summary>
+                /// Attach an CancelClick event to the Cancel button on Initialize
+                /// </summary>
+                public bool IsCancelButtonDefaultClickEventAttached { get; set; }
+
+                /// <summary>
+                /// Action used to Add an item
+                /// </summary>
+                public Action<object> Add { get; set; }
+
+                /// <summary>
+                /// Action used to Update the selected item
+                /// </summary>
+                public Action<object> Update { get; set; }
+
+                /// <summary>
+                /// Action used to Remove the selected item
+                /// </summary>
+                public Action<object> Remove { get; set; }
+
+                /// <summary>
+                /// Action called after the Add event is called, usefull to set the parent List BindingSource
+                /// </summary>
+                public Action<object> AfterSaveAction { get; set; }
+
+                /// <summary>
+                /// Reload the main view after Save
+                /// </summary>
+                public bool ReloadViewAfterSave { get; set; }
+
+                /// <summary>
+                /// Default constructor
+                /// </summary>
+                public TabElementItem()
+                {
+                    PanelData = null;
+                    PanelActions = null;
+                    PanelUpdates = null;
+                    BindingSourceList = null;
+                    GetDataSourceList = null;
+                    BindingSourceEdit = null;
+                    GetDataSourceEdit = null;
+                    AddButton = null;
+                    IsAddButtonDefaultClickEventAttached = true;
+                    UpdateButton = null;
+                    IsUpdateButtonDefaultClickEventAttached = true;
+                    RemoveButton = null;
+                    IsRemoveButtonDefaultClickEventAttached = true;
+                    SaveButton = null;
+                    IsSaveButtonDefaultClickEventAttached = true;
+                    CancelButton = null;
+                    IsCancelButtonDefaultClickEventAttached = true;
+                    Add = null;
+                    Update = null;
+                    Remove = null;
+                    AfterSaveAction = null;
+                    ReloadViewAfterSave = false;
+                    IsConcurrencyHelperEnabled = null;
+                    IsConcurrencyHelperBlocking = null;
+                    GetConcurrencyHelperRecord = null;
+                    IsConsistencyCheckOnSaveEnabled = null;
+                    CurrentEditValues = null;
+                    GetEditValues = null;
+                    AreEditValuesChanged = null;
+                    EditValuesViewerParseFieldValuesFunc = null;
+                    EditValuesViewerParseFieldNameDict = null;
+                }
+            }
+
+            /// <summary>
+            /// List with items that can be edited
+            /// </summary>
+            public class TabElementListItem : TabElementItem
+            {
+                /// <summary>
+                /// Panel that contains filter or search controls for the List BindingSource
+                /// </summary>
+                public Panel PanelFilters { get; set; }
+
+                /// <summary>
+                /// Panel that contains items listed in the List BindingSource
+                /// </summary>
+                public Panel PanelList { get; set; }
+
+                /// <summary>
+                /// Default constructor
+                /// </summary>
+                public TabElementListItem()
+                {
+                    PanelFilters = null;
+                    PanelList = null;
+                }
+            }
+
+            /// <summary>
+            /// Child TabElements
+            /// </summary>
+            public class TabElementTabs
+            {
+                /// <summary>
+                /// Panel that contains data or other elements
+                /// </summary>
+                public Panel PanelData { get; set; }
+
+                /// <summary>
+                /// TabControl that contains child TabPages
+                /// </summary>
+                public TabControl TabControlElement { get; set; }
+
+                /// <summary>
+                /// Child TabElements for the current TabElement
+                /// </summary>
+                public List<TabElement> TabElements { get; set; }
+
+                /// <summary>
+                /// Default constructor
+                /// </summary>
+                public TabElementTabs()
+                {
+                    PanelData = null;
+                    TabControlElement = null;
+                    TabElements = null;
+                }
+            }
+
+            /// <summary>
+            /// A list with child TabElements
+            /// </summary>
+            public class TabElementListTabs
+            {
+                /// <summary>
+                /// Panel that contains data or other elements
+                /// </summary>
+                public Panel PanelData { get; set; }
+                
+                /// <summary>
+                /// Panel that contains filter or search controls for the List BindingSource
+                /// </summary>
+                public Panel PanelFilters { get; set; }
+
+                /// <summary>
+                /// Panel that contains items listed in the List BindingSource
+                /// </summary>
+                public Panel PanelList { get; set; }
+
+                /// <summary>
+                /// BindingSource that lists elements that could be edited
+                /// </summary>
+                public BindingSource BindingSourceList { get; set; }
+
+                /// <summary>
+                /// Function that returs the DataSource for the item to be listed, loaded in the List BindingSource
+                /// </summary>
+                public Func<object> GetDataSourceList { get; set; }
+
+                /// <summary>
+                /// TabControl that contains child TabPages
+                /// </summary>
+                public TabControl TabControlElement { get; set; }
+
+                /// <summary>
+                /// Child TabElements for the current TabElement
+                /// </summary>
+                public List<TabElement> TabElements { get; set; }
+
+                /// <summary>
+                /// Default constructor
+                /// </summary>
+                public TabElementListTabs()
+                {
+                    PanelData = null;
+                    PanelFilters = null;
+                    PanelList = null;
+                    BindingSourceList = null;
+                    GetDataSourceList = null;
+                    TabControlElement = null;
+                    TabElements = null;
+                }
+            }
+
+        }
+
+        #endregion
+        
+
+        #region Initializer
+
+        /// <summary>
+        /// UIGHFForm constructor
+        /// </summary>
+        public ABUIGHFForm()
+        { }
+
+        /// <summary>
+        /// Override this function and Instantiate the TabElements of the form
+        /// </summary>
+        protected virtual void InitializeTabElements()
+        { }
+
+        /// <summary>
+        /// Initialize the UIGHFForm
+        /// </summary>
+        /// <param name="uighfApplication"></param>
+        /// <param name="permissionsLevel"></param>
+        /// <param name="isLoggerEventsEnabled"></param>
+        /// <param name="isLoggerSQLEnabled"></param>
+        protected void Initialize(ABUIGHFApplication uighfApplication, Nullable<ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel> permissionsLevel, Nullable<bool> isLoggerEventsEnabled, Nullable<bool> isLoggerSQLEnabled)
+        {
+            UIGHFApplication = uighfApplication;
+
+            //set Permissions level
+            if (permissionsLevel != null)
+            {
+                PermissionsLevel = (ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel)permissionsLevel;
+            }
+            else
+            {
+                //inherit from UIGHFApplication
+                PermissionsLevel = UIGHFApplication.PermissionsLevel;
+            }
+            LoadPermissions();
+
+            //load Settings
+            LoadSettings();
+
+            //set LoggerEvents
+            if (isLoggerEventsEnabled != null)
+            {
+                IsLoggerEventsEnabled = (bool)isLoggerEventsEnabled;
+            }
+            else
+            {
+                //inherit from UIGHFApplication
+                IsLoggerEventsEnabled = UIGHFApplication.IsLoggerEventsEnabled;
+            }
+            if (IsLoggerEventsEnabled)
+            {
+                LoggerEvents = new ABLoggerEvents(UIGHFApplication.LoggerEventsConnectionString, UIGHFApplication.UserLogin.Username, UIGHFApplication.AppName, this.GetType().Name);
+
+                if (CheckFormPermission(false))
+                {
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, "Form-Build", "Form is Initialized", UIGHFApplication.LoggerExporationDate);
+                }
+            }
+
+            //set LoggerEvents
+            if (isLoggerSQLEnabled != null)
+            {
+                IsLoggerSQLEnabled = (bool)isLoggerSQLEnabled;
+            }
+            else
+            {
+                //inherit from UIGHFApplication
+                IsLoggerSQLEnabled = UIGHFApplication.IsLoggerSQLEnabled;
+            }
+            if (IsLoggerSQLEnabled)
+            {
+                LoggerSQL = new ABLoggerSQL(UIGHFApplication.LoggerSQLConnectionString, UIGHFApplication.UserLogin.Username, UIGHFApplication.AppName, this.GetType().Name);
+            }
+
+            //initialize tabElements
+            InitializeTabElements();
+
+            //add tabElements permissions
+            InitializeTabElementsPermissions(uighfApplication, permissionsLevel, TabElements);
+
+            //attach default event handlers
+            this.Load += new System.EventHandler(Form_Load);
+            this.Activated += new System.EventHandler(Form_Activated);
+            this.Deactivate += new System.EventHandler(Form_Deactivate);
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(Form_FormClosing);
+            if(this.TabControlMain != null)
+                this.TabControlMain.SelectedIndexChanged += new System.EventHandler((sender, e) => TabControl_SelectedIndexChanged(sender, e, TabElements, TabControlMain));
+            if (this.TabControlMain != null)
+                this.TabControlMain.Selecting += new System.Windows.Forms.TabControlCancelEventHandler((sender, e) => TabControl_Selecting(sender, e, TabControlMain));
+            if (this.BindingSourceMain != null)
+                this.BindingSourceMain.CurrentChanged += new System.EventHandler(BindingSourceMain_CurrentChanged);
+            Add_BindingSourceList_EventHandlers(TabElements);
+            Add_TabControl_EventHandlers(TabElements);
+            Add_Buttons_ClickEventHandlers(TabElements);
+            InitializeCustom_IsConcurrencyHelperEnabled(TabElements);
+            InitializeCustom_IsConsistencyCheckOnSaveEnabled(TabElements);
+
+            //do post initialization check
+            TabElements_PostInitializationCheck(TabElements);
+        }
+
+        /// <summary>
+        /// Initialize the UIGHFForm, Logger events, Logger SQL inherited from UIGHFApplication
+        /// </summary>
+        /// <param name="uighfApplication"></param>
+        protected void Initialize(ABUIGHFApplication uighfApplication, ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel permissionsLevel)
+        {
+            Initialize(uighfApplication, permissionsLevel, null, null);
+        }
+
+        /// <summary>
+        /// Initialize the UIGHFForm, Permissions level inherited from UIGHFApplication
+        /// </summary>
+        /// <param name="uighfApplication"></param>
+        /// <param name="permissionsLevel"></param>
+        /// <param name="isLoggerEventsEnabled"></param>
+        /// <param name="isLoggerSQLEnabled"></param>
+        protected void Initialize(ABUIGHFApplication uighfApplication, bool isLoggerEventsEnabled, bool isLoggerSQLEnabled)
+        {
+            Initialize(uighfApplication, null, isLoggerEventsEnabled, isLoggerSQLEnabled);
+        }
+
+        /// <summary>
+        /// Initialize the UIGHFForm, Permissions level, Logger events, Logger SQL inherited from UIGHFApplication
+        /// </summary>
+        /// <param name="uighfApplication"></param>
+        protected void Initialize(ABUIGHFApplication uighfApplication)
+        {
+            Initialize(uighfApplication, null, null, null);
+        }
+
+        /// <summary>
+        /// Add custom CurrentChange event handlers on List BindingSource
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void Add_BindingSourceList_EventHandlers(List<TabElement> tabElements)
+        {
+            if (tabElements != null)
+            {
+                foreach (TabElement tabElement in tabElements)
+                {
+                    if (tabElement.ElementItem != null)
+                    { }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        tabElement.ElementListItem.BindingSourceList.CurrentChanged += new System.EventHandler((sender, e) => BindingSourceList_CurrentChanged(sender, e, tabElement));
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    {
+                        tabElement.ElementListTabs.BindingSourceList.CurrentChanged += new System.EventHandler((sender, e) => BindingSourceList_CurrentChanged(sender, e, tabElement));
+
+                        //recursive call
+                        Add_BindingSourceList_EventHandlers(tabElement.ElementListTabs.TabElements);
+                    }
+                    else if (tabElement.ElementTabs != null)
+                    {
+                        //recursive call
+                        Add_BindingSourceList_EventHandlers(tabElement.ElementTabs.TabElements);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Add custom SelectedIndexChanged and Selecting event handlers on TabControl
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void Add_TabControl_EventHandlers(List<TabElement> tabElements)
+        {
+            if (tabElements != null)
+            {
+                foreach (TabElement tabElement in tabElements)
+                {
+                    if (tabElement.ElementItem != null)
+                    { }
+                    else if (tabElement.ElementListItem != null)
+                    { }
+                    else if (tabElement.ElementListTabs != null)
+                    {
+                        tabElement.ElementListTabs.TabControlElement.SelectedIndexChanged += new System.EventHandler((sender, e) => TabControl_SelectedIndexChanged(sender, e, tabElement.ElementListTabs.TabElements, tabElement.ElementListTabs.TabControlElement));
+                        tabElement.ElementListTabs.TabControlElement.Selecting += new System.Windows.Forms.TabControlCancelEventHandler((sender, e) => TabControl_Selecting(sender, e, tabElement.ElementListTabs.TabControlElement));
+
+                        //recursive call
+                        Add_TabControl_EventHandlers(tabElement.ElementListTabs.TabElements);
+                    }
+                    else if (tabElement.ElementTabs != null)
+                    {
+                        tabElement.ElementTabs.TabControlElement.SelectedIndexChanged += new System.EventHandler((sender, e) => TabControl_SelectedIndexChanged(sender, e, tabElement.ElementTabs.TabElements, tabElement.ElementTabs.TabControlElement));
+                        tabElement.ElementTabs.TabControlElement.Selecting += new System.Windows.Forms.TabControlCancelEventHandler((sender, e) => TabControl_Selecting(sender, e, tabElement.ElementTabs.TabControlElement));
+
+                        //recursive call
+                        Add_TabControl_EventHandlers(tabElement.ElementTabs.TabElements);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Add Click events on buttons
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void Add_Buttons_ClickEventHandlers(List<TabElement> tabElements)
+        {
+            if (tabElements != null)
+            {
+                foreach (TabElement tabElement in tabElements)
+                {
+                    if (tabElement.ElementItem != null)
+                    {
+                        if (tabElement.ElementItem.AddButton != null && tabElement.ElementItem.IsAddButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementItem.AddButton.Click += new System.EventHandler((sender, e) => Button_Add_Click(sender, e, tabElement));
+                        }
+                        if (tabElement.ElementItem.UpdateButton != null && tabElement.ElementItem.IsUpdateButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementItem.UpdateButton.Click += new System.EventHandler((sender, e) => Button_Update_Click(sender, e, tabElement));
+                        }
+                        if (tabElement.ElementItem.RemoveButton != null && tabElement.ElementItem.IsRemoveButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementItem.RemoveButton.Click += new System.EventHandler((sender, e) => Button_Remove_Click(sender, e, tabElement));
+                        }
+                        if (tabElement.ElementItem.SaveButton != null && tabElement.ElementItem.IsSaveButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementItem.SaveButton.Click += new System.EventHandler((sender, e) => Button_Save_Click(sender, e, tabElement));
+                        }
+                        if (tabElement.ElementItem.CancelButton != null && tabElement.ElementItem.IsCancelButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementItem.CancelButton.Click += new System.EventHandler((sender, e) => Button_Cancel_Click(sender, e, tabElement));
+                        }
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        if (tabElement.ElementListItem.AddButton != null && tabElement.ElementListItem.IsAddButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementListItem.AddButton.Click += new System.EventHandler((sender, e) => Button_Add_Click(sender, e, tabElement));
+                        }
+                        if (tabElement.ElementListItem.UpdateButton != null && tabElement.ElementListItem.IsUpdateButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementListItem.UpdateButton.Click += new System.EventHandler((sender, e) => Button_Update_Click(sender, e, tabElement));
+                        }
+                        if (tabElement.ElementListItem.RemoveButton != null && tabElement.ElementListItem.IsRemoveButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementListItem.RemoveButton.Click += new System.EventHandler((sender, e) => Button_Remove_Click(sender, e, tabElement));
+                        }
+                        if (tabElement.ElementListItem.SaveButton != null && tabElement.ElementListItem.IsSaveButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementListItem.SaveButton.Click += new System.EventHandler((sender, e) => Button_Save_Click(sender, e, tabElement));
+                        }
+                        if (tabElement.ElementListItem.CancelButton != null && tabElement.ElementListItem.IsCancelButtonDefaultClickEventAttached)
+                        {
+                            tabElement.ElementListItem.CancelButton.Click += new System.EventHandler((sender, e) => Button_Cancel_Click(sender, e, tabElement));
+                        }
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    {
+                        //recursive call
+                        Add_Buttons_ClickEventHandlers(tabElement.ElementListTabs.TabElements);
+                    }
+                    else if (tabElement.ElementTabs != null)
+                    {
+                        //recursive call
+                        Add_Buttons_ClickEventHandlers(tabElement.ElementTabs.TabElements);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Initialize tab elements currency helper
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void InitializeCustom_IsConcurrencyHelperEnabled(List<TabElement> tabElements)
+        {
+            if (tabElements != null)
+            {
+                foreach (TabElement tabElement in tabElements)
+                {
+                    if (tabElement.ElementItem != null)
+                    {
+                        if (tabElement.ElementItem.IsConcurrencyHelperEnabled == null)
+                        {
+                            //not initialized, inherit from application global
+                            tabElement.ElementItem.IsConcurrencyHelperEnabled = UIGHFApplication.DefaultConcurrencyHelperEnabled;
+                        }
+                        if (tabElement.ElementItem.IsConcurrencyHelperBlocking == null)
+                        {
+                            //not initialized, inherit from application global
+                            tabElement.ElementItem.IsConcurrencyHelperBlocking = UIGHFApplication.DefaultConcurrecyHelperIsBlocking;
+                        }
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        if (tabElement.ElementListItem.IsConcurrencyHelperEnabled == null)
+                        {
+                            //not initialized, inherit from application global
+                            tabElement.ElementListItem.IsConcurrencyHelperEnabled = UIGHFApplication.DefaultConcurrencyHelperEnabled;
+                        }
+                        if (tabElement.ElementListItem.IsConcurrencyHelperBlocking == null)
+                        {
+                            //not initialized, inherit from application global
+                            tabElement.ElementListItem.IsConcurrencyHelperBlocking = UIGHFApplication.DefaultConcurrecyHelperIsBlocking;
+                        }
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    {
+                        //recursive call
+                        InitializeCustom_IsConcurrencyHelperEnabled(tabElement.ElementListTabs.TabElements);
+                    }
+                    else if (tabElement.ElementTabs != null)
+                    {
+                        //recursive call
+                        InitializeCustom_IsConcurrencyHelperEnabled(tabElement.ElementTabs.TabElements);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Initialize the tab elements data consistency consistency check
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void InitializeCustom_IsConsistencyCheckOnSaveEnabled(List<TabElement> tabElements)
+        {
+            if (tabElements != null)
+            {
+                foreach (TabElement tabElement in tabElements)
+                {
+                    if (tabElement.ElementItem != null)
+                    {
+                        if (tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled == null)
+                        {
+                            //not initialized, inherit from application global
+                            tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled = UIGHFApplication.DefaultConsistencyCheckOnSave;
+                        }
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        if (tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled == null)
+                        {
+                            //not initialized, inherit from application global
+                            tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled = UIGHFApplication.DefaultConsistencyCheckOnSave;
+                        }
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    {
+                        //recursive call
+                        InitializeCustom_IsConsistencyCheckOnSaveEnabled(tabElement.ElementListTabs.TabElements);
+                    }
+                    else if (tabElement.ElementTabs != null)
+                    {
+                        //recursive call
+                        InitializeCustom_IsConsistencyCheckOnSaveEnabled(tabElement.ElementTabs.TabElements);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Do post initialization check tab elements
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void TabElements_PostInitializationCheck(List<TabElement> tabElements)
+        {
+            if (tabElements != null)
+            {
+                foreach (TabElement tabElement in tabElements)
+                {
+                    if (tabElement.ElementItem != null)
+                    {
+                        if ((bool)tabElement.ElementItem.IsConcurrencyHelperEnabled == true && tabElement.ElementItem.GetConcurrencyHelperRecord == null)
+                        {
+                            throw new Exception("GetConcurrencyHelperRecord method must not be null if Concurrency Helper is enabled.");
+                        }
+                        if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled && tabElement.ElementItem.GetEditValues == null)
+                        {
+                            throw new Exception("GetDataSourceEditValues method must not be null if consistency check on save is enabled.");
+                        }
+                        if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled && tabElement.ElementItem.AreEditValuesChanged == null)
+                        {
+                            throw new Exception("AreDataSourceEditValuesChanged method must not be null if consistency check on save is enabled.");
+                        }
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        if ((bool)tabElement.ElementListItem.IsConcurrencyHelperEnabled == true && tabElement.ElementListItem.GetConcurrencyHelperRecord == null)
+                        {
+                            throw new Exception("GetConcurrencyHelperRecord method must not be null.");
+                        }
+                        if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled && tabElement.ElementListItem.GetEditValues == null)
+                        {
+                            throw new Exception("GetDataSourceEditValues method must not be null if consistency check on save is enabled.");
+                        }
+                        if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled && tabElement.ElementListItem.AreEditValuesChanged == null)
+                        {
+                            throw new Exception("AreDataSourceEditValuesChanged method must not be null if consistency check on save is enabled.");
+                        }
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    {
+                        //recursive call
+                        TabElements_PostInitializationCheck(tabElement.ElementListTabs.TabElements);
+                    }
+                    else if (tabElement.ElementTabs != null)
+                    {
+                        //recursive call
+                        TabElements_PostInitializationCheck(tabElement.ElementTabs.TabElements);
+                    }
+                }
+            }
+        }
+
+        #endregion
+
+
+        #region Main Form Actions
+
+        /// <summary>
+        /// Main FormClosing handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Form_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            //inhibit close if we are editing
+            if (UIGHFApplication.IsEditing)
+                e.Cancel = true;
+        }
+
+        /// <summary>
+        /// Main form Activated handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Form_Activated(object sender, EventArgs e)
+        {
+            //reload on form activation
+            if (m_forceFormReload)
+            {
+                this.OnLoad(e);
+                m_forceFormReload = false;
+            }
+        }
+
+        /// <summary>
+        /// Main form Deactivate handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Form_Deactivate(object sender, EventArgs e)
+        {
+            //arm reload on form activation
+            m_forceFormReload = true;
+        }
+
+        /// <summary>
+        /// Main form Load handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Form_Load(object sender, EventArgs e)
+        {
+            //check permission
+            if (!CheckFormPermission(PermissionsDeniedResourceText))
+            {
+                this.Shown += new EventHandler(delegate(object sender2, EventArgs e2) { this.Close(); });
+            }
+        }
+
+        #endregion
+
+
+        #region Various methods
+
+        /// <summary>
+        /// Set a BindingSource for a DataSource
+        /// </summary>
+        /// <param name="bindingSource"></param>
+        /// <param name="dataSource"></param>
+        private void SetBindingSourceDataSource(BindingSource bindingSource, object dataSource)
+        {
+            if (dataSource != null)
+            {
+                IsBindingSourceLoading = true;
+                bindingSource.DataSource = dataSource;
+                IsBindingSourceLoading = false;
+                if (bindingSource.IsBindingSuspended)
+                {
+                    bindingSource.ResumeBinding();
+                }
+            }
+            else
+            {
+                bindingSource.SuspendBinding();
+            }
+        }
+
+        #endregion
+
+
+        #region Main list
+        
+        /// <summary>
+        /// Reload the main view
+        /// </summary>
+        protected void ReloadView()
+        {
+            //set main binding source
+            object datasource = GetDataSourceMain();
+            SetBindingSourceDataSource(BindingSourceMain, datasource);
+
+            SetEditingMode(EditingMode.R);
+
+            BindingSourceMain_CurrentChanged(null, null);
+        }
+
+        #endregion
+
+
+        #region BindingSource event handlers
+
+        /// <summary>
+        /// Default BindingSourceMain CurrentChanged handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        protected void BindingSourceMain_CurrentChanged(object sender, EventArgs e)
+        {
+            if (IsBindingSourceLoading)
+                return;
+
+            //reset lazyload for every tab
+            ResetLazyLoad(TabElements);
+
+            //reload the selected tab
+            TabControl_SelectedIndexChanged(sender, e, TabElements, TabControlMain);
+        }
+
+        /// <summary>
+        /// Default BindingSourceList CurrentChanged handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        protected void BindingSourceList_CurrentChanged(object sender, EventArgs e, TabElement tabElement)
+        {
+            if (IsBindingSourceLoading)
+                return;
+
+            if (tabElement.ElementItem != null)
+            { }
+            else if (tabElement.ElementListItem != null)
+            {
+                //load the list item
+                object datasource = tabElement.ElementListItem.GetDataSourceEdit();
+                if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                {
+                    tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                }
+                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
+            }
+            else if (tabElement.ElementListTabs != null)
+            {
+                //reset lazyload for sub tabs
+                ResetLazyLoad(tabElement.ElementListTabs.TabElements);
+
+                //reload the selected tab
+                TabControl_SelectedIndexChanged(sender, e, tabElement.ElementListTabs.TabElements, tabElement.ElementListTabs.TabControlElement);
+            }
+            else if (tabElement.ElementTabs != null)
+            {
+                //reset lazyload for sub tabs
+                ResetLazyLoad(tabElement.ElementTabs.TabElements);
+
+                //reload the selected tab
+                TabControl_SelectedIndexChanged(sender, e, tabElement.ElementTabs.TabElements, tabElement.ElementTabs.TabControlElement);
+            }
+        }
+
+        #endregion
+
+
+        #region TabControl event hanlders
+
+        /// <summary>
+        /// Default TabControl SelectedIndexChanged handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="tabElements"></param>
+        /// <param name="tabControl"></param>
+        protected void TabControl_SelectedIndexChanged(object sender, EventArgs e, List<TabElement> tabElements, TabControl tabControl)
+        {
+            //if no element is selected, skip to first tab
+            if (BindingSourceMain.Current == null)
+            {
+                tabControl.SelectedIndex = 0;
+            }
+
+            //load current tab
+            TabElement tabElement = tabElements.Find(r => r.TabPageElement == tabControl.SelectedTab);
+            if (tabElement != null)
+            {
+                if (!CheckTabPermission(TabPermission.View, tabElement, false, PermissionsDeniedResourceText))
+                {
+                    foreach (Control c in tabElement.TabPageElement.Controls)
+                    {
+                        c.Visible = false;
+                    }
+                    Label label_permissionsdenied = new Label();
+                    label_permissionsdenied.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+                    label_permissionsdenied.ForeColor = System.Drawing.Color.Red;
+                    label_permissionsdenied.Location = new System.Drawing.Point(0, 0);
+                    label_permissionsdenied.Name = "label_permissionsdenied";
+                    label_permissionsdenied.Size = new System.Drawing.Size(tabElement.TabPageElement.Width, tabElement.TabPageElement.Height);
+                    label_permissionsdenied.Padding = new System.Windows.Forms.Padding(10, 10, 10, 10);
+                    label_permissionsdenied.Text = PermissionsDeniedResourceText;
+                    label_permissionsdenied.TextAlign = System.Drawing.ContentAlignment.TopLeft;
+                    tabElement.TabPageElement.Controls.Add(label_permissionsdenied);
+                    return;
+                }
+
+                //if it not load, load it
+                if (!tabElement.IsLaziLoaded)
+                {
+                    tabElement.IsLaziLoaded = true;
+
+                    if (tabElement.ElementItem != null)
+                    {
+                        //set the CurrentElement datasource
+                        object datasource = tabElement.ElementItem.GetDataSourceEdit();
+                        if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                        {
+                            tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                        }
+                        SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        //set the List datasource
+                        object datasource = tabElement.ElementListItem.GetDataSourceList();
+                        SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, datasource);
+
+                        //raise the currentchange event
+                        BindingSourceList_CurrentChanged(null, null, tabElement);
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    {
+                        //set the List datasource
+                        object datasource = tabElement.ElementListTabs.GetDataSourceList();
+                        SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, datasource);
+
+                        //raise the currentchange event
+                        BindingSourceList_CurrentChanged(null, null, tabElement);
+                    }
+                    else if (tabElement.ElementTabs != null)
+                    {
+                        //raise the currentchange event
+                        BindingSourceList_CurrentChanged(null, null, tabElement);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Default TabControl Selectiong handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="tabControl"></param>
+        protected void TabControl_Selecting(object sender, TabControlCancelEventArgs e, TabControl tabControl)
+        {
+            //cancel load if tab is not enabled
+            if (!e.TabPage.Enabled)
+                e.Cancel = true;
+        }
+                
+        #endregion
+
+        
+        #region Tab Loader/Unloader
+
+        /// <summary>
+        /// Reset LazyLoading status for every TabElements and childs
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void ResetLazyLoad(List<TabElement> tabElements)
+        {
+            //reset lazyloading
+            foreach (TabElement tabElement in tabElements)
+            {
+                if (tabElement.ElementItem != null)
+                { }
+                else if (tabElement.ElementListItem != null)
+                { }
+                else if (tabElement.ElementListTabs != null)
+                {
+                    ResetLazyLoad(tabElement.ElementListTabs.TabElements);
+                }
+                else if (tabElement.ElementTabs != null)
+                {
+                    ResetLazyLoad(tabElement.ElementTabs.TabElements);
+                }
+
+                tabElement.IsLaziLoaded = false;
+            }
+        }
+
+        /// <summary>
+        /// Reset LazyLoad on all form TabElements
+        /// </summary>
+        private void ResetLazyLoadAllTabs()
+        {
+            ResetLazyLoad(TabElements);
+        }
+
+        /// <summary>
+        /// Unload a TabElement
+        /// </summary>
+        /// <param name="tabElement"></param>
+        private void UnloadTab(TabElement tabElement)
+        {
+            if (tabElement.ElementItem != null)
+            {
+                //unload the datasource for the current Element
+                SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, null);
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                //unload the datasource for the List
+                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, null);
+                //unload the datasource for the current Element
+                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, null);
+            }
+            else if (tabElement.ElementListTabs != null)
+            {
+                //unload the datasource for the List
+                SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, null);
+
+                //unload sub
+                UnloadTabs(tabElement.ElementListTabs.TabElements);
+            }
+            else if (tabElement.ElementTabs != null)
+            {
+                //unload sub
+                UnloadTabs(tabElement.ElementTabs.TabElements);
+            }
+        }
+
+        /// <summary>
+        /// Unload every TabElements and childs
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void UnloadTabs(List<TabElement> tabElements)
+        {
+            foreach (TabElement tabElement in tabElements)
+            {
+                UnloadTab(tabElement);
+            }
+        }
+
+        /// <summary>
+        /// Unload all form TabElements and childs
+        /// </summary>
+        private void UnloadAllTabs()
+        {
+            UnloadTabs(TabElements);
+        }
+
+        /// <summary>
+        /// Load a TabElement
+        /// </summary>
+        /// <param name="tabElement"></param>
+        private void LoadTab(TabElement tabElement)
+        {
+            if (tabElement.ElementItem != null)
+            {
+                //reload the BindingSourceList
+                object datasource2 = tabElement.ElementItem.GetDataSourceList();
+                SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceList, datasource2);
+
+                //load the new datasource for the CurrentElement
+                object datasource = tabElement.ElementItem.GetDataSourceEdit();
+                if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                {
+                    tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                }
+                SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                //load the new datasource for the List
+                object datasource2 = tabElement.ElementListItem.GetDataSourceList();
+                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, datasource2);
+
+                //load the new datasource for the CurrentElement
+                object datasource = tabElement.ElementListItem.GetDataSourceEdit();
+                if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                {
+                    tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                }
+                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
+            }
+            else if (tabElement.ElementListTabs != null)
+            {
+                //load the new datasource for the List
+                object datasource = tabElement.ElementListTabs.GetDataSourceList();
+                SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, datasource);
+
+                //load sub
+                LoadTabs(tabElement.ElementListTabs.TabElements);
+            }
+            else if (tabElement.ElementTabs != null)
+            {
+                //load sub
+                LoadTabs(tabElement.ElementListTabs.TabElements);
+            }
+        }
+
+        /// <summary>
+        /// Load every TabElements and childs
+        /// </summary>
+        /// <param name="tabElements"></param>
+        private void LoadTabs(List<TabElement> tabElements)
+        {
+            foreach (TabElement tabElement in tabElements)
+            {
+                LoadTab(tabElement);
+            }
+        }
+
+        /// <summary>
+        /// Load all form TabElements and childs
+        /// </summary>
+        private void LoadAllTabs()
+        {
+            LoadTabs(TabElements);
+        }
+
+        #endregion
+
+
+        #region Button click events
+
+        /// <summary>
+        /// Default Add button Click event
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="tabElement"></param>
+        private void Button_Add_Click(object sender, EventArgs e, TabElement tabElement)
+        {
+            if (!CheckButtonPermission(ButtonPermission.Add, tabElement, PermissionsDeniedActionText))
+                return;
+
+            AddClick(tabElement);
+        }
+
+        /// <summary>
+        /// Default Update button Click event
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="tabElement"></param>
+        private void Button_Update_Click(object sender, EventArgs e, TabElement tabElement)
+        {
+            if (!CheckButtonPermission(ButtonPermission.Update, tabElement, PermissionsDeniedActionText))
+                return;
+
+            UpdateClick(tabElement);
+        }
+
+        /// <summary>
+        /// Default Remove button Click event
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="tabElement"></param>
+        private void Button_Remove_Click(object sender, EventArgs e, TabElement tabElement)
+        {
+            if (!CheckButtonPermission(ButtonPermission.Remove, tabElement, PermissionsDeniedActionText))
+                return;
+
+            RemoveClick(tabElement);
+        }
+
+        /// <summary>
+        /// Default Save button Click event
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="tabElement"></param>
+        private void Button_Save_Click(object sender, EventArgs e, TabElement tabElement)
+        {
+            if (!(CheckButtonPermission(ButtonPermission.Add, tabElement, false) || CheckButtonPermission(ButtonPermission.Update, tabElement, false) || CheckButtonPermission(ButtonPermission.Remove, tabElement, false)))
+            {
+                ShowPermissionAlert(PermissionsDeniedActionText);
+                return;
+            }
+
+            SaveClick(tabElement);
+        }
+
+        /// <summary>
+        /// Default Cancel button Click event
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="tabElement"></param>
+        private void Button_Cancel_Click(object sender, EventArgs e, TabElement tabElement)
+        {
+            if (!(CheckButtonPermission(ButtonPermission.Add, tabElement, false) || CheckButtonPermission(ButtonPermission.Update, tabElement, false) || CheckButtonPermission(ButtonPermission.Remove, tabElement, false)))
+            {
+                ShowPermissionAlert(PermissionsDeniedActionText);
+                return;
+            }
+
+            CancelClick(tabElement);
+        }
+
+        #endregion
+
+
+        #region Buttons helpers
+
+        /// <summary>
+        /// Add button Click event helper
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected bool AddClick(TabElement tabElement)
+        {
+            if (tabElement.ElementItem != null)
+            {
+                tabElement.ElementItem.BindingSourceEdit.ResumeBinding();
+                tabElement.ElementItem.BindingSourceEdit.AddNew();
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                tabElement.ElementListItem.BindingSourceEdit.ResumeBinding();
+                tabElement.ElementListItem.BindingSourceEdit.AddNew();
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+
+            SetEditingModeTab(tabElement, EditingMode.C);
+
+            return true;
+        }
+        
+        /// <summary>
+        /// Update button Click event helper
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected bool UpdateClick(TabElement tabElement)
+        {
+            bool elselected = false;
+
+            if (tabElement.ElementItem != null)
+            {
+                if (!tabElement.ElementItem.BindingSourceEdit.IsBindingSuspended && tabElement.ElementItem.BindingSourceEdit.Current != null)
+                {
+                    elselected = true;
+
+                    //concurrency helper check
+                    if (UIGHFApplication.IsConcurrencyHelperEnabled &&  (bool)tabElement.ElementItem.IsConcurrencyHelperEnabled)
+                    {
+                        Nullable<ConcurrencyHelperRecord> concurrencyHelperRecord = tabElement.ElementItem.GetConcurrencyHelperRecord(tabElement.ElementItem.BindingSourceEdit.Current);
+                        if (concurrencyHelperRecord != null)
+                        {
+                            elselected = ConcurrencyCheck(tabElement, ((ConcurrencyHelperRecord)concurrencyHelperRecord).database, ((ConcurrencyHelperRecord)concurrencyHelperRecord).table, ((ConcurrencyHelperRecord)concurrencyHelperRecord).recordId);
+                        }
+                    }
+                }
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                if (!tabElement.ElementListItem.BindingSourceList.IsBindingSuspended && tabElement.ElementListItem.BindingSourceList.Current != null)
+                {
+                    elselected = true;
+
+                    //concurrency helper check
+                    if (UIGHFApplication.IsConcurrencyHelperEnabled &&  (bool)tabElement.ElementListItem.IsConcurrencyHelperEnabled)
+                    {
+                        Nullable<ConcurrencyHelperRecord> concurrencyHelperRecord = tabElement.ElementListItem.GetConcurrencyHelperRecord(tabElement.ElementListItem.BindingSourceEdit.Current);
+                        if (concurrencyHelperRecord != null)
+                        {
+                            elselected = ConcurrencyCheck(tabElement, ((ConcurrencyHelperRecord)concurrencyHelperRecord).database, ((ConcurrencyHelperRecord)concurrencyHelperRecord).table, ((ConcurrencyHelperRecord)concurrencyHelperRecord).recordId);
+                        }
+                    }
+                }
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+            
+            if (elselected)
+            {
+                SetEditingModeTab(tabElement, EditingMode.U);
+
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Remove button Click event helper
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <param name="displayAlertOnError"></param>
+        /// <returns></returns>
+        protected bool RemoveClick(TabElement tabElement, bool displayAlertOnError)
+        {
+            bool elselected = false;
+
+            if (tabElement.ElementItem != null)
+            {
+                if (!tabElement.ElementItem.BindingSourceEdit.IsBindingSuspended && tabElement.ElementItem.BindingSourceEdit.Current != null)
+                {
+                    elselected = true;
+                }
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                if (!tabElement.ElementListItem.BindingSourceList.IsBindingSuspended && tabElement.ElementListItem.BindingSourceList.Current != null)
+                {
+                    elselected = true;
+                }
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+
+            if (elselected)
+            {
+                if (MessageBox.Show(DeleteQuestionText, "Deleting", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                {
+                    SetEditingModeTab(tabElement, EditingMode.D);
+
+                    SaveClick(tabElement, displayAlertOnError);
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Remove button Click event helper, display alert on error
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected bool RemoveClick(TabElement tabElement)
+        {
+            return RemoveClick(tabElement, true);
+        }
+
+        /// <summary>
+        /// Save button Click event helper
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <param name="displayAlertOnError"></param>
+        /// <param name="reloadAfterSave"></param>
+        /// <returns></returns>
+        protected bool SaveClick(TabElement tabElement, bool displayAlertOnError, bool reloadAfterSave)
+        {
+            object item = null;
+
+            if (tabElement.ElementItem != null)
+            {
+                tabElement.ElementItem.BindingSourceEdit.EndEdit();
+                item = tabElement.ElementItem.BindingSourceEdit.Current;
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                tabElement.ElementListItem.BindingSourceEdit.EndEdit();
+                item = tabElement.ElementListItem.BindingSourceEdit.Current;
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+
+            if (tabElement.CurrentEditingMode == EditingMode.C)
+            {
+                try
+                {
+                    if (tabElement.ElementItem != null)
+                    {
+                        tabElement.ElementItem.Add(item);
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        tabElement.ElementListItem.Add(item);
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    { }
+                    else if (tabElement.ElementTabs != null)
+                    { }
+                }
+                catch (ArgumentException ex)
+                {
+                    if (displayAlertOnError)
+                    {
+                        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    return false;
+                }
+            }
+            else if (tabElement.CurrentEditingMode == EditingMode.U)
+            {
+                try
+                {
+                    if (tabElement.ElementItem != null)
+                    {
+                        bool dosave = true;
+                        //check data consistency
+                        if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                        {
+                            if (tabElement.ElementItem.AreEditValuesChanged(item, tabElement.ElementItem.CurrentEditValues))
+                            {
+                                DialogResult formDataConsistencyViewerResult = new ABUIGHFFormDataConsistencyViewer(tabElement.ElementItem.CurrentEditValues, tabElement.ElementItem.GetEditValues(), tabElement.ElementItem.EditValuesViewerParseFieldValuesFunc, tabElement.ElementItem.EditValuesViewerParseFieldNameDict).ShowDialog(this);
+                                if (formDataConsistencyViewerResult == DialogResult.Retry)
+                                {
+                                    //reload the item
+                                    //load the new datasource for the CurrentElement
+                                    object datasource = tabElement.ElementItem.GetDataSourceEdit();
+                                    if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                                    {
+                                        tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                                    }
+                                    SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
+
+                                    dosave = false;
+                                }
+                                else if (formDataConsistencyViewerResult == DialogResult.Ignore)
+                                {
+                                    dosave = true;
+                                }
+                                else
+                                {
+                                    dosave = false;
+                                }
+                            }
+                        }
+
+                        if (dosave)
+                        {
+                            tabElement.ElementItem.Update(item);
+
+                            //concurrency helper reset
+                            if (UIGHFApplication.IsConcurrencyHelperEnabled && (bool)tabElement.ElementItem.IsConcurrencyHelperEnabled)
+                            {
+                                Nullable<ConcurrencyHelperRecord> concurrencyHelperRecord = tabElement.ElementItem.GetConcurrencyHelperRecord(tabElement.ElementItem.BindingSourceEdit.Current);
+                                if (concurrencyHelperRecord != null)
+                                {
+                                    ConcurrencyReset(((ConcurrencyHelperRecord)concurrencyHelperRecord).database, ((ConcurrencyHelperRecord)concurrencyHelperRecord).table, ((ConcurrencyHelperRecord)concurrencyHelperRecord).recordId);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            return true;
+                        }
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        bool dosave = true;
+                        //check data consistency
+                        if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                        {
+                            if (tabElement.ElementListItem.AreEditValuesChanged(item, tabElement.ElementListItem.CurrentEditValues))
+                            {
+                                DialogResult formDataConsistencyViewerResult = new ABUIGHFFormDataConsistencyViewer(tabElement.ElementListItem.CurrentEditValues, tabElement.ElementListItem.GetEditValues(), tabElement.ElementListItem.EditValuesViewerParseFieldValuesFunc, tabElement.ElementListItem.EditValuesViewerParseFieldNameDict).ShowDialog(this);
+                                if (formDataConsistencyViewerResult == DialogResult.Retry)
+                                {
+                                    //reload the item
+                                    //load the new datasource for the CurrentElement
+                                    object datasource = tabElement.ElementListItem.GetDataSourceEdit();
+                                    if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                                    {
+                                        tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                                    }
+                                    SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
+
+                                    dosave = false;
+                                }
+                                else if (formDataConsistencyViewerResult == DialogResult.Ignore)
+                                {
+                                    dosave = true;
+                                }
+                                else
+                                {
+                                    dosave = false;
+                                }
+                            }
+                        }
+
+                        if (dosave)
+                        {
+                            tabElement.ElementListItem.Update(item);
+
+                            //concurrency helper reset
+                            if (UIGHFApplication.IsConcurrencyHelperEnabled && (bool)tabElement.ElementListItem.IsConcurrencyHelperEnabled)
+                            {
+                                Nullable<ConcurrencyHelperRecord> concurrencyHelperRecord = tabElement.ElementListItem.GetConcurrencyHelperRecord(tabElement.ElementListItem.BindingSourceEdit.Current);
+                                if (concurrencyHelperRecord != null)
+                                {
+                                    ConcurrencyReset(((ConcurrencyHelperRecord)concurrencyHelperRecord).database, ((ConcurrencyHelperRecord)concurrencyHelperRecord).table, ((ConcurrencyHelperRecord)concurrencyHelperRecord).recordId);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            return true;
+                        }
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    { }
+                    else if (tabElement.ElementTabs != null)
+                    { }
+                }
+                catch (ArgumentException ex)
+                {
+                    if (displayAlertOnError)
+                    {
+                        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    return false;
+                }
+            }
+            else if (tabElement.CurrentEditingMode == EditingMode.D)
+            {
+                try
+                {
+                    if (tabElement.ElementItem != null)
+                    {
+                        tabElement.ElementItem.Remove(item);
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        tabElement.ElementListItem.Remove(item);
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    { }
+                    else if (tabElement.ElementTabs != null)
+                    { }
+                }
+                catch (ArgumentException ex)
+                {
+                    if (displayAlertOnError)
+                    {
+                        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    return false;
+                }
+                item = null;
+            }
+
+            //reload controls after save
+            if (reloadAfterSave)
+            {
+                ReloadAfterSave(tabElement, item);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Save button Click event helper, reload list after save
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <param name="displayAlertOnError"></param>
+        /// <returns></returns>
+        protected bool SaveClick(TabElement tabElement, bool displayAlertOnError)
+        {
+            return SaveClick(tabElement, displayAlertOnError, true);
+        }
+
+        /// <summary>
+        /// Save button Click event helper, display alert on error, and reload list after save
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected bool SaveClick(TabElement tabElement)
+        {
+            return SaveClick(tabElement, true, true);
+        }
+        
+        /// <summary>
+        /// Cancel button Click event helper
+        /// </summary>
+        /// <param name="tabElement"></param>
+        protected bool CancelClick(TabElement tabElement)
+        {
+            if (tabElement.ElementItem != null)
+            {
+                tabElement.ElementItem.BindingSourceEdit.CancelEdit();
+
+                //concurrency helper reset
+                if (UIGHFApplication.IsConcurrencyHelperEnabled && (bool)tabElement.ElementItem.IsConcurrencyHelperEnabled)
+                {
+                    Nullable<ConcurrencyHelperRecord> concurrencyHelperRecord = tabElement.ElementItem.GetConcurrencyHelperRecord(tabElement.ElementItem.BindingSourceEdit.Current);
+                    if (concurrencyHelperRecord != null)
+                    {
+                        ConcurrencyReset(((ConcurrencyHelperRecord)concurrencyHelperRecord).database, ((ConcurrencyHelperRecord)concurrencyHelperRecord).table, ((ConcurrencyHelperRecord)concurrencyHelperRecord).recordId);
+                    }
+                }
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                tabElement.ElementListItem.BindingSourceEdit.CancelEdit();
+
+                //concurrency helper reset
+                if (UIGHFApplication.IsConcurrencyHelperEnabled && (bool)tabElement.ElementListItem.IsConcurrencyHelperEnabled)
+                {
+                    Nullable<ConcurrencyHelperRecord> concurrencyHelperRecord = tabElement.ElementListItem.GetConcurrencyHelperRecord(tabElement.ElementListItem.BindingSourceEdit.Current);
+                    if (concurrencyHelperRecord != null)
+                    {
+                        ConcurrencyReset(((ConcurrencyHelperRecord)concurrencyHelperRecord).database, ((ConcurrencyHelperRecord)concurrencyHelperRecord).table, ((ConcurrencyHelperRecord)concurrencyHelperRecord).recordId);
+                    }
+                }
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+
+            LoadTab(tabElement);
+
+            SetEditingModeTab(tabElement, EditingMode.R);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Reload TabElement after save
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <param name="item"></param>
+        protected void ReloadAfterSave(TabElement tabElement, object item)
+        {
+            SetEditingModeTab(tabElement, EditingMode.R);
+
+            LoadTab(tabElement);
+
+            if (tabElement.ElementItem != null)
+            {
+                if (tabElement.ElementItem.ReloadViewAfterSave)
+                {
+                    ReloadView();
+                }
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                if (tabElement.ElementListItem.ReloadViewAfterSave)
+                {
+                    ReloadView();
+                }
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+
+            if (tabElement.ElementItem != null)
+            {
+                if (tabElement.ElementItem.AfterSaveAction != null)
+                {
+                    tabElement.ElementItem.AfterSaveAction(item);
+                }
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                if (tabElement.ElementListItem.AfterSaveAction != null)
+                {
+                    tabElement.ElementListItem.AfterSaveAction(item);
+                }
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+        }
+
+        #endregion
+
+
+        #region Set EditingMode
+
+        /// <summary>
+        /// Set EditingMode for the Main view
+        /// </summary>
+        /// <param name="action"></param>
+        private void SetEditingMode(EditingMode action)
+        {
+            if (action == EditingMode.C || action == EditingMode.U || action == EditingMode.childC || action == EditingMode.childU)
+            {
+                UIGHFApplication.IsEditing = true;
+
+                foreach (TabPage tabPage in TabControlMain.TabPages)
+                {
+                    if (TabControlMain.SelectedTab != tabPage)
+                    {
+                        tabPage.Enabled = false;
+                    }
+                }
+
+                ChangePanelControlsStatus(PanelFiltersMain, false);
+
+                ChangePanelControlsStatus(PanelListMain, false);
+
+                if (PanelsExtraMain != null)
+                {
+                    foreach (Panel panel in PanelsExtraMain)
+                    {
+                        ChangePanelControlsStatus(panel, false);
+                    }
+                }
+
+                foreach (TabElement tabElement in TabElements)
+                {
+                    SetEditingModeTab(tabElement, EditingMode.parentU);
+                }
+            }
+            else if (action == EditingMode.D || action == EditingMode.R || action == EditingMode.childD || action == EditingMode.childR)
+            {
+                UIGHFApplication.IsEditing = false;
+
+                foreach (TabPage tabPage in TabControlMain.TabPages)
+                {
+                    tabPage.Enabled = true;
+                }
+
+                ChangePanelControlsStatus(PanelFiltersMain, true);
+
+                ChangePanelControlsStatus(PanelListMain, true);
+
+                if (PanelsExtraMain != null)
+                {
+                    foreach (Panel panel in PanelsExtraMain)
+                    {
+                        ChangePanelControlsStatus(panel, true);
+                    }
+                }
+
+                foreach (TabElement tabElement in TabElements)
+                {
+                    SetEditingModeTab(tabElement, EditingMode.parentR);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Set EditingMode for the selected TabElement
+        /// </summary>
+        /// <param name="tabElement"></param>
+        /// <param name="action"></param>
+        private void SetEditingModeTab(TabElement tabElement, EditingMode action)
+        {
+            if (action == EditingMode.C || action == EditingMode.R || action == EditingMode.U || action == EditingMode.D)
+            {
+                tabElement.CurrentEditingMode = action;
+            }
+
+            if (action == EditingMode.U || action == EditingMode.C)
+            {
+                if (action == EditingMode.U)
+                {
+                    SetEditingMode(EditingMode.childU);
+                }
+                else if (action == EditingMode.C)
+                {
+                    SetEditingMode(EditingMode.childC);
+                }
+
+                if (tabElement.ElementItem != null)
+                {
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelData, true);
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelActions, false);
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelUpdates, true);
+                }
+                else if (tabElement.ElementListItem != null)
+                {
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelData, true);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelFilters, false);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelList, false);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelActions, false);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelUpdates, true);
+                }
+                else if (tabElement.ElementListTabs != null)
+                { }
+                else if (tabElement.ElementTabs != null)
+                { }
+            }
+            else if (action == EditingMode.D || action == EditingMode.R || action == EditingMode.parentR)
+            {
+                if (action == EditingMode.R)
+                {
+                    SetEditingMode(EditingMode.childR);
+                }
+                else if (action == EditingMode.D)
+                {
+                    SetEditingMode(EditingMode.childD);
+                }
+
+                if (tabElement.ElementItem != null)
+                {
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelData, false);
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelActions, true);
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelUpdates, false);
+                }
+                else if (tabElement.ElementListItem != null)
+                {
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelData, false);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelFilters, true);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelList, true);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelActions, true);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelUpdates, false);
+                }
+                else if (tabElement.ElementListTabs != null)
+                {
+                    foreach (TabElement tabElement2 in tabElement.ElementListTabs.TabElements)
+                    {
+                        SetEditingModeTab(tabElement2, action);
+                    }
+
+                    foreach (TabPage tabPage in tabElement.ElementListTabs.TabControlElement.TabPages)
+                    {
+                        tabPage.Enabled = true;
+                    }
+
+                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelData, true);
+                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelFilters, true);
+                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelList, true);
+                }
+                else if (tabElement.ElementTabs != null)
+                {
+                    foreach (TabElement tabElement2 in tabElement.ElementTabs.TabElements)
+                    {
+                        SetEditingModeTab(tabElement2, action);
+                    }
+
+                    foreach (TabPage tabPage in tabElement.ElementTabs.TabControlElement.TabPages)
+                    {
+                        tabPage.Enabled = true;
+                    }
+
+                    ChangePanelControlsStatus(tabElement.ElementTabs.PanelData, true);
+                }
+            }
+            else if (action == EditingMode.parentU)
+            {
+                if (tabElement.ElementItem != null)
+                {
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelData, false);
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelActions, false);
+                    ChangePanelControlsStatus(tabElement.ElementItem.PanelUpdates, false);
+                }
+                else if (tabElement.ElementListItem != null)
+                {
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelData, false);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelFilters, false);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelList, false);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelActions, false);
+                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelUpdates, false);
+                }
+                else if (tabElement.ElementListTabs != null)
+                {
+                    foreach (TabElement tabElement2 in tabElement.ElementListTabs.TabElements)
+                    {
+                        SetEditingModeTab(tabElement2, action);
+                    }
+
+                    bool tabenabled = false;
+                    tabenabled = HasTabPageEnabled(tabElement.ElementListTabs.TabElements, tabElement.ElementListTabs.TabControlElement);
+
+                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelFilters, false);
+                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelList, false);
+
+                    foreach (TabPage tabPage in tabElement.ElementListTabs.TabControlElement.TabPages)
+                    {
+                        if (tabElement.ElementListTabs.TabControlElement.SelectedTab != tabPage)
+                        {
+                            tabPage.Enabled = false;
+                        }
+                    }
+
+                    if (!tabenabled)
+                    {
+                        ChangePanelControlsStatus(tabElement.ElementListTabs.PanelData, false);
+                    }
+                }
+                else if (tabElement.ElementTabs != null)
+                {
+                    foreach (TabElement tabElement2 in tabElement.ElementTabs.TabElements)
+                    {
+                        SetEditingModeTab(tabElement2, action);
+                    }
+
+                    bool tabenabled = false;
+                    tabenabled = HasTabPageEnabled(tabElement.ElementTabs.TabElements, tabElement.ElementTabs.TabControlElement);
+
+                    foreach (TabPage tabPage in tabElement.ElementTabs.TabControlElement.TabPages)
+                    {
+                        if (tabElement.ElementTabs.TabControlElement.SelectedTab != tabPage)
+                        {
+                            tabPage.Enabled = false;
+                        }
+                    }
+
+                    if (!tabenabled)
+                    {
+                        ChangePanelControlsStatus(tabElement.ElementTabs.PanelData, false);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Change the status of every Control in a Panel
+        /// </summary>
+        /// <param name="panel"></param>
+        /// <param name="enable"></param>
+        /// <param name="checkReadonly"></param>
+        private void ChangePanelControlsStatus(Panel panel, bool enable, bool checkReadonly)
+        {
+            if (panel != null)
+            {
+                foreach (Control c in panel.Controls)
+                {
+                    if (checkReadonly)
+                    {
+                        var property = c.GetType().GetProperty("ReadOnly");
+                        if (!DisableReadonlyCheckOnSetEditingModeControlCollection.Contains(c.GetType()) && property != null)
+                        {
+                            property.SetValue(c, !enable, null);
+                        }
+                        else
+                        {
+                            c.Enabled = enable;
+                        }
+                    }
+                    else
+                    {
+                        c.Enabled = enable;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Change the status of every Control in a Panel, check Readonly by default
+        /// </summary>
+        /// <param name="panel"></param>
+        /// <param name="enable"></param>
+        private void ChangePanelControlsStatus(Panel panel, bool enable)
+        {
+            ChangePanelControlsStatus(panel, enable, true);
+        }
+
+        /// <summary>
+        /// Check if a TabPage is selected/active in the current TabElements and childs
+        /// </summary>
+        /// <param name="tabElements"></param>
+        /// <param name="tabControl"></param>
+        /// <returns></returns>
+        private bool HasTabPageEnabled(List<TabElement> tabElements, TabControl tabControl)
+        {
+            bool ret = false;
+
+            //check current tab pages
+            foreach (TabPage tabPage in tabControl.TabPages)
+            {
+                if (tabControl.SelectedTab == tabPage)
+                {
+                    ret = true;
+                    return ret;
+                }
+            }
+
+            //recursive check
+            foreach (TabElement tabElement in tabElements)
+            {
+                if (tabElement.ElementItem != null)
+                { }
+                else if (tabElement.ElementListItem != null)
+                { }
+                else if (tabElement.ElementListTabs != null)
+                {
+                    ret = HasTabPageEnabled(tabElement.ElementListTabs.TabElements, tabElement.ElementListTabs.TabControlElement);
+                    if (ret)
+                    {
+                        break;
+                    }
+                }
+                else if (tabElement.ElementTabs != null)
+                {
+                    ret = HasTabPageEnabled(tabElement.ElementTabs.TabElements, tabElement.ElementTabs.TabControlElement);
+                    if (ret)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            return ret;
+        }
+
+        #endregion
+
+
+        #region Concurrency helper
+
+        /// <summary>
+        /// Check concurrency connection status
+        /// </summary>
+        /// <param name="database"></param>
+        /// <param name="table"></param>
+        /// <param name="record"></param>
+        /// <returns></returns>
+        private bool ConcurrencyCheck(TabElement tabElement, string database, string table, string record)
+        {
+            bool ret = false;
+            Nullable<ABDataConcurrencyHelper.Status> concurrencyStatus = UIGHFApplication.ConcurrencyHelper.GetStatus(database, table, record);
+            if (concurrencyStatus != null)
+            {
+                if ((ABDataConcurrencyHelper.Status)concurrencyStatus == ABDataConcurrencyHelper.Status.Editing)
+                {
+                    bool isblocking = false;
+                    if (tabElement.ElementItem != null)
+                    {
+                        isblocking = (bool)tabElement.ElementItem.IsConcurrencyHelperBlocking;
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        isblocking = (bool)tabElement.ElementListItem.IsConcurrencyHelperBlocking;
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    { }
+                    else if (tabElement.ElementTabs != null)
+                    { }
+                    ConnectionsStatus connectionsStatus = UIGHFApplication.ConcurrencyHelper.Find(database, table, record);
+                    string concurrencyNonBlockingQuestionText = ConcurrencyNonBlockingQuestionText;
+                    if (connectionsStatus != null)
+                    {
+                        concurrencyNonBlockingQuestionText = String.Format(ConcurrencyUserNonBlockingQuestionText, connectionsStatus.Logusername);
+                    }
+                    string concurrencyBlockingQuestionText = ConcurrencyBlockingQuestionText;
+                    if (connectionsStatus != null)
+                    {
+                        concurrencyBlockingQuestionText = String.Format(ConcurrencyUserBlockingQuestionText, connectionsStatus.Logusername);
+                    }
+                    if (!isblocking)
+                    {
+                        if (MessageBox.Show(concurrencyNonBlockingQuestionText, "Concurrency Check", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                        {
+                            ret = true;
+                        }
+                    }
+                    else
+                    {
+                        MessageBox.Show(concurrencyBlockingQuestionText, "Concurrency Check", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    }
+                }
+            }
+            else
+            {
+                ret = true;
+            }
+            if (ret)
+            {
+                UIGHFApplication.ConcurrencyHelper.SetStatus(database, table, record, UIGHFApplication.AppName, UIGHFApplication.UserLogin.LogUsername, ABDataConcurrencyHelper.Status.Editing);
+            }
+            return ret;
+        }
+
+        /// <summary>
+        /// Reset concurrency connection status
+        /// </summary>
+        /// <param name="database"></param>
+        /// <param name="table"></param>
+        /// <param name="record"></param>
+        /// <returns></returns>
+        private bool ConcurrencyReset(string database, string table, string record)
+        {
+            return UIGHFApplication.ConcurrencyHelper.ResetStatus(database, table, record);
+        }
+
+        #endregion
+
+
+        #region Settings
+
+        /// <summary>
+        /// Get the Settings schema for the current form
+        /// </summary>
+        /// <returns></returns>
+        public IList<ABSettingsClient.SettingsSchema.Setting> GetSettingsSchema()
+        {
+            ABSettingsClient s = new ABSettingsClient();
+
+            if (UIGHFApplication.IsSettingsEnabled)
+            {
+                //add additional settings
+                foreach (ABSettingsClient.SettingsSchema.Setting setting in customSettingsSchema)
+                {
+                    s.SettingsCollector.Add(setting);
+                }
+            }
+
+            return s.SettingsCollector.Get().ToList();
+        }
+
+        /// <summary>
+        /// Load settings for the current Form
+        /// </summary>
+        private void LoadSettings()
+        {
+            if (!UIGHFApplication.IsSettingsEnabled)
+                return;
+
+            string moduleName = this.GetType().Name;
+            int moduleId = -1;
+            try
+            {
+                moduleId = (int)UIGHFApplication.SettingsClient.GetModuleId(UIGHFApplication.SettingsClient.ApplicationId, moduleName);
+            }
+            catch { }
+            m_settings = UIGHFApplication.SettingsClient.GetUserSettings(moduleId).ToDictionary(k => k.Key, k => k.Value);
+        }
+
+        /// <summary>
+        /// Check if a setting exists
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <returns></returns>
+        protected bool HasSetting(string setting, bool displayAlertOnSettingHasError, string settingsHasErrorText)
+        {
+            bool ret = false;
+            if (!UIGHFApplication.IsSettingsEnabled)
+                return ret;
+            if (setting != null)
+            {
+                if (m_settings.Where(r => r.Key == setting).Count() == 1)
+                    ret = true;
+            }
+            if (ret == false)
+            {
+                if (displayAlertOnSettingHasError)
+                {
+                    if (settingsHasErrorText == null)
+                    {
+                        settingsHasErrorText = String.Format(SettingsHasErrorText, setting);
+                    }
+                    ShowSettingAlert(settingsHasErrorText);
+                }
+            }
+            return ret;
+        }
+
+        /// <summary>
+        /// Check if a setting exists, use default setting has error text
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="displayAlertOnSettingHasError"></param>
+        /// <returns></returns>
+        protected bool HasSetting(string setting, bool displayAlertOnSettingHasError)
+        {
+            return HasSetting(setting, displayAlertOnSettingHasError, String.Format(SettingsHasErrorText, setting));
+        }
+
+        /// <summary>
+        /// Check if a setting exists, display alert on setting has error
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="settingsHasErrorText"></param>
+        /// <returns></returns>
+        protected bool HasSetting(string setting, string settingsHasErrorText)
+        {
+            return HasSetting(setting, true, settingsHasErrorText);
+        }
+
+        /// <summary>
+        /// Check if a setting exists, do not display alert on setting has error
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <returns></returns>
+        protected bool HasSetting(string setting)
+        {
+            return HasSetting(setting, false, null);
+        }
+
+        /// <summary>
+        /// Get a setting value
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="displayAlertOnSettingHasError"></param>
+        /// <param name="settingsHasErrorText"></param>
+        /// <returns></returns>
+        protected string GetSetting(string setting, bool displayAlertOnSettingHasError, string settingsHasErrorText)
+        {
+            string ret = null;
+            if (!UIGHFApplication.IsSettingsEnabled)
+                return ret;
+            if(HasSetting(setting, displayAlertOnSettingHasError, settingsHasErrorText))
+            {
+                ret = m_settings.Where(r => r.Key == setting).FirstOrDefault().Value;
+            }
+            return ret;
+        }
+
+        /// <summary>
+        /// Get a setting value, use default setting has error text
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="displayAlertOnSettingHasError"></param>
+        /// <returns></returns>
+        protected string GetSetting(string setting, bool displayAlertOnSettingHasError)
+        {
+            return GetSetting(setting, displayAlertOnSettingHasError, String.Format(SettingsHasErrorText, setting));
+        }
+
+        /// <summary>
+        /// Get a setting value, display alert on setting has error
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="settingsHasErrorText"></param>
+        /// <returns></returns>
+        protected string GetSetting(string setting, string settingsHasErrorText)
+        {
+            return GetSetting(setting, true, settingsHasErrorText);
+        }
+
+        /// <summary>
+        /// Get a setting value, do not display alert on setting has error
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <returns></returns>
+        protected string GetSetting(string setting)
+        {
+            return GetSetting(setting, false, null);
+        }
+
+        /// <summary>
+        /// Set a setting value for the current user
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        protected bool SetSetting(string setting, string value, bool displayAlertOnSettingSetError, string settingsSetErrorText)
+        {
+            bool ret = false;
+
+            if (!UIGHFApplication.IsSettingsEnabled)
+                return ret;
+
+            if (HasSetting(setting))
+            {
+                string moduleName = this.GetType().Name;
+                int moduleId = -1;
+                try
+                {
+                    moduleId = (int)UIGHFApplication.SettingsClient.GetModuleId(UIGHFApplication.SettingsClient.ApplicationId, moduleName);
+                }
+                catch { }
+                if(moduleId != -1)
+                {
+                    int settingId = -1;
+                    try
+                    {
+                        settingId = (int)UIGHFApplication.SettingsClient.GetSettingId(moduleId, setting);
+                    }
+                    catch { }
+                    if(settingId != -1)
+                    {
+                        int settingvalueId = -1;
+                        try
+                        {
+                            settingvalueId = UIGHFApplication.SettingsClient.SetSettingValue(settingId, value);
+                        }
+                        catch { }
+                        if(settingvalueId != -1)
+                            ret = true;
+                    }
+                }
+            }
+            if (ret == false)
+            {
+                if (displayAlertOnSettingSetError)
+                {
+                    if (settingsSetErrorText == null)
+                    {
+                        settingsSetErrorText = String.Format(SettingsSetErrorText, setting);
+                    }
+                    ShowSettingAlert(settingsSetErrorText);
+                }
+            }
+            return ret;
+        }
+        
+        /// <summary>
+        /// Set a setting value for the current user, use default setting set error text
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="value"></param>
+        /// <param name="displayAlertOnSettingSetError"></param>
+        /// <returns></returns>
+        protected bool SetSetting(string setting, string value, bool displayAlertOnSettingSetError)
+        {
+            return SetSetting(setting, value, displayAlertOnSettingSetError, String.Format(SettingsSetErrorText, setting));
+        }
+
+        /// <summary>
+        /// Set a setting value for the current user, display alert on setting set error
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="value"></param>
+        /// <param name="settingsSetErrorText"></param>
+        /// <returns></returns>
+        protected bool SetSetting(string setting, string value, string settingsSetErrorText)
+        {
+            return SetSetting(setting, value, true, settingsSetErrorText);
+        }
+        
+        /// <summary>
+        /// Set a setting value for the current user, do not display alert on setting set error
+        /// </summary>
+        /// <param name="setting"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        protected bool SetSetting(string setting, string value)
+        {
+            return SetSetting(setting, value, false, null);
+        }
+
+        /// <summary>
+        /// Show the settings alert message
+        /// </summary>
+        /// <param name="settingsErrorText"></param>
+        protected void ShowSettingAlert(string settingsErrorText)
+        {
+            MessageBox.Show(settingsErrorText, "Alert", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+        }
+
+        #endregion
+
+
+        #region Permissions
+
+        /// <summary>
+        /// Initialize tab elements permissions
+        /// </summary>
+        /// <param name="uighfApplication"></param>
+        /// <param name="permissionsLevel"></param>
+        /// <param name="tabElements"></param>
+        private void InitializeTabElementsPermissions(ABUIGHFApplication uighfApplication, Nullable<ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel> permissionsLevel, List<TabElement> tabElements)
+        {
+            if (tabElements != null)
+            {
+                foreach (TabElement tabElement in tabElements)
+                {
+                    if (tabElement.inheritPermissionsLevel)
+                    {
+                        //set Permissions level
+                        if (permissionsLevel != null)
+                        {
+
+                            tabElement.SetPermissionsLevel((ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel)permissionsLevel);
+                        }
+                        else
+                        {
+                            //inherit from UIGHFApplication
+                            tabElement.SetPermissionsLevel(UIGHFApplication.PermissionsLevel);
+                        }
+                    }
+
+                    if (tabElement.ElementItem != null)
+                    { }
+                    else if (tabElement.ElementListItem != null)
+                    { }
+                    else if (tabElement.ElementListTabs != null)
+                    {
+                        //recursive call
+                        InitializeTabElementsPermissions(uighfApplication, permissionsLevel, tabElement.ElementListTabs.TabElements);
+                    }
+                    else if (tabElement.ElementTabs != null)
+                    {
+                        //recursive call
+                        InitializeTabElementsPermissions(uighfApplication, permissionsLevel, tabElement.ElementTabs.TabElements);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Get the default permission name for this form
+        /// </summary>
+        /// <returns></returns>
+        protected virtual string GetFormPermissionName()
+        {
+            return "Form" + FormPermission.Load.ToString();
+        }
+
+        /// <summary>
+        /// Get the default permission name for a tab, and permission type
+        /// </summary>
+        /// <param name="tabPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected virtual string GetTabPermissionName(TabPermission tabPermission, TabElement tabElement)
+        {
+            return "Tab" + tabPermission.ToString() + "-" + tabElement.TabPageElement.Name;
+        }
+        
+        /// <summary>
+        /// Get the default permission name for a button, and permission type
+        /// </summary>
+        /// <param name="buttonPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected virtual string GetButtonPermissionName(ButtonPermission buttonPermission, TabElement tabElement)
+        {
+            return "Button" + buttonPermission.ToString() + "-" + tabElement.TabPageElement.Name;
+        }
+
+        /// <summary>
+        /// Get the default custom permission name
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected virtual string GetCustomPermissionName(string name, TabElement tabElement)
+        {
+            return "Custom" + name + "-" + tabElement.TabPageElement.Name;
+        }
+
+        /// <summary>
+        /// Get the Permissions schema for the current form
+        /// </summary>
+        /// <returns></returns>
+        public IList<ABPermissionsClient.PermissionsSchema.Permission> GetPermissionsSchema()
+        {
+            ABPermissionsClient p = new ABPermissionsClient();
+
+            if (PermissionsLevel != ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled)
+            {
+                string applicationName = UIGHFApplication.AppName;
+
+                //add form permissions
+                p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetFormPermissionName(), ""));
+                //add tab permissions
+                AddTabPermissionToPermissionSchema(applicationName, TabElements, ref p);
+                //add button permissions
+                AddButtonPermissionToPermissionSchema(applicationName, TabElements, ref p);
+                //add additional permissions
+                foreach (ABPermissionsClient.PermissionsSchema.Permission permission in customPermissionsSchema)
+                {
+                    p.PermissionsCollector.Add(permission);
+                }
+            }
+
+            return p.PermissionsCollector.Get().ToList();
+        }
+
+        /// <summary>
+        /// Add permission for the loaded buttons to PermissionSchema
+        /// </summary>
+        /// <param name="applicationName"></param>
+        /// <param name="tabElements"></param>
+        /// <param name="p"></param>
+        private void AddButtonPermissionToPermissionSchema(string applicationName, List<TabElement> tabElements, ref ABPermissionsClient p)
+        {
+            foreach (TabElement tabElement in tabElements)
+            {
+                //add permissions
+                if (tabElement.PermissionsLevel == ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTabButton)
+                {
+                    if (tabElement.ElementItem != null)
+                    {
+                        if (tabElement.ElementItem.AddButton != null)
+                        {
+                            p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetButtonPermissionName(ButtonPermission.Add, tabElement), ""));
+                        }
+                        if (tabElement.ElementItem.UpdateButton != null)
+                        {
+                            p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetButtonPermissionName(ButtonPermission.Update, tabElement), ""));
+                        }
+                        if (tabElement.ElementItem.RemoveButton != null)
+                        {
+                            p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetButtonPermissionName(ButtonPermission.Remove, tabElement), ""));
+                        }
+                    }
+                    else if (tabElement.ElementListItem != null)
+                    {
+                        if (tabElement.ElementListItem.AddButton != null)
+                        {
+                            p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetButtonPermissionName(ButtonPermission.Add, tabElement), ""));
+                        }
+                        if (tabElement.ElementListItem.UpdateButton != null)
+                        {
+                            p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetButtonPermissionName(ButtonPermission.Update, tabElement), ""));
+                        }
+                        if (tabElement.ElementListItem.RemoveButton != null)
+                        {
+                            p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetButtonPermissionName(ButtonPermission.Remove, tabElement), ""));
+                        }
+                    }
+                    else if (tabElement.ElementListTabs != null)
+                    { }
+                    else if (tabElement.ElementTabs != null)
+                    { }
+                }
+
+                //recursive calls
+                if (tabElement.ElementItem != null)
+                { }
+                else if (tabElement.ElementListItem != null)
+                { }
+                else if (tabElement.ElementListTabs != null)
+                {
+                    AddButtonPermissionToPermissionSchema(applicationName, tabElement.ElementListTabs.TabElements, ref p);
+                }
+                else if (tabElement.ElementTabs != null)
+                {
+                    AddButtonPermissionToPermissionSchema(applicationName, tabElement.ElementTabs.TabElements, ref p);
+                }
+
+
+            }
+        }
+
+        /// <summary>
+        /// Add permission for the loaded tabs to PermissionSchema
+        /// </summary>
+        /// <param name="applicationName"></param>
+        /// <param name="tabElements"></param>
+        /// <param name="p"></param>
+        private void AddTabPermissionToPermissionSchema(string applicationName, List<TabElement> tabElements, ref ABPermissionsClient p)
+        {
+            foreach (TabElement tabElement in tabElements)
+            {
+                //add permission
+                if (tabElement.PermissionsLevel == ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTab ||
+                    tabElement.PermissionsLevel == ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTabButton)
+                {
+                    p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetTabPermissionName(TabPermission.View, tabElement), ""));
+                    if (tabElement.PermissionsLevel == ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTab)
+                    {
+                        p.PermissionsCollector.Add(new ABPermissionsClient.PermissionsSchema.Permission(applicationName, this.GetType().Name, GetTabPermissionName(TabPermission.Update, tabElement), ""));
+                    }
+                }
+
+                //recursive call
+                if (tabElement.ElementItem != null)
+                { }
+                else if (tabElement.ElementListItem != null)
+                { }
+                else if (tabElement.ElementListTabs != null)
+                {
+                    AddTabPermissionToPermissionSchema(applicationName, tabElement.ElementListTabs.TabElements, ref p);
+                }
+                else if (tabElement.ElementTabs != null)
+                {
+                    AddTabPermissionToPermissionSchema(applicationName, tabElement.ElementTabs.TabElements, ref p);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Load permissions for the current Form
+        /// </summary>
+        private void LoadPermissions()
+        {
+            if (PermissionsLevel != ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled)
+            {
+                string moduleName = this.GetType().Name;
+                int moduleId = -1;
+                try
+                {
+                    moduleId = (int)UIGHFApplication.PermissionsClient.GetModuleId(UIGHFApplication.PermissionsClient.ApplicationId, moduleName);
+                }
+                catch { }
+                m_permissions = UIGHFApplication.PermissionsClient.GetUserPermissions(moduleId).ToList();
+            }
+        }
+
+        /// <summary>
+        /// Check a permission
+        /// </summary>
+        /// <param name="permission"></param>
+        /// <param name="displayAlertOnPermissionDenied"></param>
+        /// <param name="permissionsDeniedText"></param>
+        /// <returns></returns>
+        protected bool CheckPermission(string permission, bool displayAlertOnPermissionDenied, string permissionsDeniedText)
+        {
+            if (PermissionsLevel != ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled)
+            {
+                if (permission != null)
+                {
+                    if (!m_permissions.Contains(permission))
+                    {
+                        if (displayAlertOnPermissionDenied)
+                        {
+                            if (permissionsDeniedText == null)
+                            {
+                                permissionsDeniedText = PermissionsDeniedText;
+                            }
+                            ShowPermissionAlert(permissionsDeniedText);
+                        }
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Check a permission, use default permission denied text
+        /// </summary>
+        /// <param name="permission"></param>
+        /// <param name="displayAlertOnPermissionDenied"></param>
+        /// <returns></returns>
+        protected bool CheckPermission(string permission, bool displayAlertOnPermissionDenied)
+        {
+            return CheckPermission(permission, displayAlertOnPermissionDenied, PermissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check a permission, display alert on permission denied
+        /// </summary>
+        /// <param name="permission"></param>
+        /// <param name="permissionsDeniedText"></param>
+        /// <returns></returns>
+        protected bool CheckPermission(string permission, string permissionsDeniedText)
+        {
+            return CheckPermission(permission, true, permissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check a permission, display alert on permission denied, use default permission denied text
+        /// </summary>
+        /// <param name="permission"></param>
+        /// <returns></returns>
+        protected bool CheckPermission(string permission)
+        {
+            return CheckPermission(permission, true, PermissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check the main form permission
+        /// </summary>
+        /// <param name="displayAlertOnPermissionDenied"></param>
+        /// <param name="permissionsDeniedText"></param>
+        /// <returns></returns>
+        protected bool CheckFormPermission(bool displayAlertOnPermissionDenied, string permissionsDeniedText)
+        {
+            if (PermissionsLevel != ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled)
+                return CheckPermission(GetFormPermissionName(), displayAlertOnPermissionDenied, permissionsDeniedText);
+            else
+                return true;
+        }
+
+        /// <summary>
+        /// Check the main form permission, use default permission denied text
+        /// </summary>
+        /// <param name="displayAlertOnPermissionDenied"></param>
+        /// <returns></returns>
+        protected bool CheckFormPermission(bool displayAlertOnPermissionDenied)
+        {
+            return CheckFormPermission(displayAlertOnPermissionDenied, PermissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check the main form permission, display alert on permission denied
+        /// </summary>
+        /// <param name="permissionsDeniedText"></param>
+        /// <returns></returns>
+        protected bool CheckFormPermission(string permissionsDeniedText)
+        {
+            return CheckFormPermission(true, permissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check the main form permission, display alert on permission denied, use default permission denied text
+        /// </summary>
+        /// <returns></returns>
+        protected bool CheckFormPermission()
+        {
+            return CheckFormPermission(true, PermissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check a permission on an tab element
+        /// </summary>
+        /// <param name="tabPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <param name="displayAlertOnPermissionDenied"></param>
+        /// <param name="permissionsDeniedText"></param>
+        /// <returns></returns>
+        protected bool CheckTabPermission(TabPermission tabPermission, TabElement tabElement, bool displayAlertOnPermissionDenied, string permissionsDeniedText)
+        {
+            bool ret = false;
+            switch (tabElement.PermissionsLevel)
+            {
+                case ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Form:
+                    ret = true;
+                    break;
+                case ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTab:
+                case ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTabButton:
+                    string permissionName = GetTabPermissionName(tabPermission, tabElement);
+                    ret = CheckPermission(permissionName, displayAlertOnPermissionDenied, permissionsDeniedText);
+                    break;
+                case ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled:
+                default:
+                    ret = true;
+                    break;
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Check a permission on an tab element, use default permission denied text
+        /// </summary>
+        /// <param name="tabPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <param name="displayAlertOnPermissionDenied"></param>
+        /// <returns></returns>
+        protected bool CheckTabPermission(TabPermission tabPermission, TabElement tabElement, bool displayAlertOnPermissionDenied)
+        {
+            return CheckTabPermission(tabPermission, tabElement, displayAlertOnPermissionDenied, PermissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check a permission on an tab element, display alert on permission denied
+        /// </summary>
+        /// <param name="tabPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <param name="permissionsDeniedText"></param>
+        /// <returns></returns>
+        protected bool CheckTabPermission(TabPermission tabPermission, TabElement tabElement, string permissionsDeniedText)
+        {
+            return CheckTabPermission(tabPermission, tabElement, true, permissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check a permission on an tab element, display alert on permission denied, use default permission denied text
+        /// </summary>
+        /// <param name="tabPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected bool CheckTabPermission(TabPermission tabPermission, TabElement tabElement)
+        {
+            return CheckTabPermission(tabPermission, tabElement, true, PermissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check a permission on a button
+        /// </summary>
+        /// <param name="buttonPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <param name="displayAlertOnPermissionDenied"></param>
+        /// <param name="permissionsDeniedText"></param>
+        /// <returns></returns>
+        protected bool CheckButtonPermission(ButtonPermission buttonPermission, TabElement tabElement, bool displayAlertOnPermissionDenied, string permissionsDeniedText)
+        {
+            bool ret = false;
+            switch (tabElement.PermissionsLevel)
+            {
+                case ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Form:
+                    ret = true;
+                    break;
+                case ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTab:
+                    ret = CheckPermission(GetTabPermissionName(TabPermission.Update, tabElement), displayAlertOnPermissionDenied, permissionsDeniedText);
+                    break;
+                case ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTabButton:
+                    ret = CheckPermission(GetButtonPermissionName(buttonPermission, tabElement), displayAlertOnPermissionDenied, permissionsDeniedText);
+                    break;
+                case ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled:
+                default:
+                    ret = true;
+                    break;
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Check a permission on a button, use default permission denied text
+        /// </summary>
+        /// <param name="buttonPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <param name="displayAlertOnPermissionDenied"></param>
+        /// <returns></returns>
+        protected bool CheckButtonPermission(ButtonPermission buttonPermission, TabElement tabElement, bool displayAlertOnPermissionDenied)
+        {
+            return CheckButtonPermission(buttonPermission, tabElement, displayAlertOnPermissionDenied, PermissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check a permission on a button, display alert on permission denied
+        /// </summary>
+        /// <param name="buttonPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <param name="permissionsDeniedText"></param>
+        /// <returns></returns>
+        protected bool CheckButtonPermission(ButtonPermission buttonPermission, TabElement tabElement, string permissionsDeniedText)
+        {
+            return CheckButtonPermission(buttonPermission, tabElement, true, permissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Check a permission on a button, display alert on permission denied, use default permission denied text
+        /// </summary>
+        /// <param name="buttonPermission"></param>
+        /// <param name="tabElement"></param>
+        /// <returns></returns>
+        protected bool CheckButtonPermission(ButtonPermission buttonPermission, TabElement tabElement)
+        {
+            return CheckButtonPermission(buttonPermission, tabElement, true, PermissionsDeniedText);
+        }
+
+        /// <summary>
+        /// Show the permissions alert message
+        /// </summary>
+        /// <param name="permissionsDeniedText"></param>
+        protected void ShowPermissionAlert(string permissionsDeniedText)
+        {
+            MessageBox.Show(permissionsDeniedText, "Alert", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+        }
+
+        #endregion
+
+    }
+    
+}
