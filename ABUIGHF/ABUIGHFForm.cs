@@ -14,6 +14,7 @@ using AB.Logger;
 using AB.Settings;
 using AB.DataConcurrencyHelper;
 using AB.DataConcurrencyHelper.Objects;
+using System.Reflection;
 
 namespace AB.UI.GHF
 {
@@ -663,6 +664,28 @@ namespace AB.UI.GHF
         protected void Initialize(ABUIGHFApplication uighfApplication, Nullable<ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel> permissionsLevel, Nullable<bool> isLoggerEventsEnabled, Nullable<bool> isLoggerSQLEnabled)
         {
             UIGHFApplication = uighfApplication;
+
+            //used id a form is called by external assembly
+            if (Assembly.GetEntryAssembly().GetName().Name.ToString() != uighfApplication.AppName)
+            {
+                //get ABUIGHFApplication of the caller
+                ABUIGHFApplication uighfApplicationEntry = null;
+                foreach (Type t in Assembly.GetEntryAssembly().GetTypes())
+                {
+                    FieldInfo[] fields = t.GetFields().Where(r => r.FieldType == typeof(ABUIGHFApplication)).ToArray();
+                    if (fields.Count() > 0)
+                    {
+                        uighfApplicationEntry = fields.First().GetValue(null) as ABUIGHFApplication;
+                        break;
+                    }
+                }
+
+                if (uighfApplicationEntry != null)
+                {
+                    uighfApplication.UserLogin = uighfApplicationEntry.UserLogin;
+                    ABUIGHFApplication.ReloadAfterUserLogin(uighfApplication);
+                }
+            }
 
             //set Permissions level
             if (permissionsLevel != null)

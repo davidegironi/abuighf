@@ -348,7 +348,7 @@ namespace AB.UI.GHF
         /// <summary>
         /// Current user login
         /// </summary>
-        public IABUserLogin UserLogin { get; private set; }
+        public IABUserLogin UserLogin { get; internal set; }
         
         /// <summary>
         /// Get Permission level
@@ -673,15 +673,15 @@ namespace AB.UI.GHF
                 }
             }
 
+            //try to login
+            uighfApplication.UserLogin.Login();
+            ReloadAfterUserLogin(uighfApplication);
+
             Form form = (Form)Activator.CreateInstance(uighfApplication.m_entryFormType, uighfApplication.m_entryFormParameters);
             if (uighfApplication.m_displaySplashScreen)
             {
                 ABUIGHFFormSplashScreen.DisplaySplashScreen(form, uighfApplication.AppProduct, uighfApplication.AppCopyright, uighfApplication.SplashScreenLogo);
             }
-
-            //try to login
-            uighfApplication.UserLogin.Login();
-            ReloadAfterUserLogin(uighfApplication);
 
             Application.Run(form);
         }
