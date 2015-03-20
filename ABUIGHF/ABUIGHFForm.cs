@@ -15,6 +15,7 @@ using AB.Settings;
 using AB.DataConcurrencyHelper;
 using AB.DataConcurrencyHelper.Objects;
 using System.Reflection;
+using System.Data;
 
 namespace AB.UI.GHF
 {
@@ -1772,7 +1773,15 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        new ABUIGHFFormDataErrors(ex.Message, true).ShowDialog();
+                    }
+                    return false;
+                }
+                catch (DataException ex)
+                {
+                    if (displayAlertOnError)
+                    {
+                        new ABUIGHFFormDataErrors(ex.Message, false).ShowDialog();
                     }
                     return false;
                 }
@@ -1894,7 +1903,15 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        new ABUIGHFFormDataErrors(ex.Message, true).ShowDialog();
+                    }
+                    return false;
+                }
+                catch (DataException ex)
+                {
+                    if (displayAlertOnError)
+                    {
+                        new ABUIGHFFormDataErrors(ex.Message, false).ShowDialog();
                     }
                     return false;
                 }
@@ -1920,7 +1937,15 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        new ABUIGHFFormDataErrors(ex.Message, true).ShowDialog();
+                    }
+                    return false;
+                }
+                catch (DataException ex)
+                {
+                    if (displayAlertOnError)
+                    {
+                        new ABUIGHFFormDataErrors(ex.Message, false).ShowDialog();
                     }
                     return false;
                 }

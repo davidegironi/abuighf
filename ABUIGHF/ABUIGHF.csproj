@@ -120,6 +120,12 @@
       <DependentUpon>ABUIGHFFormStackTracer.cs</DependentUpon>
     </Compile>
     <Compile Include="ABUIGHFFormSettingsSchemaBuilder.cs" />
+    <Compile Include="ABUIGHFFormDataErrors.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ABUIGHFFormDataErrors.Designer.cs">
+      <DependentUpon>ABUIGHFFormDataErrors.cs</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ABUIGHFFormSplashScreen.cs">
       <SubType>Form</SubType>
@@ -145,6 +151,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="ABUIGHFFormStackTracer.resx">
       <DependentUpon>ABUIGHFFormStackTracer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ABUIGHFFormDataErrors.resx">
+      <DependentUpon>ABUIGHFFormDataErrors.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

@@ -44,11 +44,12 @@ namespace AB.UIGHFSample.Model
 
             foreach (posts item in items)
             {
-                if (BaseModel.Blogs.List(r => r.blogs_id == item.blogs_id).Count <= 0)
-                {
-                    ret = false;
-                    errors = errors.Concat(new string[] { "A Blog must be selected." }).ToArray();
-                }
+                //do not check this external key, to check exception handler
+                //if (BaseModel.Blogs.List(r => r.blogs_id == item.blogs_id).Count <= 0)
+                //{
+                //    ret = false;
+                //    errors = errors.Concat(new string[] { "A Blog must be selected." }).ToArray();
+                //}
                 
                 if (String.IsNullOrEmpty(item.posts_title))
                 {
@@ -110,17 +111,16 @@ namespace AB.UIGHFSample.Model
             return ret;
         }
 
-        public override bool CanRemove(bool checkForeingKeys, ref string[] errors, params posts[] items)
+        public override bool CanRemove(bool checkForeingKeys, string[] excludedForeingKeys, ref string[] errors, params posts[] items)
         {
             errors = new string[] { };
 
-            List<string> excludedForeingKeys = new List<string>()
-            {
-                "postsadditionals"    
-            };
+            if (!excludedForeingKeys.Contains("postsadditionals"))
+                excludedForeingKeys = excludedForeingKeys.Concat(new string[] { "postsadditionals" }).ToArray();
 
-            return base.CanRemove(checkForeingKeys, excludedForeingKeys.ToArray(), ref errors, items);
+            return base.CanRemove(checkForeingKeys, excludedForeingKeys, ref errors, items);
         }
+
 
     }
 

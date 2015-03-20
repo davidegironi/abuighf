@@ -29,15 +29,18 @@ namespace AB.UI.GHF
             where T : class
             where M : class
         {
-            //validate item
+            //add with validation
             string[] errors = new string[] { };
-            if (!dataRepository.CanAdd(ref errors, (T)item))
+            string exceptionTrace = "";
+            if (!dataRepository.Add(ref errors, ref exceptionTrace, (T)item))
             {
-                throw new ArgumentException(String.Join("\n", errors));
+                if(errors.Length > 0)
+                    throw new ArgumentException(String.Join("\r\n", errors));
+                else if (!String.IsNullOrEmpty(exceptionTrace))
+                    throw new DataException(exceptionTrace);
+                else
+                    throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
             }
-
-            //add item
-            dataRepository.Add((T)item);
         }
 
         /// <summary>
@@ -45,28 +48,39 @@ namespace AB.UI.GHF
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <typeparam name="M"></typeparam>
-        /// <param name="logEnabled"></param>
+        /// <param name="loggerEnabled"></param>
         /// <param name="dataRepository"></param>
         /// <param name="item"></param>
-        public static void Add<T, M>(Nullable<bool> logEnabled, GenericDataLoggedRepository<T, M> dataRepository, object item)
+        public static void Add<T, M>(Nullable<bool> loggerEnabled, GenericDataLoggedRepository<T, M> dataRepository, object item)
             where T : class
             where M : class
         {
-            //validate item
+            //add with validation
             string[] errors = new string[] { };
-            if (!dataRepository.CanAdd(ref errors, (T)item))
+            string exceptionTrace = "";
+            if (loggerEnabled == null)
             {
-                throw new ArgumentException(String.Join("\n", errors));
-            }
-
-            //add item
-            if (logEnabled == null)
-            {
-                dataRepository.Add((T)item);
+                if (!dataRepository.Add(ref errors, ref exceptionTrace, (T)item))
+                {
+                    if (errors.Length > 0)
+                        throw new ArgumentException(String.Join("\r\n", errors));
+                    else if (!String.IsNullOrEmpty(exceptionTrace))
+                        throw new DataException(exceptionTrace);
+                    else
+                        throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
+                }
             }
             else
             {
-                dataRepository.Add((bool)logEnabled, (T)item);
+                if (!dataRepository.Add((bool)loggerEnabled, ref errors, ref exceptionTrace, (T)item))
+                {
+                    if (errors.Length > 0)
+                        throw new ArgumentException(String.Join("\r\n", errors));
+                    else if (!String.IsNullOrEmpty(exceptionTrace))
+                        throw new DataException(exceptionTrace);
+                    else
+                        throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
+                }
             }
         }
 
@@ -96,15 +110,18 @@ namespace AB.UI.GHF
             where T : class
             where M : class
         {
-            //validate item
+            //update with validation
             string[] errors = new string[] { };
-            if (!dataRepository.CanUpdate(ref errors, (T)item))
+            string exceptionTrace = "";
+            if (!dataRepository.Update(ref errors, ref exceptionTrace, (T)item))
             {
-                throw new ArgumentException(String.Join("\n", errors));
+                if (errors.Length > 0)
+                    throw new ArgumentException(String.Join("\r\n", errors));
+                else if (!String.IsNullOrEmpty(exceptionTrace))
+                    throw new DataException(exceptionTrace);
+                else
+                    throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
             }
-
-            //update item
-            dataRepository.Update((T)item);
         }
 
         /// <summary>
@@ -112,28 +129,39 @@ namespace AB.UI.GHF
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <typeparam name="M"></typeparam>
-        /// <param name="logEnabled"></param>
+        /// <param name="loggerEnabled"></param>
         /// <param name="dataRepository"></param>
         /// <param name="item"></param>
-        public static void Update<T, M>(Nullable<bool> logEnabled, GenericDataLoggedRepository<T, M> dataRepository, object item)
+        public static void Update<T, M>(Nullable<bool> loggerEnabled, GenericDataLoggedRepository<T, M> dataRepository, object item)
             where T : class
             where M : class
         {
-            //validate item
+            //update with validation
             string[] errors = new string[] { };
-            if (!dataRepository.CanUpdate(ref errors, (T)item))
+            string exceptionTrace = "";
+            if (loggerEnabled == null)
             {
-                throw new ArgumentException(String.Join("\n", errors));
-            }
-
-            //update item
-            if (logEnabled == null)
-            {
-                dataRepository.Update((T)item);
+                if (!dataRepository.Update(ref errors, ref exceptionTrace, (T)item))
+                {
+                    if (errors.Length > 0)
+                        throw new ArgumentException(String.Join("\r\n", errors));
+                    else if (!String.IsNullOrEmpty(exceptionTrace))
+                        throw new DataException(exceptionTrace);
+                    else
+                        throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
+                }
             }
             else
             {
-                dataRepository.Update((bool)logEnabled, (T)item);
+                if (!dataRepository.Update((bool)loggerEnabled, ref errors, ref exceptionTrace, (T)item))
+                {
+                    if (errors.Length > 0)
+                        throw new ArgumentException(String.Join("\r\n", errors));
+                    else if (!String.IsNullOrEmpty(exceptionTrace))
+                        throw new DataException(exceptionTrace);
+                    else
+                        throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
+                }
             }
         }
         
@@ -162,15 +190,18 @@ namespace AB.UI.GHF
             where T : class
             where M : class
         {
-            //validate item
+            //remove with validation
             string[] errors = new string[] { };
-            if (!dataRepository.CanRemove(ref errors, (T)item))
+            string exceptionTrace = "";
+            if (!dataRepository.Remove(ref errors, ref exceptionTrace, (T)item))
             {
-                throw new ArgumentException(String.Join("\n", errors));
+                if (errors.Length > 0)
+                    throw new ArgumentException(String.Join("\r\n", errors));
+                else if (!String.IsNullOrEmpty(exceptionTrace))
+                    throw new DataException(exceptionTrace);
+                else
+                    throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
             }
-
-            //remove item
-            dataRepository.Remove((T)item);
         }
 
         /// <summary>
@@ -178,28 +209,39 @@ namespace AB.UI.GHF
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <typeparam name="M"></typeparam>
-        /// <param name="logEnabled"></param>
+        /// <param name="loggerEnabled"></param>
         /// <param name="dataRepository"></param>
         /// <param name="item"></param>
-        public static void Remove<T, M>(Nullable<bool> logEnabled, GenericDataLoggedRepository<T, M> dataRepository, object item)
+        public static void Remove<T, M>(Nullable<bool> loggerEnabled, GenericDataLoggedRepository<T, M> dataRepository, object item)
             where T : class
             where M : class
         {
-            //validate item
+            //remove with validation
             string[] errors = new string[] { };
-            if (!dataRepository.CanRemove(ref errors, (T)item))
+            string exceptionTrace = "";
+            if (loggerEnabled == null)
             {
-                throw new ArgumentException(String.Join("\n", errors));
-            }
-
-            //remove item
-            if (logEnabled == null)
-            {
-                dataRepository.Remove((T)item);
+                if (!dataRepository.Remove(ref errors, ref exceptionTrace, (T)item))
+                {
+                    if (errors.Length > 0)
+                        throw new ArgumentException(String.Join("\r\n", errors));
+                    else if (!String.IsNullOrEmpty(exceptionTrace))
+                        throw new DataException(exceptionTrace);
+                    else
+                        throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
+                }
             }
             else
             {
-                dataRepository.Remove((bool)logEnabled, (T)item);
+                if (!dataRepository.Remove((bool)loggerEnabled, ref errors, ref exceptionTrace, (T)item))
+                {
+                    if (errors.Length > 0)
+                        throw new ArgumentException(String.Join("\r\n", errors));
+                    else if (!String.IsNullOrEmpty(exceptionTrace))
+                        throw new DataException(exceptionTrace);
+                    else
+                        throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
+                }
             }
         }
         

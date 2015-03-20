@@ -31,8 +31,21 @@ namespace AB.UI.GHF
         private string m_stacktracerServiceSignSeed = "";
         private string m_stacktracerServiceSender = "";
 
-        private const int MaxDepth = 10;
+        /// <summary>
+        /// Exception String Builder max depth
+        /// </summary>
+        private const int ExceptionStringBuilderMaxDepth = 10;
 
+        /// <summary>
+        /// Disaply the Stack Tracer Form
+        /// </summary>
+        /// <param name="ex"></param>
+        /// <param name="unhandledException"></param>
+        /// <param name="stacktracerSenderEnabled"></param>
+        /// <param name="stacktracerSenderMail"></param>
+        /// <param name="stacktracerSenderURI"></param>
+        /// <param name="stacktracerSenderSignSeed"></param>
+        /// <param name="stacktracerSenderFrom"></param>
         public ABUIGHFFormStackTracer(Exception ex, bool unhandledException, bool stacktracerSenderEnabled, string stacktracerSenderMail, string stacktracerSenderURI, string stacktracerSenderSignSeed, string stacktracerSenderFrom)
         {
             InitializeComponent();
@@ -61,43 +74,12 @@ namespace AB.UI.GHF
 
             ShowDetails(false);
         }
-
-        private void GetExceptionString(ref string s, int depth, Exception ex)
-        {
-            if (ex == null)
-            {
-                s += "EXCEPTIONERR   : No Exception found." + Environment.NewLine;
-            }
-            else
-            {
-                if (depth < MaxDepth)
-                {
-                    if (depth > 0)
-                    {
-                        s += "INNEREXCEPTION   " + depth + Environment.NewLine;
-                    }
-                    s += "MESSAGE        : " + ex.Message + Environment.NewLine;
-                    s += "SOURCE         : " + ex.Source + Environment.NewLine;
-                    s += "TARGETSITE     : " + ex.TargetSite + Environment.NewLine;
-                    s += "STACKTRACE     : " + Environment.NewLine + ex.StackTrace.ToString() + Environment.NewLine;
-                    if (ex.InnerException != null)
-                    {
-                        s += "-------------------------------------------------------" + Environment.NewLine;
-                        s += Environment.NewLine;
-                        depth++;
-                        try
-                        {
-                            GetExceptionString(ref s, depth, ex.InnerException);
-                        }
-                        catch
-                        {
-                            s += "EXCEPTIONERR   : There was an error loading this exception." + Environment.NewLine;
-                        }
-                    }
-                }
-            }
-        }
-
+        
+        /// <summary>
+        /// Load the Stack Tracer Form
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ABUIGHFFormStackTracer_Load(object sender, EventArgs e)
         {
             //setup the exception message
@@ -114,7 +96,7 @@ namespace AB.UI.GHF
 
             try
             {
-                GetExceptionString(ref exceptionText, 0, m_ex);
+                ABUIGHFFormStackTracer.GetExceptionString(ref exceptionText, 0, m_ex);
             }
             catch
             {
@@ -134,19 +116,7 @@ namespace AB.UI.GHF
 
             textBox_stacktrace.Text = exceptionText;
         }
-
-        /// <summary>
-        /// Exit click
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void button_exit_Click(object sender, EventArgs e)
-        {
-            m_closeme = true;
-            this.DialogResult = DialogResult.Abort;
-            this.Close();
-        }
-
+        
         /// <summary>
         /// Send report
         /// </summary>
@@ -221,6 +191,18 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
+        /// Exit click
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void button_exit_Click(object sender, EventArgs e)
+        {
+            m_closeme = true;
+            this.DialogResult = DialogResult.Abort;
+            this.Close();
+        }
+
+        /// <summary>
         /// Continue app
         /// </summary>
         /// <param name="sender"></param>
@@ -274,6 +256,9 @@ namespace AB.UI.GHF
                     this.Size = minsize;
                 }
                 this.MinimumSize = minsize;
+                this.MaximumSize = this.MinimumSize;
+                this.WindowState = FormWindowState.Normal;
+                this.MaximizeBox = false;
                 this.Size = new Size(actualwidth, minsize.Height);
             }
             else
@@ -289,7 +274,51 @@ namespace AB.UI.GHF
                     this.Size = minsize;
                 }
                 this.MinimumSize = minsize;
+                this.MaximumSize = new Size(0, 0);
+                this.MaximizeBox = true;
                 this.Size = new Size(actualwidth, minsize.Height);
+            }
+        }
+
+        /// <summary>
+        /// Build the Exception string
+        /// </summary>
+        /// <param name="s"></param>
+        /// <param name="depth"></param>
+        /// <param name="ex"></param>
+        private static void GetExceptionString(ref string s, int depth, Exception ex)
+        {
+            if (ex == null)
+            {
+                s += "EXCEPTIONERR   : No Exception found." + Environment.NewLine;
+            }
+            else
+            {
+                if (depth < ExceptionStringBuilderMaxDepth)
+                {
+                    if (depth > 0)
+                    {
+                        s += "INNEREXCEPTION   " + depth + Environment.NewLine;
+                    }
+                    s += "MESSAGE        : " + ex.Message + Environment.NewLine;
+                    s += "SOURCE         : " + ex.Source + Environment.NewLine;
+                    s += "TARGETSITE     : " + ex.TargetSite + Environment.NewLine;
+                    s += "STACKTRACE     : " + Environment.NewLine + ex.StackTrace.ToString() + Environment.NewLine;
+                    if (ex.InnerException != null)
+                    {
+                        s += "-------------------------------------------------------" + Environment.NewLine;
+                        s += Environment.NewLine;
+                        depth++;
+                        try
+                        {
+                            ABUIGHFFormStackTracer.GetExceptionString(ref s, depth, ex.InnerException);
+                        }
+                        catch
+                        {
+                            s += "EXCEPTIONERR   : There was an error loading this exception." + Environment.NewLine;
+                        }
+                    }
+                }
             }
         }
     }
