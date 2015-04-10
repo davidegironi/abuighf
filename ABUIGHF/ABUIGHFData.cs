@@ -203,16 +203,18 @@ namespace AB.UI.GHF
                     throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
             }
         }
-
+        
         /// <summary>
         /// Validate and Remove a record and eventually log
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <typeparam name="M"></typeparam>
         /// <param name="loggerEnabled"></param>
+        /// <param name="checkForeingKeys"></param>
+        /// <param name="excludedForeingKeys"></param>
         /// <param name="dataRepository"></param>
         /// <param name="item"></param>
-        public static void Remove<T, M>(Nullable<bool> loggerEnabled, GenericDataLoggedRepository<T, M> dataRepository, object item)
+        public static void Remove<T, M>(Nullable<bool> loggerEnabled, bool checkForeingKeys, string[] excludedForeingKeys, GenericDataLoggedRepository<T, M> dataRepository, object item)
             where T : class
             where M : class
         {
@@ -233,7 +235,7 @@ namespace AB.UI.GHF
             }
             else
             {
-                if (!dataRepository.Remove((bool)loggerEnabled, ref errors, ref exceptionTrace, (T)item))
+                if (!dataRepository.Remove((bool)loggerEnabled, checkForeingKeys, excludedForeingKeys, ref errors, ref exceptionTrace, (T)item))
                 {
                     if (errors.Length > 0)
                         throw new ArgumentException(String.Join("\r\n", errors));
@@ -244,7 +246,38 @@ namespace AB.UI.GHF
                 }
             }
         }
-        
+
+        /// <summary>
+        /// Validate and Remove a record and eventually log
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="M"></typeparam>
+        /// <param name="loggerEnabled"></param>
+        /// <param name="checkForeingKeys"></param>
+        /// <param name="dataRepository"></param>
+        /// <param name="item"></param>
+        public static void Remove<T, M>(Nullable<bool> loggerEnabled, bool checkForeingKeys, GenericDataLoggedRepository<T, M> dataRepository, object item)
+            where T : class
+            where M : class
+        {
+            Remove<T, M>(loggerEnabled, checkForeingKeys, null, dataRepository, item);
+        }
+
+        /// <summary>
+        /// Validate and Remove a record and eventually log
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="M"></typeparam>
+        /// <param name="loggerEnabled"></param>
+        /// <param name="dataRepository"></param>
+        /// <param name="item"></param>
+        public static void Remove<T, M>(Nullable<bool> loggerEnabled, GenericDataLoggedRepository<T, M> dataRepository, object item)
+            where T : class
+            where M : class
+        {
+            Remove<T, M>(loggerEnabled, true, null, dataRepository, item);
+        }
+
         /// <summary>
         /// Validate and Remove a record and eventually log
         /// </summary>
