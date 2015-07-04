@@ -24,7 +24,7 @@ namespace AB.UIGHFSample
 
             Initialize(Program.uighfApplication);
 
-            if (!File.Exists(AppDomain.CurrentDomain.SetupInformation.ConfigurationFile))
+            if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
                 return;
 
             samplemodel = new ABUIGHFSampleModel(

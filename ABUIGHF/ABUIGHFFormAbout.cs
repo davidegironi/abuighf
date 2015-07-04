@@ -58,6 +58,11 @@ namespace AB.UI.GHF
            : this(appProduct, appVersion, appCompany, appCopyright, appWeblink, licenseOwner, null)
         { }
 
+        /// <summary>
+        /// About form loader
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void FormAbout_Load(object sender, EventArgs e)
         {
             try
@@ -82,11 +87,21 @@ namespace AB.UI.GHF
             this.button_Ok.Select();
         }
 
+        /// <summary>
+        /// Close the about form
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void button_OK_Click(object sender, EventArgs e)
         {
             this.Close();
         }
 
+        /// <summary>
+        /// Click on the web link
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void label_weblink_Click(object sender, EventArgs e)
         {
             System.Diagnostics.Process.Start(appWeblink);

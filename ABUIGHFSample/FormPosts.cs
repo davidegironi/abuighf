@@ -29,7 +29,7 @@ namespace AB.UIGHFSample
 
             Initialize(Program.uighfApplication, ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Form);
 
-            if (!File.Exists(AppDomain.CurrentDomain.SetupInformation.ConfigurationFile))
+            if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
                 return;
 
             samplemodel = new ABUIGHFSampleModel(

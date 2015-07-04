@@ -115,8 +115,10 @@ namespace AB.UIGHFSample.Model
         {
             errors = new string[] { };
 
-            if (!excludedForeingKeys.Contains("postsadditionals"))
+            if (excludedForeingKeys != null && !excludedForeingKeys.Contains("postsadditionals"))
                 excludedForeingKeys = excludedForeingKeys.Concat(new string[] { "postsadditionals" }).ToArray();
+            else
+                excludedForeingKeys = new string[] { "postsadditionals" };
 
             return base.CanRemove(checkForeingKeys, excludedForeingKeys, ref errors, items);
         }

@@ -37,7 +37,7 @@ namespace AB.UI.GHF
         private const int ExceptionStringBuilderMaxDepth = 10;
 
         /// <summary>
-        /// Disaply the Stack Tracer Form
+        /// Display the Stack Tracer Form
         /// </summary>
         /// <param name="ex"></param>
         /// <param name="unhandledException"></param>

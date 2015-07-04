@@ -184,16 +184,18 @@ namespace AB.UI.GHF
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <typeparam name="M"></typeparam>
+        /// <param name="checkForeingKeys"></param>
+        /// <param name="excludedForeingKeys"></param>
         /// <param name="dataRepository"></param>
         /// <param name="item"></param>
-        public static void Remove<T, M>(GenericDataRepository<T, M> dataRepository, object item)
+        public static void Remove<T, M>(bool checkForeingKeys, string[] excludedForeingKeys, GenericDataRepository<T, M> dataRepository, object item)
             where T : class
             where M : class
         {
             //remove with validation
             string[] errors = new string[] { };
             string exceptionTrace = "";
-            if (!dataRepository.Remove(ref errors, ref exceptionTrace, (T)item))
+            if (!dataRepository.Remove(checkForeingKeys, excludedForeingKeys, ref errors, ref exceptionTrace, (T)item))
             {
                 if (errors.Length > 0)
                     throw new ArgumentException(String.Join("\r\n", errors));
@@ -203,7 +205,36 @@ namespace AB.UI.GHF
                     throw new ArgumentException(String.Join("Unknown error happened.\n", errors));
             }
         }
-        
+
+        /// <summary>
+        /// Validate and Remove a record
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="M"></typeparam>
+        /// <param name="checkForeingKeys"></param>
+        /// <param name="dataRepository"></param>
+        /// <param name="item"></param>
+        public static void Remove<T, M>(bool checkForeingKeys, GenericDataRepository<T, M> dataRepository, object item)
+            where T : class
+            where M : class
+        {
+            Remove(checkForeingKeys, null, dataRepository, item);
+        }
+
+        /// <summary>
+        /// Validate and Remove a record
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="M"></typeparam>
+        /// <param name="dataRepository"></param>
+        /// <param name="item"></param>
+        public static void Remove<T, M>(GenericDataRepository<T, M> dataRepository, object item)
+            where T : class
+            where M : class
+        {
+            Remove(true, null, dataRepository, item);
+        }
+
         /// <summary>
         /// Validate and Remove a record and eventually log
         /// </summary>

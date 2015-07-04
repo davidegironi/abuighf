@@ -1773,7 +1773,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormDataErrors(ex.Message, true).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, true).ShowDialog();
                     }
                     return false;
                 }
@@ -1781,7 +1781,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormDataErrors(ex.Message, false).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, false).ShowDialog();
                     }
                     return false;
                 }
@@ -1903,7 +1903,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormDataErrors(ex.Message, true).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, true).ShowDialog();
                     }
                     return false;
                 }
@@ -1911,7 +1911,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormDataErrors(ex.Message, false).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, false).ShowDialog();
                     }
                     return false;
                 }
@@ -1937,7 +1937,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormDataErrors(ex.Message, true).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, true).ShowDialog();
                     }
                     return false;
                 }
@@ -1945,7 +1945,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormDataErrors(ex.Message, false).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, false).ShowDialog();
                     }
                     return false;
                 }
