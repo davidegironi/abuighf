@@ -28,6 +28,16 @@ namespace AB.UI.GHF
         protected bool CheckIsLogin { get; private set; }
 
         /// <summary>
+        /// Form language
+        /// </summary>
+        public ABUIGHFLanguageBase languageBase = new ABUIGHFLanguageBase();
+
+        /// <summary>
+        /// Langauge Helper
+        /// </summary>
+        public ABUIGHFLanguageHelper LanguageHelper { get; private set; }
+
+        /// <summary>
         /// Constructor for Main form
         /// </summary>
         public ABUIGHFFormMain()
@@ -45,6 +55,12 @@ namespace AB.UI.GHF
 
             CheckIsEditing = checkIsEditing;
             CheckIsLogin = checkIsLogin;
+
+            //set language
+            LanguageHelper = new ABUIGHFLanguageHelper(this);
+            AddLanguageComponents();
+            LanguageHelper.LoadFromFile(uighfApplication.LanguageFilename);
+            SetAdditionalLanguage();
         }
 
         /// <summary>
@@ -55,6 +71,18 @@ namespace AB.UI.GHF
         {
             Initialize(uighfApplication, true, true);
         }
+
+        /// <summary>
+        /// Add language components to this form
+        /// </summary>
+        public virtual void AddLanguageComponents()
+        { }
+
+        /// <summary>
+        /// Set additional language for this form
+        /// </summary>
+        public virtual void SetAdditionalLanguage()
+        { }
 
         /// <summary>
         /// Menu item Exit application click
@@ -69,7 +97,7 @@ namespace AB.UI.GHF
             if (checkIsEditing && UIGHFApplication.IsEditing)
                 return;
 
-            if (MessageBox.Show("Exit this application?", "Exit", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            if (MessageBox.Show(languageBase.mainExitMessageBoxText, languageBase.mainExitMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
             {
                 (s as Form).Close();
             }
@@ -152,7 +180,7 @@ namespace AB.UI.GHF
             if (checkIsEditing && UIGHFApplication.IsEditing)
                 return;
 
-            new ABUIGHFFormAbout(UIGHFApplication.AppProduct, UIGHFApplication.AppVersion, UIGHFApplication.AppCompany, UIGHFApplication.AppCopyright, UIGHFApplication.AppWeblink, UIGHFApplication.LicenseOwner, UIGHFApplication.AboutLogo).ShowDialog();
+            new ABUIGHFFormAbout(UIGHFApplication.AppProduct, UIGHFApplication.AppVersion, UIGHFApplication.AppCompany, UIGHFApplication.AppCopyright, UIGHFApplication.AppWeblink, UIGHFApplication.LicenseOwner, UIGHFApplication.AboutLogo, languageBase).ShowDialog();
         }
 
         /// <summary>
@@ -182,7 +210,7 @@ namespace AB.UI.GHF
 
             if (checkIsLogin && !UIGHFApplication.UserLogin.IsLogin)
             {
-                MessageBox.Show("User not logged in.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(languageBase.mainUserNotLoggedMessageBoxText, languageBase.mainUserNotLoggedMessageBoxTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return null;
             }
 
@@ -240,6 +268,44 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
+        /// Close a form
+        /// </summary>
+        /// <param name="s"></param>
+        /// <param name="t"></param>
+        public void CloseForm(object s, Type t)
+        {
+            foreach (Form fa in (s as Form).MdiChildren)
+            {
+                if (fa.GetType() == t)
+                {
+                    fa.Close();
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Get an opened form
+        /// </summary>
+        /// <param name="s"></param>
+        /// <param name="t"></param>
+        public Form GetForm(object s, Type t)
+        {
+            Form ret = null;
+
+            foreach (Form fa in (s as Form).MdiChildren)
+            {
+                if (fa.GetType() == t)
+                {
+                    ret = fa;
+                    break;
+                }
+            }
+
+            return ret;
+        }
+
+        /// <summary>
         /// Initialize userLogin ToolStripStatusLabel
         /// </summary>
         /// <param name="toolStripStatusLabel"></param>
@@ -259,12 +325,12 @@ namespace AB.UI.GHF
         private void UserLoginToolStripStatusLabel_setText(ToolStripStatusLabel toolStripStatusLabel)
         {
             if (UIGHFApplication.UserLogin.IsLogin)
-            {                
-                toolStripStatusLabel.Text = "Logged in as: " + UIGHFApplication.UserLogin.Displayname;
+            {
+                toolStripStatusLabel.Text = languageBase.mainLoggedInToolStripStatusLabelText + UIGHFApplication.UserLogin.Displayname;
             }
             else
             {
-                toolStripStatusLabel.Text = "Not logged in";
+                toolStripStatusLabel.Text = languageBase.mainNotLoggedInToolStripStatusLabelText;
             }
         }
 
@@ -291,13 +357,13 @@ namespace AB.UI.GHF
                 {
                     if(UIGHFApplication.UserLogin.CanLogout)
                     {
-                        contextMenuStrip.Items.Add("Logout", null, new System.EventHandler((se, ea) => UserLoginToolStripStatusLabel_Logout(se, ea, toolStripStatusLabel)));
+                        contextMenuStrip.Items.Add(languageBase.mainLogoutToolStripStatusLabelText, null, new System.EventHandler((se, ea) => UserLoginToolStripStatusLabel_Logout(se, ea, toolStripStatusLabel)));
                     }
-                    contextMenuStrip.Items.Add("User Info", null, new System.EventHandler(UserLoginToolStripStatusLabel_UserInfo));
+                    contextMenuStrip.Items.Add(languageBase.mainUserInfoToolStripStatusLabelText, null, new System.EventHandler(UserLoginToolStripStatusLabel_UserInfo));
                 }
                 else
                 {
-                    contextMenuStrip.Items.Add("Login", null, new System.EventHandler((se, ea) => UserLoginToolStripStatusLabel_Login(se, ea, toolStripStatusLabel)));
+                    contextMenuStrip.Items.Add(languageBase.mainLoginToolStripStatusLabelText, null, new System.EventHandler((se, ea) => UserLoginToolStripStatusLabel_Login(se, ea, toolStripStatusLabel)));
                 }
 
                 ToolStripItem label = (ToolStripItem)sender;
@@ -316,7 +382,7 @@ namespace AB.UI.GHF
             UIGHFApplication.UserLogin.Login();
             if (!UIGHFApplication.UserLogin.IsLogin)
             {
-                MessageBox.Show("Can not log in.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(languageBase.mainLoginErrorMessageBoxText, languageBase.mainLoginErrorMessageBoxTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
             {
@@ -339,7 +405,7 @@ namespace AB.UI.GHF
             UIGHFApplication.UserLogin.Logout();
             if (UIGHFApplication.UserLogin.IsLogin)
             {
-                MessageBox.Show("Can not log out.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(languageBase.mainLogoutErrorMessageBoxText, languageBase.mainLogoutErrorMessageBoxTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
             { 

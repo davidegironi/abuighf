@@ -18,11 +18,17 @@ namespace AB.UI.GHF
         private string m_errors = "";
 
         /// <summary>
+        /// Form language
+        /// </summary>
+        public ABUIGHFLanguageBase languageBase = new ABUIGHFLanguageBase();
+
+        /// <summary>
         /// Display Errors happened
         /// </summary>
         /// <param name="errors"></param>
         /// <param name="expanded"></param>
-        public ABUIGHFFormErrors(string errors, bool expanded)
+        /// <param name="language"></param>
+        public ABUIGHFFormErrors(string errors, bool expanded, ABUIGHFLanguageBase language)
         {
             InitializeComponent();
 
@@ -33,8 +39,23 @@ namespace AB.UI.GHF
             if (String.IsNullOrEmpty(m_errors))
                 expanded = false;
 
+            if (language != null)
+                languageBase = language;
+            else
+                languageBase = new ABUIGHFLanguageBase();
+
             ShowDetails(expanded);
         }
+
+        /// <summary>
+        /// Display Errors happened
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <param name="expanded"></param>
+        public ABUIGHFFormErrors(string errors, bool expanded)
+            : this(errors, expanded, null)
+        { }
+
         
         /// <summary>
         /// Load the Data Error Form
@@ -43,6 +64,10 @@ namespace AB.UI.GHF
         /// <param name="e"></param>
         private void ABUIGHFFormErrors_Load(object sender, EventArgs e)
         {
+            this.Text = languageBase.errorsTitle;
+            label_info.Text = languageBase.errorsInfoLabel;
+            button_continue.Text = languageBase.errorsContinueButton;
+
             //setup the error message
             textBox_errors.Text = m_errors;
         }
@@ -78,7 +103,7 @@ namespace AB.UI.GHF
             {
                 this.m_showdetails = false;
                 panel_details.Visible = false;
-                button_details.Text = "> Show Details";
+                button_details.Text = languageBase.errorsShowDetailsButton;
 
                 int actualwidth = this.Size.Width;
                 Size minsize = new Size(480, 320 - 184);
@@ -96,7 +121,7 @@ namespace AB.UI.GHF
             {
                 this.m_showdetails = true;
                 panel_details.Visible = true;
-                button_details.Text = "< Hide Details";
+                button_details.Text = languageBase.errorsHideDetailsButton;
 
                 int actualwidth = this.Size.Width;
                 Size minsize = new Size(480, 320);

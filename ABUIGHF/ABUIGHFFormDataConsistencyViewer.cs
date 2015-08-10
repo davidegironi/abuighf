@@ -23,6 +23,11 @@ namespace AB.UI.GHF
         private BindingSource bindingSourceColumns = new BindingSource();
         private DataTable dataTableColumns = new DataTable();
 
+        /// <summary>
+        /// Form language
+        /// </summary>
+        public ABUIGHFLanguageBase languageBase = new ABUIGHFLanguageBase();
+
         private class VDataConsistencyComparerColumns
         {
             public string fieldName { get; set; }
@@ -43,7 +48,10 @@ namespace AB.UI.GHF
         /// </summary>
         /// <param name="originalValues"></param>
         /// <param name="currentValues"></param>
-        public ABUIGHFFormDataConsistencyViewer(IDictionary<string, object> originalValues, IDictionary<string, object> currentValues, IDictionary<string, Func<object, string>> parseFieldValuesFunc, IDictionary<string, string> parseFieldNameDict)
+        /// <param name="parseFieldValuesFunc"></param>
+        /// <param name="parseFieldNameDict"></param>
+        /// <param name="language"></param>
+        public ABUIGHFFormDataConsistencyViewer(IDictionary<string, object> originalValues, IDictionary<string, object> currentValues, IDictionary<string, Func<object, string>> parseFieldValuesFunc, IDictionary<string, string> parseFieldNameDict, ABUIGHFLanguageBase language)
         {
             InitializeComponent();
 
@@ -57,9 +65,25 @@ namespace AB.UI.GHF
                 this.parseFieldValuesFunc = parseFieldValuesFunc.ToDictionary(k => k.Key, k => k.Value);
             if (parseFieldNameDict != null)
                 this.parseFieldNameDict = parseFieldNameDict.ToDictionary(k => k.Key, k => k.Value);
-            
+
+            if (language != null)
+                languageBase = language;
+            else
+                languageBase = new ABUIGHFLanguageBase();
+
             ShowDetails(false);
         }
+
+        /// <summary>
+        /// Initialize the data consistency viewer
+        /// </summary>
+        /// <param name="originalValues"></param>
+        /// <param name="currentValues"></param>
+        /// <param name="parseFieldValuesFunc"></param>
+        /// <param name="parseFieldNameDict"></param>
+        public ABUIGHFFormDataConsistencyViewer(IDictionary<string, object> originalValues, IDictionary<string, object> currentValues, IDictionary<string, Func<object, string>> parseFieldValuesFunc, IDictionary<string, string> parseFieldNameDict)
+            : this(originalValues, currentValues, parseFieldValuesFunc, parseFieldNameDict, null)
+        { }
 
         /// <summary>
         /// Load the data consistency viewer
@@ -68,6 +92,13 @@ namespace AB.UI.GHF
         /// <param name="e"></param>
         private void ABUIGHFFormDataConsistencyViewer_Load(object sender, EventArgs e)
         {
+            this.Text = languageBase.dataConsistencyViewerTitle;
+            label_info.Text = languageBase.dataConsistencyViewerInfoLabel;
+            label_text.Text = languageBase.dataConsistencyViewerTextLabel;
+            button_ignore.Text = languageBase.dataConsistencyViewerIgnoreButton;
+            button_reload.Text = languageBase.dataConsistencyViewerReloadButton;
+            button_edit.Text = languageBase.dataConsistencyViewerEditButton;
+
             this.Icon = SystemIcons.Warning;
 
             dataGridView_columns.DataSource = bindingSourceColumns;
@@ -133,11 +164,11 @@ namespace AB.UI.GHF
 
             //add columns
             dataTableColumns.Columns.Add(new DataColumn("FieldName", typeof(string)));
-            dataTableColumns.Columns.Add(new DataColumn("Field Name", typeof(string)));
+            dataTableColumns.Columns.Add(new DataColumn(languageBase.dataConsistencyFieldNameColumn, typeof(string)));
             dataTableColumns.Columns.Add(new DataColumn("OriginalValue", typeof(string)));
-            dataTableColumns.Columns.Add(new DataColumn("Original Value", typeof(string)));
+            dataTableColumns.Columns.Add(new DataColumn(languageBase.dataConsistencyOriginalValueColumn, typeof(string)));
             dataTableColumns.Columns.Add(new DataColumn("CurrentValue", typeof(string)));
-            dataTableColumns.Columns.Add(new DataColumn("Current Value", typeof(string)));
+            dataTableColumns.Columns.Add(new DataColumn(languageBase.dataConsistencyCurrentValueColumn, typeof(string)));
 
             //add rows
             foreach (VDataConsistencyComparerColumns i in itemsColumns)
@@ -145,23 +176,23 @@ namespace AB.UI.GHF
                 DataRow dr = dataTableColumns.NewRow();
 
                 dr["FieldName"] = i.fieldName;
-                dr["Field Name"] = i.fieldNameV;
+                dr[languageBase.dataConsistencyFieldNameColumn] = i.fieldNameV;
                 dr["OriginalValue"] = i.originalValue;
-                dr["Original Value"] = i.originalValueV;
+                dr[languageBase.dataConsistencyOriginalValueColumn] = i.originalValueV;
                 dr["CurrentValue"] = i.currentValue;
-                dr["Current Value"] = i.currentValueV;
+                dr[languageBase.dataConsistencyCurrentValueColumn] = i.currentValueV;
                 dataTableColumns.Rows.Add(dr);
             }
 
             //attach datasource to the bindingsource
             bindingSourceColumns.DataSource = dataTableColumns;
-            bindingSourceColumns.Sort = "Field Name";
+            bindingSourceColumns.Sort = languageBase.dataConsistencyFieldNameColumn;
 
             //disable sorting
             foreach(DataGridViewColumn c in dataGridView_columns.Columns)
             {
                 c.SortMode = DataGridViewColumnSortMode.Programmatic;
-                if (c.Name == "Field Name")
+                if (c.Name == languageBase.dataConsistencyFieldNameColumn)
                 {
                     c.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
                     c.Width = 100;
@@ -226,7 +257,7 @@ namespace AB.UI.GHF
             {
                 this.m_showdetails = false;
                 panel_details.Visible = false;
-                button_details.Text = "> Show Details";
+                button_details.Text = languageBase.dataConsistencyViewerShowDetailsButton;
 
                 int actualwidth = this.Size.Width;
                 Size minsize = new Size(480, 285 - 108);
@@ -241,7 +272,7 @@ namespace AB.UI.GHF
             {
                 this.m_showdetails = true;
                 panel_details.Visible = true;
-                button_details.Text = "< Hide Details";
+                button_details.Text = languageBase.dataConsistencyViewerHideDetailsButton;
 
                 int actualwidth = this.Size.Width;
                 Size minsize = new Size(480, 285);

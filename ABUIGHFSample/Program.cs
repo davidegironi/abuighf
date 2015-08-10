@@ -5,6 +5,7 @@ using System.Configuration;
 using System.Windows.Forms;
 using AB.UI.GHF;
 using System.Drawing;
+using System.Runtime.InteropServices;
 
 namespace AB.UIGHFSample
 {
@@ -35,6 +36,8 @@ namespace AB.UIGHFSample
                 stackTracerSenderSignSeed = "cxWsjHqu79N8",
                 stackTracerSenderFrom = ConfigurationManager.AppSettings["stacktracerSenderFrom"],
                 appWeblink = "http://www.aviobrain.com",
+                languageFolder = "lang",
+                language = ConfigurationManager.AppSettings["language"],
                 aboutLogo = new Bitmap(System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("AB.UIGHFSample.about_logoimg.png")),
                 splashScreenLogo = new Bitmap(System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("AB.UIGHFSample.splashscreen_logo.png")),
                 isLoggerEventsEnabled = true,
@@ -52,16 +55,69 @@ namespace AB.UIGHFSample
             return new ABUIGHFFormSettingsSchemaBuilder().BuildAndGetSettingsSchema();
         }
 
+        // Defines native methods for command out
+        [DllImport("kernel32.dll")]
+        static extern bool AttachConsole(int dwProcessId);
+        private const int ATTACH_PARENT_PROCESS = -1;
+
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
         [STAThread]
-        static void Main()
-        {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+        static void Main(string[] args)
+        {//attach the console
+            if (args.Length > 0)
+            {
+                AttachConsole(ATTACH_PARENT_PROCESS);
 
-            ABUIGHFApplication.Run(Program.uighfApplication);
+                bool defaultlanguagerebuild = false;
+                bool languagerebuild = false;
+
+                if (args[0] == "-l")
+                    languagerebuild = true;
+                else if (args[0] == "-r")
+                    defaultlanguagerebuild = true;
+
+                Console.WriteLine();
+
+                if (defaultlanguagerebuild)
+                {
+                    //rebuilt the default language
+                    Console.WriteLine("Rebuilding the default language file \"" + ABUIGHFLanguageHelper.DefaultLanguageFilename + "\"...");
+                    if (ABUIGHFLanguageHelper.RebuiltDefaultLanguage(ABUIGHFLanguageHelper.DefaultLanguageFilename))
+                        Console.WriteLine("File successfully rebuilt.");
+                    else
+                        Console.WriteLine("Rebuild ends with errors.");
+                }
+                else if (languagerebuild)
+                {
+                    //rebuilt the loaded language
+                    string[] messages = new string[] { };
+                    Console.WriteLine("Rebuilt the language file \"" + Program.uighfApplication.LanguageFilename + "\"...");
+                    if (ABUIGHFLanguageHelper.RebuiltLanguage(Program.uighfApplication.LanguageFilename, false, ref messages))
+                    {
+                        foreach (string message in messages)
+                            Console.WriteLine("  " + message);
+                        Console.WriteLine("File successfully rebuilt.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Rebuild ends with errors.");
+                    }
+                }
+
+                Console.WriteLine();
+                SendKeys.SendWait("{ENTER}");
+                Application.Exit();
+            }
+            else
+            {
+                //show main form
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+
+                ABUIGHFApplication.Run(Program.uighfApplication);
+            }
         }
     }
 }

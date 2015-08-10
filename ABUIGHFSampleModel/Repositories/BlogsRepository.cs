@@ -10,6 +10,14 @@ namespace AB.UIGHFSample.Model
     {
         public BlogsRepository() : base() { }
 
+        public class BlogsRepositoryLanguage : IGenericDataRepositoryLanguage
+        {
+            public string blogRepositoryE001 = "Blog title can not be null or empty.";
+            public string blogRepositoryE002 = "Blog already inserted.";
+        }
+
+        public BlogsRepositoryLanguage language = new BlogsRepositoryLanguage();
+
         public override bool CanAdd(ref string[] errors, params blogs[] items)
         {
             errors = new string[] { };
@@ -23,7 +31,7 @@ namespace AB.UIGHFSample.Model
                 if(String.IsNullOrEmpty(item.blogs_title))
                 {
                     ret = false;
-                    errors = errors.Concat(new string[] { "Blog title can not be null or empty." }).ToArray();
+                    errors = errors.Concat(new string[] { language.blogRepositoryE001 }).ToArray();
                 }
 
                 if (ret)
@@ -31,7 +39,7 @@ namespace AB.UIGHFSample.Model
                     if (List(r => r.blogs_title == item.blogs_title).Count() > 0)
                     {
                         ret = false;
-                        errors = errors.Concat(new string[] { "Blog already inserted." }).ToArray();
+                        errors = errors.Concat(new string[] { language.blogRepositoryE002 }).ToArray();
                     }
                 }
 
@@ -55,7 +63,7 @@ namespace AB.UIGHFSample.Model
                 if (String.IsNullOrEmpty(item.blogs_title))
                 {
                     ret = false;
-                    errors = errors.Concat(new string[] { "Blog title can not be null or empty." }).ToArray();
+                    errors = errors.Concat(new string[] { language.blogRepositoryE001 }).ToArray();
                 }
 
                 ////disable to test stacktracer
@@ -64,7 +72,7 @@ namespace AB.UIGHFSample.Model
                 //    if (List(r => r.blogs_id != item.blogs_id && r.blogs_title == item.blogs_title).Count() > 0)
                 //    {
                 //        ret = false;
-                //        errors = errors.Concat(new string[] { "Blog already inserted." }).ToArray();
+                //        errors = errors.Concat(new string[] { language.blogRepositoryE002 }).ToArray();
                 //    }
                 //}
 

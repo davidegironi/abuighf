@@ -8,24 +8,43 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using AB.UI.GHF;
+using AB.UIGHFSample.Model;
 
 namespace AB.UIGHFSample
 {
     public partial class FormMain : ABUIGHFFormMain
     {
+        private ABUIGHFSampleModel samplemodel = null;
+
         public FormMain()
         {
             InitializeComponent();
-
+            
             Initialize(Program.uighfApplication);
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
                 return;
         }
 
+        public override void AddLanguageComponents()
+        {
+            LanguageHelper.AddComponent(blogsToolStripMenuItem);
+        }
+
+        public override void SetAdditionalLanguage()
+        {
+            samplemodel = new ABUIGHFSampleModel(false, false, null, null, null, null, null);
+            samplemodel.LanguageHelper.LoadFromFile(Program.uighfApplication.LanguageFilename);
+            LanguageHelper.AddAdditionalLanguage(samplemodel.LanguageHelper.Get());
+        }
+
         private void FormMain_Load(object sender, EventArgs e)
         {
             InitializeUserLoginToolStripStatusLabel(toolStripStatusLabel_userlogin);
+
+            //load the entity framework
+            samplemodel = new ABUIGHFSampleModel(false, false, null, null, null, null, null);
+            samplemodel.Blogs.Find(-1);
         }
 
         private void minimizeAllToolStripMenuItem_Click(object sender, EventArgs e)

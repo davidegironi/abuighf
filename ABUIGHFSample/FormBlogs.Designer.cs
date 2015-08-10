@@ -128,9 +128,9 @@
             this.dateDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.vBlogsBindingSource = new System.Windows.Forms.BindingSource(this.components);
             this.panel_filters = new System.Windows.Forms.Panel();
-            this.button_reloadview = new System.Windows.Forms.Button();
-            this.label1 = new System.Windows.Forms.Label();
             this.textBox_lastnote = new System.Windows.Forms.TextBox();
+            this.label1 = new System.Windows.Forms.Label();
+            this.button_reloadview = new System.Windows.Forms.Button();
             blogs_titleLabel = new System.Windows.Forms.Label();
             blogs_descriptionLabel = new System.Windows.Forms.Label();
             posts_titleLabel = new System.Windows.Forms.Label();
@@ -802,6 +802,7 @@
             // commentsusefulBindingSource
             // 
             this.commentsusefulBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.commentsuseful);
+            this.commentsusefulBindingSource.CurrentChanged += new System.EventHandler(this.commentsusefulBindingSource_CurrentChanged);
             // 
             // panel_tabPostslist_tabCommentslist_tabCommentsuseful_actions
             // 
@@ -903,6 +904,7 @@
             // vCommentsUsefulBindingSource
             // 
             this.vCommentsUsefulBindingSource.DataSource = typeof(AB.UIGHFSample.Objects.View.VCommentsUseful);
+            this.vCommentsUsefulBindingSource.CurrentChanged += new System.EventHandler(this.vCommentsUsefulBindingSource_CurrentChanged);
             // 
             // panel_tabPostslist_tabCommentslist_list
             // 
@@ -1094,15 +1096,13 @@
             this.panel_filters.Size = new System.Drawing.Size(371, 56);
             this.panel_filters.TabIndex = 0;
             // 
-            // button_reloadview
+            // textBox_lastnote
             // 
-            this.button_reloadview.Location = new System.Drawing.Point(3, 12);
-            this.button_reloadview.Name = "button_reloadview";
-            this.button_reloadview.Size = new System.Drawing.Size(75, 23);
-            this.button_reloadview.TabIndex = 3;
-            this.button_reloadview.Text = "Reload";
-            this.button_reloadview.UseVisualStyleBackColor = true;
-            this.button_reloadview.Click += new System.EventHandler(this.button_reloadview_Click);
+            this.textBox_lastnote.Location = new System.Drawing.Point(171, 14);
+            this.textBox_lastnote.Name = "textBox_lastnote";
+            this.textBox_lastnote.Size = new System.Drawing.Size(180, 20);
+            this.textBox_lastnote.TabIndex = 5;
+            this.textBox_lastnote.TextChanged += new System.EventHandler(this.textBox_lastnote_TextChanged);
             // 
             // label1
             // 
@@ -1113,13 +1113,15 @@
             this.label1.TabIndex = 4;
             this.label1.Text = "Last Note:";
             // 
-            // textBox_lastnote
+            // button_reloadview
             // 
-            this.textBox_lastnote.Location = new System.Drawing.Point(171, 14);
-            this.textBox_lastnote.Name = "textBox_lastnote";
-            this.textBox_lastnote.Size = new System.Drawing.Size(180, 20);
-            this.textBox_lastnote.TabIndex = 5;
-            this.textBox_lastnote.TextChanged += new System.EventHandler(this.textBox_lastnote_TextChanged);
+            this.button_reloadview.Location = new System.Drawing.Point(3, 12);
+            this.button_reloadview.Name = "button_reloadview";
+            this.button_reloadview.Size = new System.Drawing.Size(75, 23);
+            this.button_reloadview.TabIndex = 3;
+            this.button_reloadview.Text = "Reload";
+            this.button_reloadview.UseVisualStyleBackColor = true;
+            this.button_reloadview.Click += new System.EventHandler(this.button_reloadview_Click);
             // 
             // FormBlogs
             // 

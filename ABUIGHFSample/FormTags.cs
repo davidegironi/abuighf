@@ -21,7 +21,7 @@ namespace AB.UIGHFSample
         public FormTags()
         {
             InitializeComponent();
-
+            
             Initialize(Program.uighfApplication);
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
@@ -35,6 +35,7 @@ namespace AB.UIGHFSample
                 Program.uighfApplication.AppName,
                 this.GetType().Name,
                 Program.uighfApplication.LoggerExporationDate);
+            samplemodel.LanguageHelper.LoadFromFile(Program.uighfApplication.LanguageFilename);
         }
 
         /// <summary>

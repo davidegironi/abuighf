@@ -142,6 +142,7 @@
     <Compile Include="FormTags.Designer.cs">
       <DependentUpon>FormTags.cs</DependentUpon>
     </Compile>
+    <Compile Include="MessageBoxSample.cs" />
     <Compile Include="Objects\View\VCBlogs.cs" />
     <Compile Include="Objects\View\VPostsToTags.cs" />
     <Compile Include="Objects\View\VPostsAdditionals.cs" />
@@ -249,9 +250,13 @@
       <Link>ABUserLoginPass.dll</Link>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Include="lang\entst.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <Content Include="ico_window.ico" />
     <EmbeddedResource Include="splashscreen_logo.png" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>for /F "tokens=1* delims=" %25%25f in ('type "$(ProjectDir)..\..\ABUserLoginPack\ABUserLoginPack\$(OutDir)\ABUserLogin.txt"') do xcopy "$(ProjectDir)..\..\ABUserLoginPack\ABUserLoginPack\$(OutDir)%25%25f" "$(TargetDir)" /i /y</PostBuildEvent>

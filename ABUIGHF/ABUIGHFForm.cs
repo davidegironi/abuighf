@@ -38,56 +38,6 @@ namespace AB.UI.GHF
         private Dictionary<string, string> m_settings = new Dictionary<string, string>();
 
         /// <summary>
-        /// String to display whenever a permission is denied
-        /// </summary>
-        public const string PermissionsDeniedText = "You do not have permission for this operation.";
-
-        /// <summary>
-        /// String to display whenever a permission for resource is denied
-        /// </summary>
-        public const string PermissionsDeniedResourceText = "You do not have permission to access this resource.";
-
-        /// <summary>
-        /// String to display whenever a permission for action is denied
-        /// </summary>
-        public const string PermissionsDeniedActionText = "You do not have permission to perform this action.";
-
-        /// <summary>
-        /// String to display whenever a setting value can not be written
-        /// </summary>
-        public const string SettingsSetErrorText = "Errors happens saving the setting '{0}' value.";
-
-        /// <summary>
-        /// String to display whenever a setting value can not be found
-        /// </summary>
-        public const string SettingsHasErrorText = "Setting '{0}' can not be found.";
-
-        /// <summary>
-        /// String to display as deleting messagebox default question
-        /// </summary>
-        public const string DeleteQuestionText = "Do you really want to delete this item?";
-
-        /// <summary>
-        /// String to display as concurrency messagebox default question
-        /// </summary>
-        public const string ConcurrencyUserNonBlockingQuestionText = "User '{0}' is editing this item. Do you want to unlock this record?";
-        
-        /// <summary>
-        /// String to display as concurrency messagebox default question
-        /// </summary>
-        public const string ConcurrencyNonBlockingQuestionText = "Another user is editing this item. Do you want to unlock this record";
-
-        /// <summary>
-        /// String to display as concurrency messagebox default question
-        /// </summary>
-        public const string ConcurrencyUserBlockingQuestionText = "User '{0}' is editing this item. You must wait for the user to finish the operation, or contact administrator if the problem persists.";
-
-        /// <summary>
-        /// String to display as concurrency messagebox default question
-        /// </summary>
-        public const string ConcurrencyBlockingQuestionText = "Another user is editing this item. You must wait for the user to finish the operation, or contact administrator if the problem persists.";
-
-        /// <summary>
         /// Get Permission level
         /// </summary>
         public ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel PermissionsLevel { get; private set; }
@@ -96,12 +46,12 @@ namespace AB.UI.GHF
         /// Additional permissions to be used
         /// </summary>
         public List<ABPermissionsClient.PermissionsSchema.Permission> customPermissionsSchema = new List<ABPermissionsClient.PermissionsSchema.Permission>();
-        
+
         /// <summary>
         /// Additional settings to be used
         /// </summary>
         public List<ABSettingsClient.SettingsSchema.Setting> customSettingsSchema = new List<ABSettingsClient.SettingsSchema.Setting>();
-        
+
         /// <summary>
         /// Permission for main form
         /// </summary>
@@ -153,6 +103,16 @@ namespace AB.UI.GHF
         protected ABUIGHFApplication UIGHFApplication { get; set; }
 
         /// <summary>
+        /// Form language
+        /// </summary>
+        public ABUIGHFLanguageBase languageBase = new ABUIGHFLanguageBase();
+
+        /// <summary>
+        /// Langauge Helper
+        /// </summary>
+        public ABUIGHFLanguageHelper LanguageHelper { get; private set; }
+
+        /// <summary>
         /// Set the Type of Control for which the Readonly method is disabled when SetEditingMode is called
         /// </summary>
         protected List<Type> DisableReadonlyCheckOnSetEditingModeControlCollection = new List<Type>();
@@ -190,6 +150,7 @@ namespace AB.UI.GHF
                 this.recordId = recordId;
             }
         }
+
 
         #region Main view Controls
 
@@ -267,7 +228,7 @@ namespace AB.UI.GHF
             /// A list with items that can be edited
             /// </summary>
             public TabElementListItem ElementListItem { get; set; }
-            
+
             /// <summary>
             /// Child TabElements
             /// </summary>
@@ -287,7 +248,7 @@ namespace AB.UI.GHF
             /// Default constructor
             /// </summary>
             public TabElement()
-            { 
+            {
                 TabPageElement = null;
                 IsLaziLoaded = false;
                 ElementItem = null;
@@ -329,7 +290,7 @@ namespace AB.UI.GHF
                 /// Panel that contains data or other elements
                 /// </summary>
                 public Panel PanelData { get; set; }
-                
+
                 /// <summary>
                 /// Panel that contains Action buttons or controls
                 /// </summary>
@@ -340,11 +301,23 @@ namespace AB.UI.GHF
                 /// Panel that contains Update buttons or controls
                 /// </summary>
                 public Panel PanelUpdates { get; set; }
-                
+
                 /// <summary>
                 /// BindingSource that lists elements that could be edited
                 /// </summary>
                 public BindingSource BindingSourceList { get; set; }
+
+                /// <summary>
+                /// BindingSourceList changed delegate
+                /// </summary>
+                /// <param name="sender"></param>
+                /// <param name="e"></param>
+                public delegate void BindingSourceListChangedEventHandler(object sender, EventArgs e);
+
+                /// <summary>
+                /// BindingSourceList changed event
+                /// </summary>
+                public event BindingSourceListChangedEventHandler BindingSourceListChanged;
 
                 /// <summary>
                 /// Function that returs the DataSource for the item to be listed, loaded in the List BindingSource
@@ -357,10 +330,22 @@ namespace AB.UI.GHF
                 public BindingSource BindingSourceEdit { get; set; }
 
                 /// <summary>
+                /// BindingSourceEdit changed delegate
+                /// </summary>
+                /// <param name="sender"></param>
+                /// <param name="e"></param>
+                public delegate void BindingSourceEditChangedEventHandler(object sender, EventArgs e);
+
+                /// <summary>
+                /// BindingSourceEdit changed event
+                /// </summary>
+                public event BindingSourceEditChangedEventHandler BindingSourceEditChanged;
+
+                /// <summary>
                 /// Function that returs the DataSource for the item to be edited, it just return one element DataSource
                 /// </summary>
                 public Func<object> GetDataSourceEdit { get; set; }
-                
+
                 /// <summary>
                 /// Check if Concurrency after check is enabled, inherited from application preference
                 /// </summary>
@@ -523,6 +508,26 @@ namespace AB.UI.GHF
                     EditValuesViewerParseFieldValuesFunc = null;
                     EditValuesViewerParseFieldNameDict = null;
                 }
+
+                /// <summary>
+                /// Raise the BindingSourceListChanged evend
+                /// </summary>
+                /// <param name="e"></param>
+                public virtual void OnBindingSourceListChanged(EventArgs e)
+                {
+                    if (BindingSourceListChanged != null)
+                        BindingSourceListChanged(this, e);
+                }
+
+                /// <summary>
+                /// Raise the BindingSourceEditChanged evend
+                /// </summary>
+                /// <param name="e"></param>
+                public virtual void OnBindingSourceEditChanged(EventArgs e)
+                {
+                    if (BindingSourceEditChanged != null)
+                        BindingSourceEditChanged(this, e);
+                }
             }
 
             /// <summary>
@@ -590,7 +595,7 @@ namespace AB.UI.GHF
                 /// Panel that contains data or other elements
                 /// </summary>
                 public Panel PanelData { get; set; }
-                
+
                 /// <summary>
                 /// Panel that contains filter or search controls for the List BindingSource
                 /// </summary>
@@ -605,6 +610,18 @@ namespace AB.UI.GHF
                 /// BindingSource that lists elements that could be edited
                 /// </summary>
                 public BindingSource BindingSourceList { get; set; }
+
+                /// <summary>
+                /// BindingSourceList changed delegate
+                /// </summary>
+                /// <param name="sender"></param>
+                /// <param name="e"></param>
+                public delegate void BindingSourceListChangedEventHandler(object sender, EventArgs e);
+
+                /// <summary>
+                /// BindingSourceList changed event
+                /// </summary>
+                public event BindingSourceListChangedEventHandler BindingSourceListChanged;
 
                 /// <summary>
                 /// Function that returs the DataSource for the item to be listed, loaded in the List BindingSource
@@ -634,12 +651,22 @@ namespace AB.UI.GHF
                     TabControlElement = null;
                     TabElements = null;
                 }
+
+                /// <summary>
+                /// Raise the BindingSourceListChanged evend
+                /// </summary>
+                /// <param name="e"></param>
+                public virtual void OnBindingSourceListChanged(EventArgs e)
+                {
+                    if (BindingSourceListChanged != null)
+                        BindingSourceListChanged(this, e);
+                }
             }
 
         }
 
         #endregion
-        
+
 
         #region Initializer
 
@@ -737,10 +764,10 @@ namespace AB.UI.GHF
             {
                 LoggerSQL = new ABLoggerSQL(UIGHFApplication.LoggerSQLConnectionString, UIGHFApplication.UserLogin.Username, UIGHFApplication.AppName, this.GetType().Name);
             }
-
+            
             //initialize tabElements
             InitializeTabElements();
-
+            
             //add tabElements permissions
             InitializeTabElementsPermissions(uighfApplication, permissionsLevel, TabElements);
 
@@ -749,7 +776,7 @@ namespace AB.UI.GHF
             this.Activated += new System.EventHandler(Form_Activated);
             this.Deactivate += new System.EventHandler(Form_Deactivate);
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(Form_FormClosing);
-            if(this.TabControlMain != null)
+            if (this.TabControlMain != null)
                 this.TabControlMain.SelectedIndexChanged += new System.EventHandler((sender, e) => TabControl_SelectedIndexChanged(sender, e, TabElements, TabControlMain));
             if (this.TabControlMain != null)
                 this.TabControlMain.Selecting += new System.Windows.Forms.TabControlCancelEventHandler((sender, e) => TabControl_Selecting(sender, e, TabControlMain));
@@ -763,6 +790,12 @@ namespace AB.UI.GHF
 
             //do post initialization check
             TabElements_PostInitializationCheck(TabElements);
+
+            //set language
+            LanguageHelper = new ABUIGHFLanguageHelper(this);
+            AddLanguageComponents();
+            LanguageHelper.LoadFromFile(uighfApplication.LanguageFilename);
+            SetAdditionalLanguage();
         }
 
         /// <summary>
@@ -794,6 +827,18 @@ namespace AB.UI.GHF
         {
             Initialize(uighfApplication, null, null, null);
         }
+
+        /// <summary>
+        /// Add language components to this form
+        /// </summary>
+        public virtual void AddLanguageComponents()
+        { }
+
+        /// <summary>
+        /// Set additional language for this form
+        /// </summary>
+        public virtual void SetAdditionalLanguage()
+        { }
 
         /// <summary>
         /// Add custom CurrentChange event handlers on List BindingSource
@@ -1126,7 +1171,7 @@ namespace AB.UI.GHF
         private void Form_Load(object sender, EventArgs e)
         {
             //check permission
-            if (!CheckFormPermission(PermissionsDeniedResourceText))
+            if (!CheckFormPermission(languageBase.formPermissionsDeniedResourceText))
             {
                 this.Shown += new EventHandler(delegate(object sender2, EventArgs e2) { this.Close(); });
             }
@@ -1164,7 +1209,7 @@ namespace AB.UI.GHF
 
 
         #region Main list
-        
+
         /// <summary>
         /// Reload the main view
         /// </summary>
@@ -1215,13 +1260,15 @@ namespace AB.UI.GHF
             { }
             else if (tabElement.ElementListItem != null)
             {
-                //load the list item
+                //load the new datasource for the CurrentElement
                 object datasource = tabElement.ElementListItem.GetDataSourceEdit();
                 if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
                 {
                     tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
                 }
                 SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
+                //raise the CurrentElement changed event
+                tabElement.ElementListItem.OnBindingSourceEditChanged(new EventArgs());
             }
             else if (tabElement.ElementListTabs != null)
             {
@@ -1265,7 +1312,7 @@ namespace AB.UI.GHF
             TabElement tabElement = tabElements.Find(r => r.TabPageElement == tabControl.SelectedTab);
             if (tabElement != null)
             {
-                if (!CheckTabPermission(TabPermission.View, tabElement, false, PermissionsDeniedResourceText))
+                if (!CheckTabPermission(TabPermission.View, tabElement, false, languageBase.formPermissionsDeniedResourceText))
                 {
                     foreach (Control c in tabElement.TabPageElement.Controls)
                     {
@@ -1278,7 +1325,7 @@ namespace AB.UI.GHF
                     label_permissionsdenied.Name = "label_permissionsdenied";
                     label_permissionsdenied.Size = new System.Drawing.Size(tabElement.TabPageElement.Width, tabElement.TabPageElement.Height);
                     label_permissionsdenied.Padding = new System.Windows.Forms.Padding(10, 10, 10, 10);
-                    label_permissionsdenied.Text = PermissionsDeniedResourceText;
+                    label_permissionsdenied.Text = languageBase.formPermissionsDeniedResourceText;
                     label_permissionsdenied.TextAlign = System.Drawing.ContentAlignment.TopLeft;
                     tabElement.TabPageElement.Controls.Add(label_permissionsdenied);
                     return;
@@ -1298,12 +1345,16 @@ namespace AB.UI.GHF
                             tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
                         }
                         SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
+                        //raise the CurrentElement changed event
+                        tabElement.ElementItem.OnBindingSourceEditChanged(new EventArgs());
                     }
                     else if (tabElement.ElementListItem != null)
                     {
                         //set the List datasource
                         object datasource = tabElement.ElementListItem.GetDataSourceList();
                         SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, datasource);
+                        //raise the List changed event
+                        tabElement.ElementListItem.OnBindingSourceListChanged(new EventArgs());
 
                         //raise the currentchange event
                         BindingSourceList_CurrentChanged(null, null, tabElement);
@@ -1313,6 +1364,8 @@ namespace AB.UI.GHF
                         //set the List datasource
                         object datasource = tabElement.ElementListTabs.GetDataSourceList();
                         SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, datasource);
+                        //raise the List changed event
+                        tabElement.ElementListTabs.OnBindingSourceListChanged(new EventArgs());
 
                         //raise the currentchange event
                         BindingSourceList_CurrentChanged(null, null, tabElement);
@@ -1338,10 +1391,10 @@ namespace AB.UI.GHF
             if (!e.TabPage.Enabled)
                 e.Cancel = true;
         }
-                
+
         #endregion
 
-        
+
         #region Tab Loader/Unloader
 
         /// <summary>
@@ -1388,18 +1441,27 @@ namespace AB.UI.GHF
             {
                 //unload the datasource for the current Element
                 SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, null);
+                //raise the CurrentElement changed event
+                tabElement.ElementItem.OnBindingSourceEditChanged(new EventArgs());
             }
             else if (tabElement.ElementListItem != null)
             {
                 //unload the datasource for the List
                 SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, null);
+                //raise the List changed event
+                tabElement.ElementListItem.OnBindingSourceListChanged(new EventArgs());
+
                 //unload the datasource for the current Element
                 SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, null);
+                //raise the CurrentElement changed event
+                tabElement.ElementListItem.OnBindingSourceEditChanged(new EventArgs());
             }
             else if (tabElement.ElementListTabs != null)
             {
                 //unload the datasource for the List
                 SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, null);
+                //raise the List changed event
+                tabElement.ElementListTabs.OnBindingSourceListChanged(new EventArgs());
 
                 //unload sub
                 UnloadTabs(tabElement.ElementListTabs.TabElements);
@@ -1442,6 +1504,8 @@ namespace AB.UI.GHF
                 //reload the BindingSourceList
                 object datasource2 = tabElement.ElementItem.GetDataSourceList();
                 SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceList, datasource2);
+                //raise the List changed event
+                tabElement.ElementItem.OnBindingSourceListChanged(new EventArgs());
 
                 //load the new datasource for the CurrentElement
                 object datasource = tabElement.ElementItem.GetDataSourceEdit();
@@ -1450,12 +1514,16 @@ namespace AB.UI.GHF
                     tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
                 }
                 SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
+                //raise the CurrentElement changed event
+                tabElement.ElementItem.OnBindingSourceEditChanged(new EventArgs());
             }
             else if (tabElement.ElementListItem != null)
             {
                 //load the new datasource for the List
                 object datasource2 = tabElement.ElementListItem.GetDataSourceList();
                 SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, datasource2);
+                //raise the List changed event
+                tabElement.ElementListItem.OnBindingSourceListChanged(new EventArgs());
 
                 //load the new datasource for the CurrentElement
                 object datasource = tabElement.ElementListItem.GetDataSourceEdit();
@@ -1464,12 +1532,16 @@ namespace AB.UI.GHF
                     tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
                 }
                 SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
+                //raise the CurrentElement changed event
+                tabElement.ElementListItem.OnBindingSourceEditChanged(new EventArgs());
             }
             else if (tabElement.ElementListTabs != null)
             {
                 //load the new datasource for the List
                 object datasource = tabElement.ElementListTabs.GetDataSourceList();
                 SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, datasource);
+                //raise the List changed event
+                tabElement.ElementListTabs.OnBindingSourceListChanged(new EventArgs());
 
                 //load sub
                 LoadTabs(tabElement.ElementListTabs.TabElements);
@@ -1501,6 +1573,15 @@ namespace AB.UI.GHF
             LoadTabs(TabElements);
         }
 
+        /// <summary>
+        /// Reload a tab
+        /// </summary>
+        /// <param name="tabElement"></param>
+        protected void ReloadTab(TabElement tabElement)
+        {
+            LoadTab(tabElement);
+        }
+
         #endregion
 
 
@@ -1514,7 +1595,7 @@ namespace AB.UI.GHF
         /// <param name="tabElement"></param>
         private void Button_Add_Click(object sender, EventArgs e, TabElement tabElement)
         {
-            if (!CheckButtonPermission(ButtonPermission.Add, tabElement, PermissionsDeniedActionText))
+            if (!CheckButtonPermission(ButtonPermission.Add, tabElement, languageBase.formPermissionsDeniedActionText))
                 return;
 
             AddClick(tabElement);
@@ -1528,7 +1609,7 @@ namespace AB.UI.GHF
         /// <param name="tabElement"></param>
         private void Button_Update_Click(object sender, EventArgs e, TabElement tabElement)
         {
-            if (!CheckButtonPermission(ButtonPermission.Update, tabElement, PermissionsDeniedActionText))
+            if (!CheckButtonPermission(ButtonPermission.Update, tabElement, languageBase.formPermissionsDeniedActionText))
                 return;
 
             UpdateClick(tabElement);
@@ -1542,7 +1623,7 @@ namespace AB.UI.GHF
         /// <param name="tabElement"></param>
         private void Button_Remove_Click(object sender, EventArgs e, TabElement tabElement)
         {
-            if (!CheckButtonPermission(ButtonPermission.Remove, tabElement, PermissionsDeniedActionText))
+            if (!CheckButtonPermission(ButtonPermission.Remove, tabElement, languageBase.formPermissionsDeniedActionText))
                 return;
 
             RemoveClick(tabElement);
@@ -1558,7 +1639,7 @@ namespace AB.UI.GHF
         {
             if (!(CheckButtonPermission(ButtonPermission.Add, tabElement, false) || CheckButtonPermission(ButtonPermission.Update, tabElement, false) || CheckButtonPermission(ButtonPermission.Remove, tabElement, false)))
             {
-                ShowPermissionAlert(PermissionsDeniedActionText);
+                ShowPermissionAlert(languageBase.formPermissionsDeniedActionText);
                 return;
             }
 
@@ -1575,7 +1656,7 @@ namespace AB.UI.GHF
         {
             if (!(CheckButtonPermission(ButtonPermission.Add, tabElement, false) || CheckButtonPermission(ButtonPermission.Update, tabElement, false) || CheckButtonPermission(ButtonPermission.Remove, tabElement, false)))
             {
-                ShowPermissionAlert(PermissionsDeniedActionText);
+                ShowPermissionAlert(languageBase.formPermissionsDeniedActionText);
                 return;
             }
 
@@ -1613,7 +1694,7 @@ namespace AB.UI.GHF
 
             return true;
         }
-        
+
         /// <summary>
         /// Update button Click event helper
         /// </summary>
@@ -1630,7 +1711,7 @@ namespace AB.UI.GHF
                     elselected = true;
 
                     //concurrency helper check
-                    if (UIGHFApplication.IsConcurrencyHelperEnabled &&  (bool)tabElement.ElementItem.IsConcurrencyHelperEnabled)
+                    if (UIGHFApplication.IsConcurrencyHelperEnabled && (bool)tabElement.ElementItem.IsConcurrencyHelperEnabled)
                     {
                         Nullable<ConcurrencyHelperRecord> concurrencyHelperRecord = tabElement.ElementItem.GetConcurrencyHelperRecord(tabElement.ElementItem.BindingSourceEdit.Current);
                         if (concurrencyHelperRecord != null)
@@ -1647,7 +1728,7 @@ namespace AB.UI.GHF
                     elselected = true;
 
                     //concurrency helper check
-                    if (UIGHFApplication.IsConcurrencyHelperEnabled &&  (bool)tabElement.ElementListItem.IsConcurrencyHelperEnabled)
+                    if (UIGHFApplication.IsConcurrencyHelperEnabled && (bool)tabElement.ElementListItem.IsConcurrencyHelperEnabled)
                     {
                         Nullable<ConcurrencyHelperRecord> concurrencyHelperRecord = tabElement.ElementListItem.GetConcurrencyHelperRecord(tabElement.ElementListItem.BindingSourceEdit.Current);
                         if (concurrencyHelperRecord != null)
@@ -1661,7 +1742,7 @@ namespace AB.UI.GHF
             { }
             else if (tabElement.ElementTabs != null)
             { }
-            
+
             if (elselected)
             {
                 SetEditingModeTab(tabElement, EditingMode.U);
@@ -1703,7 +1784,7 @@ namespace AB.UI.GHF
 
             if (elselected)
             {
-                if (MessageBox.Show(DeleteQuestionText, "Deleting", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                if (MessageBox.Show(languageBase.formDeleteMessageBoxText, languageBase.formDeleteMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                 {
                     SetEditingModeTab(tabElement, EditingMode.D);
 
@@ -1773,7 +1854,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormErrors(ex.Message, true).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, true, languageBase).ShowDialog();
                     }
                     return false;
                 }
@@ -1781,7 +1862,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormErrors(ex.Message, false).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, false, languageBase).ShowDialog();
                     }
                     return false;
                 }
@@ -1798,7 +1879,7 @@ namespace AB.UI.GHF
                         {
                             if (tabElement.ElementItem.AreEditValuesChanged(item, tabElement.ElementItem.CurrentEditValues))
                             {
-                                DialogResult formDataConsistencyViewerResult = new ABUIGHFFormDataConsistencyViewer(tabElement.ElementItem.CurrentEditValues, tabElement.ElementItem.GetEditValues(), tabElement.ElementItem.EditValuesViewerParseFieldValuesFunc, tabElement.ElementItem.EditValuesViewerParseFieldNameDict).ShowDialog(this);
+                                DialogResult formDataConsistencyViewerResult = new ABUIGHFFormDataConsistencyViewer(tabElement.ElementItem.CurrentEditValues, tabElement.ElementItem.GetEditValues(), tabElement.ElementItem.EditValuesViewerParseFieldValuesFunc, tabElement.ElementItem.EditValuesViewerParseFieldNameDict, languageBase).ShowDialog(this);
                                 if (formDataConsistencyViewerResult == DialogResult.Retry)
                                 {
                                     //reload the item
@@ -1809,6 +1890,8 @@ namespace AB.UI.GHF
                                         tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
                                     }
                                     SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
+                                    //raise the CurrentElement changed event
+                                    tabElement.ElementItem.OnBindingSourceEditChanged(new EventArgs());
 
                                     dosave = false;
                                 }
@@ -1850,7 +1933,7 @@ namespace AB.UI.GHF
                         {
                             if (tabElement.ElementListItem.AreEditValuesChanged(item, tabElement.ElementListItem.CurrentEditValues))
                             {
-                                DialogResult formDataConsistencyViewerResult = new ABUIGHFFormDataConsistencyViewer(tabElement.ElementListItem.CurrentEditValues, tabElement.ElementListItem.GetEditValues(), tabElement.ElementListItem.EditValuesViewerParseFieldValuesFunc, tabElement.ElementListItem.EditValuesViewerParseFieldNameDict).ShowDialog(this);
+                                DialogResult formDataConsistencyViewerResult = new ABUIGHFFormDataConsistencyViewer(tabElement.ElementListItem.CurrentEditValues, tabElement.ElementListItem.GetEditValues(), tabElement.ElementListItem.EditValuesViewerParseFieldValuesFunc, tabElement.ElementListItem.EditValuesViewerParseFieldNameDict, languageBase).ShowDialog(this);
                                 if (formDataConsistencyViewerResult == DialogResult.Retry)
                                 {
                                     //reload the item
@@ -1861,6 +1944,8 @@ namespace AB.UI.GHF
                                         tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
                                     }
                                     SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
+                                    //raise the CurrentElement changed event
+                                    tabElement.ElementListItem.OnBindingSourceEditChanged(new EventArgs());
 
                                     dosave = false;
                                 }
@@ -1903,7 +1988,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormErrors(ex.Message, true).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, true, languageBase).ShowDialog();
                     }
                     return false;
                 }
@@ -1911,7 +1996,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormErrors(ex.Message, false).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, false, languageBase).ShowDialog();
                     }
                     return false;
                 }
@@ -1937,7 +2022,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormErrors(ex.Message, true).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, true, languageBase).ShowDialog();
                     }
                     return false;
                 }
@@ -1945,7 +2030,7 @@ namespace AB.UI.GHF
                 {
                     if (displayAlertOnError)
                     {
-                        new ABUIGHFFormErrors(ex.Message, false).ShowDialog();
+                        new ABUIGHFFormErrors(ex.Message, false, languageBase).ShowDialog();
                     }
                     return false;
                 }
@@ -1981,7 +2066,7 @@ namespace AB.UI.GHF
         {
             return SaveClick(tabElement, true, true);
         }
-        
+
         /// <summary>
         /// Cancel button Click event helper
         /// </summary>
@@ -2436,26 +2521,26 @@ namespace AB.UI.GHF
                     else if (tabElement.ElementTabs != null)
                     { }
                     ConnectionsStatus connectionsStatus = UIGHFApplication.ConcurrencyHelper.Find(database, table, record);
-                    string concurrencyNonBlockingQuestionText = ConcurrencyNonBlockingQuestionText;
+                    string concurrencyNonBlockingQuestionText = languageBase.formConcurrencyNonBlockingQuestionText;
                     if (connectionsStatus != null)
                     {
-                        concurrencyNonBlockingQuestionText = String.Format(ConcurrencyUserNonBlockingQuestionText, connectionsStatus.Logusername);
+                        concurrencyNonBlockingQuestionText = String.Format(languageBase.formConcurrencyUserNonBlockingQuestionText, connectionsStatus.Logusername);
                     }
-                    string concurrencyBlockingQuestionText = ConcurrencyBlockingQuestionText;
+                    string concurrencyBlockingQuestionText = languageBase.formConcurrencyBlockingQuestionText;
                     if (connectionsStatus != null)
                     {
-                        concurrencyBlockingQuestionText = String.Format(ConcurrencyUserBlockingQuestionText, connectionsStatus.Logusername);
+                        concurrencyBlockingQuestionText = String.Format(languageBase.formConcurrencyUserBlockingQuestionText, connectionsStatus.Logusername);
                     }
                     if (!isblocking)
                     {
-                        if (MessageBox.Show(concurrencyNonBlockingQuestionText, "Concurrency Check", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                        if (MessageBox.Show(concurrencyNonBlockingQuestionText, languageBase.formConcurrencyMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                         {
                             ret = true;
                         }
                     }
                     else
                     {
-                        MessageBox.Show(concurrencyBlockingQuestionText, "Concurrency Check", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                        MessageBox.Show(concurrencyBlockingQuestionText, languageBase.formConcurrencyMessageBoxTitle, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                     }
                 }
             }
@@ -2546,7 +2631,7 @@ namespace AB.UI.GHF
                 {
                     if (settingsHasErrorText == null)
                     {
-                        settingsHasErrorText = String.Format(SettingsHasErrorText, setting);
+                        settingsHasErrorText = String.Format(languageBase.formSettingsHasErrorText, setting);
                     }
                     ShowSettingAlert(settingsHasErrorText);
                 }
@@ -2562,7 +2647,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool HasSetting(string setting, bool displayAlertOnSettingHasError)
         {
-            return HasSetting(setting, displayAlertOnSettingHasError, String.Format(SettingsHasErrorText, setting));
+            return HasSetting(setting, displayAlertOnSettingHasError, String.Format(languageBase.formSettingsHasErrorText, setting));
         }
 
         /// <summary>
@@ -2598,7 +2683,7 @@ namespace AB.UI.GHF
             string ret = null;
             if (!UIGHFApplication.IsSettingsEnabled)
                 return ret;
-            if(HasSetting(setting, displayAlertOnSettingHasError, settingsHasErrorText))
+            if (HasSetting(setting, displayAlertOnSettingHasError, settingsHasErrorText))
             {
                 ret = m_settings.Where(r => r.Key == setting).FirstOrDefault().Value;
             }
@@ -2613,7 +2698,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected string GetSetting(string setting, bool displayAlertOnSettingHasError)
         {
-            return GetSetting(setting, displayAlertOnSettingHasError, String.Format(SettingsHasErrorText, setting));
+            return GetSetting(setting, displayAlertOnSettingHasError, String.Format(languageBase.formSettingsHasErrorText, setting));
         }
 
         /// <summary>
@@ -2659,7 +2744,7 @@ namespace AB.UI.GHF
                     moduleId = (int)UIGHFApplication.SettingsClient.GetModuleId(UIGHFApplication.SettingsClient.ApplicationId, moduleName);
                 }
                 catch { }
-                if(moduleId != -1)
+                if (moduleId != -1)
                 {
                     int settingId = -1;
                     try
@@ -2667,7 +2752,7 @@ namespace AB.UI.GHF
                         settingId = (int)UIGHFApplication.SettingsClient.GetSettingId(moduleId, setting);
                     }
                     catch { }
-                    if(settingId != -1)
+                    if (settingId != -1)
                     {
                         int settingvalueId = -1;
                         try
@@ -2675,7 +2760,7 @@ namespace AB.UI.GHF
                             settingvalueId = UIGHFApplication.SettingsClient.SetSettingValue(settingId, value);
                         }
                         catch { }
-                        if(settingvalueId != -1)
+                        if (settingvalueId != -1)
                             ret = true;
                     }
                 }
@@ -2686,14 +2771,14 @@ namespace AB.UI.GHF
                 {
                     if (settingsSetErrorText == null)
                     {
-                        settingsSetErrorText = String.Format(SettingsSetErrorText, setting);
+                        settingsSetErrorText = String.Format(languageBase.formSettingsSetErrorText, setting);
                     }
                     ShowSettingAlert(settingsSetErrorText);
                 }
             }
             return ret;
         }
-        
+
         /// <summary>
         /// Set a setting value for the current user, use default setting set error text
         /// </summary>
@@ -2703,7 +2788,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool SetSetting(string setting, string value, bool displayAlertOnSettingSetError)
         {
-            return SetSetting(setting, value, displayAlertOnSettingSetError, String.Format(SettingsSetErrorText, setting));
+            return SetSetting(setting, value, displayAlertOnSettingSetError, String.Format(languageBase.formSettingsSetErrorText, setting));
         }
 
         /// <summary>
@@ -2717,7 +2802,7 @@ namespace AB.UI.GHF
         {
             return SetSetting(setting, value, true, settingsSetErrorText);
         }
-        
+
         /// <summary>
         /// Set a setting value for the current user, do not display alert on setting set error
         /// </summary>
@@ -2807,7 +2892,7 @@ namespace AB.UI.GHF
         {
             return "Tab" + tabPermission.ToString() + "-" + tabElement.TabPageElement.Name;
         }
-        
+
         /// <summary>
         /// Get the default permission name for a button, and permission type
         /// </summary>
@@ -2989,7 +3074,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckPermission(string permission, bool displayAlertOnPermissionDenied, string permissionsDeniedText)
         {
-            if (PermissionsLevel != ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled)
+            if (PermissionsLevel != ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled && UIGHFApplication.UserLogin.IsPermissionsEnabled)
             {
                 if (permission != null)
                 {
@@ -2999,7 +3084,7 @@ namespace AB.UI.GHF
                         {
                             if (permissionsDeniedText == null)
                             {
-                                permissionsDeniedText = PermissionsDeniedText;
+                                permissionsDeniedText = languageBase.formPermissionsDeniedText;
                             }
                             ShowPermissionAlert(permissionsDeniedText);
                         }
@@ -3018,7 +3103,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckPermission(string permission, bool displayAlertOnPermissionDenied)
         {
-            return CheckPermission(permission, displayAlertOnPermissionDenied, PermissionsDeniedText);
+            return CheckPermission(permission, displayAlertOnPermissionDenied, languageBase.formPermissionsDeniedText);
         }
 
         /// <summary>
@@ -3039,7 +3124,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckPermission(string permission)
         {
-            return CheckPermission(permission, true, PermissionsDeniedText);
+            return CheckPermission(permission, true, languageBase.formPermissionsDeniedText);
         }
 
         /// <summary>
@@ -3063,7 +3148,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckFormPermission(bool displayAlertOnPermissionDenied)
         {
-            return CheckFormPermission(displayAlertOnPermissionDenied, PermissionsDeniedText);
+            return CheckFormPermission(displayAlertOnPermissionDenied, languageBase.formPermissionsDeniedText);
         }
 
         /// <summary>
@@ -3082,7 +3167,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckFormPermission()
         {
-            return CheckFormPermission(true, PermissionsDeniedText);
+            return CheckFormPermission(true, languageBase.formPermissionsDeniedText);
         }
 
         /// <summary>
@@ -3124,7 +3209,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckTabPermission(TabPermission tabPermission, TabElement tabElement, bool displayAlertOnPermissionDenied)
         {
-            return CheckTabPermission(tabPermission, tabElement, displayAlertOnPermissionDenied, PermissionsDeniedText);
+            return CheckTabPermission(tabPermission, tabElement, displayAlertOnPermissionDenied, languageBase.formPermissionsDeniedText);
         }
 
         /// <summary>
@@ -3147,7 +3232,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckTabPermission(TabPermission tabPermission, TabElement tabElement)
         {
-            return CheckTabPermission(tabPermission, tabElement, true, PermissionsDeniedText);
+            return CheckTabPermission(tabPermission, tabElement, true, languageBase.formPermissionsDeniedText);
         }
 
         /// <summary>
@@ -3190,7 +3275,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckButtonPermission(ButtonPermission buttonPermission, TabElement tabElement, bool displayAlertOnPermissionDenied)
         {
-            return CheckButtonPermission(buttonPermission, tabElement, displayAlertOnPermissionDenied, PermissionsDeniedText);
+            return CheckButtonPermission(buttonPermission, tabElement, displayAlertOnPermissionDenied, languageBase.formPermissionsDeniedText);
         }
 
         /// <summary>
@@ -3213,7 +3298,7 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool CheckButtonPermission(ButtonPermission buttonPermission, TabElement tabElement)
         {
-            return CheckButtonPermission(buttonPermission, tabElement, true, PermissionsDeniedText);
+            return CheckButtonPermission(buttonPermission, tabElement, true, languageBase.formPermissionsDeniedText);
         }
 
         /// <summary>
@@ -3222,11 +3307,11 @@ namespace AB.UI.GHF
         /// <param name="permissionsDeniedText"></param>
         protected void ShowPermissionAlert(string permissionsDeniedText)
         {
-            MessageBox.Show(permissionsDeniedText, "Alert", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            MessageBox.Show(permissionsDeniedText, languageBase.formPermissionsDeniedMessageBoxTitle, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
         }
 
         #endregion
 
     }
-    
+
 }

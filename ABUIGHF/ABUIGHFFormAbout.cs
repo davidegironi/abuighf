@@ -21,6 +21,11 @@ namespace AB.UI.GHF
         private string licenseOwner;
 
         /// <summary>
+        /// Form language
+        /// </summary>
+        public ABUIGHFLanguageBase languageBase = new ABUIGHFLanguageBase();
+        
+        /// <summary>
         /// Initialize the About Form
         /// </summary>
         /// <param name="appProduct"></param>
@@ -30,7 +35,8 @@ namespace AB.UI.GHF
         /// <param name="appWeblink"></param>
         /// <param name="licenseOwner"></param>
         /// <param name="logo"></param>
-        public ABUIGHFFormAbout(string appProduct, string appVersion, string appCompany, string appCopyright, string appWeblink, string licenseOwner, Image logo)
+        /// <param name="language"></param>
+        public ABUIGHFFormAbout(string appProduct, string appVersion, string appCompany, string appCopyright, string appWeblink, string licenseOwner, Image logo, ABUIGHFLanguageBase language)
         {
             InitializeComponent();
 
@@ -43,7 +49,25 @@ namespace AB.UI.GHF
 
             if (logo != null)
                 pictureBox_logoimg.Image = logo;
+
+            if (language != null)
+                languageBase = language;
+            else
+                languageBase = new ABUIGHFLanguageBase();
         }
+
+        /// <summary>
+        /// Initialize the About Form
+        /// </summary>
+        /// <param name="appProduct"></param>
+        /// <param name="appVersion"></param>
+        /// <param name="appCompany"></param>
+        /// <param name="appCopyright"></param>
+        /// <param name="appWeblink"></param>
+        /// <param name="logo"></param>
+        public ABUIGHFFormAbout(string appProduct, string appVersion, string appCompany, string appCopyright, string appWeblink, string licenseOwner, Image logo)
+            : this(appProduct, appVersion, appCompany, appCopyright, appWeblink, licenseOwner, logo, null)
+        { }
 
         /// <summary>
         /// Initialize the About Form
@@ -72,7 +96,7 @@ namespace AB.UI.GHF
             catch { }
 
             label_application.Text = appProduct;
-            label_version.Text = "Version: " + appVersion;
+            label_version.Text = languageBase.aboutVersion + appVersion;
             label_company.Text = appCompany;
             label_copyright.Text = appCopyright;
             label_weblink.Text = appWeblink;

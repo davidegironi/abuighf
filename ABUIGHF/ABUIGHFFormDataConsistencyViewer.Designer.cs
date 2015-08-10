@@ -35,8 +35,8 @@
             this.button_details = new System.Windows.Forms.Button();
             this.panel2 = new System.Windows.Forms.Panel();
             this.panel5 = new System.Windows.Forms.Panel();
-            this.label4 = new System.Windows.Forms.Label();
-            this.label1 = new System.Windows.Forms.Label();
+            this.label_info = new System.Windows.Forms.Label();
+            this.label_text = new System.Windows.Forms.Label();
             this.panel6 = new System.Windows.Forms.Panel();
             this.panel3 = new System.Windows.Forms.Panel();
             this.button_edit = new System.Windows.Forms.Button();
@@ -104,35 +104,35 @@
             // 
             // panel5
             // 
-            this.panel5.Controls.Add(this.label4);
+            this.panel5.Controls.Add(this.label_info);
             this.panel5.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel5.Location = new System.Drawing.Point(0, 0);
             this.panel5.Name = "panel5";
             this.panel5.Size = new System.Drawing.Size(464, 29);
             this.panel5.TabIndex = 19;
             // 
-            // label4
+            // label_info
             // 
-            this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(10, 7);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(441, 15);
-            this.label4.TabIndex = 9;
-            this.label4.Text = "Warning: the underlying values for the current record were changed.";
+            this.label_info.AutoSize = true;
+            this.label_info.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label_info.Location = new System.Drawing.Point(10, 7);
+            this.label_info.Name = "label_info";
+            this.label_info.Size = new System.Drawing.Size(441, 15);
+            this.label_info.TabIndex = 9;
+            this.label_info.Text = "Warning: the underlying values for the current record were changed.";
             // 
-            // label1
+            // label_text
             // 
-            this.label1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.label1.Location = new System.Drawing.Point(10, 0);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(444, 42);
-            this.label1.TabIndex = 17;
-            this.label1.Text = resources.GetString("label1.Text");
+            this.label_text.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.label_text.Location = new System.Drawing.Point(10, 0);
+            this.label_text.Name = "label_text";
+            this.label_text.Size = new System.Drawing.Size(444, 42);
+            this.label_text.TabIndex = 17;
+            this.label_text.Text = resources.GetString("label_text.Text");
             // 
             // panel6
             // 
-            this.panel6.Controls.Add(this.label1);
+            this.panel6.Controls.Add(this.label_text);
             this.panel6.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel6.Location = new System.Drawing.Point(0, 29);
             this.panel6.Name = "panel6";
@@ -154,9 +154,9 @@
             // button_edit
             // 
             this.button_edit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_edit.Location = new System.Drawing.Point(379, 6);
+            this.button_edit.Location = new System.Drawing.Point(351, 6);
             this.button_edit.Name = "button_edit";
-            this.button_edit.Size = new System.Drawing.Size(75, 23);
+            this.button_edit.Size = new System.Drawing.Size(100, 23);
             this.button_edit.TabIndex = 2;
             this.button_edit.Text = "Edit";
             this.button_edit.UseVisualStyleBackColor = true;
@@ -165,7 +165,7 @@
             // button_ignore
             // 
             this.button_ignore.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_ignore.Location = new System.Drawing.Point(192, 6);
+            this.button_ignore.Location = new System.Drawing.Point(139, 6);
             this.button_ignore.Name = "button_ignore";
             this.button_ignore.Size = new System.Drawing.Size(100, 23);
             this.button_ignore.TabIndex = 1;
@@ -187,9 +187,9 @@
             // button_reload
             // 
             this.button_reload.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_reload.Location = new System.Drawing.Point(298, 6);
+            this.button_reload.Location = new System.Drawing.Point(245, 6);
             this.button_reload.Name = "button_reload";
-            this.button_reload.Size = new System.Drawing.Size(75, 23);
+            this.button_reload.Size = new System.Drawing.Size(100, 23);
             this.button_reload.TabIndex = 5;
             this.button_reload.Text = "Reload";
             this.button_reload.UseVisualStyleBackColor = true;
@@ -206,6 +206,7 @@
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(480, 300);
             this.Name = "ABUIGHFFormDataConsistencyViewer";
+            this.ShowIcon = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Data Consistency Comparer";
             this.Load += new System.EventHandler(this.ABUIGHFFormDataConsistencyViewer_Load);
@@ -227,8 +228,8 @@
         private System.Windows.Forms.Button button_details;
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Panel panel5;
-        private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label label_info;
+        private System.Windows.Forms.Label label_text;
         private System.Windows.Forms.Panel panel6;
         private System.Windows.Forms.Panel panel3;
         private System.Windows.Forms.Button button_edit;

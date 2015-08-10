@@ -11,6 +11,15 @@ namespace AB.UIGHFSample.Model
     {
         public PostsRepository() : base() { }
 
+        public class PostsRepositoryLanguage : IGenericDataRepositoryLanguage
+        {
+            public string postRepositoryE001 = "A Blog must be selected.";
+            public string postRepositoryE002 = "Post title could not be empty.";
+            public string postRepositoryE003 = "Post already inserted.";
+        }
+
+        public PostsRepositoryLanguage language = new PostsRepositoryLanguage();
+
         public override void Add(params posts[] items)
         {
             base.Add(items);
@@ -48,13 +57,13 @@ namespace AB.UIGHFSample.Model
                 //if (BaseModel.Blogs.List(r => r.blogs_id == item.blogs_id).Count <= 0)
                 //{
                 //    ret = false;
-                //    errors = errors.Concat(new string[] { "A Blog must be selected." }).ToArray();
+                //    errors = errors.Concat(new string[] { language.postRepositoryE001 }).ToArray();
                 //}
                 
                 if (String.IsNullOrEmpty(item.posts_title))
                 {
                     ret = false;
-                    errors = errors.Concat(new string[] { "Post title can not be null or empty." }).ToArray();
+                    errors = errors.Concat(new string[] { language.postRepositoryE002 }).ToArray();
                 }
 
                 if (ret)
@@ -62,7 +71,7 @@ namespace AB.UIGHFSample.Model
                     if (List(r => r.blogs_id == item.blogs_id && r.posts_title == item.posts_title).Count() > 0)
                     {
                         ret = false;
-                        errors = errors.Concat(new string[] { "Post already inserted." }).ToArray();
+                        errors = errors.Concat(new string[] { language.postRepositoryE003 }).ToArray();
                     }
                 }
 
@@ -86,13 +95,13 @@ namespace AB.UIGHFSample.Model
                 if (BaseModel.Blogs.List(r => r.blogs_id == item.blogs_id).Count <= 0)
                 {
                     ret = false;
-                    errors = errors.Concat(new string[] { "A Blog must be selected." }).ToArray();
+                    errors = errors.Concat(new string[] { language.postRepositoryE001 }).ToArray();
                 }
 
                 if (String.IsNullOrEmpty(item.posts_title))
                 {
                     ret = false;
-                    errors = errors.Concat(new string[] { "Post title can not be null or empty." }).ToArray();
+                    errors = errors.Concat(new string[] { language.postRepositoryE002 }).ToArray();
                 }
 
                 if (ret)
@@ -100,7 +109,7 @@ namespace AB.UIGHFSample.Model
                     if (List(r => r.blogs_id == item.blogs_id && r.posts_id != item.posts_id && r.posts_title == item.posts_title).Count() > 0)
                     {
                         ret = false;
-                        errors = errors.Concat(new string[] { "Post already inserted." }).ToArray();
+                        errors = errors.Concat(new string[] { language.postRepositoryE003 }).ToArray();
                     }
                 }
 

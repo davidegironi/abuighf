@@ -40,6 +40,7 @@ namespace AB.UIGHFSample
                 Program.uighfApplication.AppName,
                 this.GetType().Name,
                 Program.uighfApplication.LoggerExporationDate);
+            samplemodel.LanguageHelper.LoadFromFile(Program.uighfApplication.LanguageFilename);
         }
 
         /// <summary>
@@ -97,6 +98,8 @@ namespace AB.UIGHFSample
                 Update = Update_tabPostslist_tabCommentslist_tabCommentsuseful,
                 Remove = Remove_tabPostslist_tabCommentslist_tabCommentsuseful
             };
+            tabElement_tabPostslist_tabCommentslist_tabCommentsuseful.ElementListItem.BindingSourceListChanged += tabPostslist_tabCommentslist_BindingSourceListChanged;
+            tabElement_tabPostslist_tabCommentslist_tabCommentsuseful.ElementListItem.BindingSourceEditChanged += tabPostslist_tabCommentslist_BindingSourceEditChanged;
 
             //comments Element
             tabElement_tabPostslist_tabCommentslist_tabComments.TabPageElement = tabPage_tabPostslist_tabCommentslist_tabComments;
@@ -503,6 +506,32 @@ namespace AB.UIGHFSample
         private void Remove_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
         {
             ABUIGHFData.Remove<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item);
+        }
+
+        void tabPostslist_tabCommentslist_BindingSourceListChanged(object sender, EventArgs e)
+        {
+            vCommentsUsefulBindingSource_CurrentChanged(sender, e);
+        }
+
+        void tabPostslist_tabCommentslist_BindingSourceEditChanged(object sender, EventArgs e)
+        {
+            commentsusefulBindingSource_CurrentChanged(sender, e);
+        }
+
+        private void vCommentsUsefulBindingSource_CurrentChanged(object sender, EventArgs e)
+        {
+            if (IsBindingSourceLoading)
+                return;
+
+            Console.WriteLine("vCommentsUsefulBindingSource changed");
+        }
+
+        private void commentsusefulBindingSource_CurrentChanged(object sender, EventArgs e)
+        {
+            if (IsBindingSourceLoading)
+                return;
+
+            Console.WriteLine("commentsusefulBindingSource changed");
         }
 
         #endregion

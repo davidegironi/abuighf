@@ -93,6 +93,7 @@
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Net" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -135,6 +136,9 @@
     <Compile Include="ABUIGHFFormErrors.Designer.cs">
       <DependentUpon>ABUIGHFFormErrors.cs</DependentUpon>
     </Compile>
+    <Compile Include="IABUIGHFLanguage.cs" />
+    <Compile Include="ABUIGHFLanguageBase.cs" />
+    <Compile Include="ABUIGHFLanguageHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ABUIGHFFormSplashScreen.cs">
       <SubType>Form</SubType>

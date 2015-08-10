@@ -30,7 +30,7 @@
         {
             this.button_continue = new System.Windows.Forms.Button();
             this.textBox_errors = new System.Windows.Forms.TextBox();
-            this.label4 = new System.Windows.Forms.Label();
+            this.label_info = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
             this.panel3 = new System.Windows.Forms.Panel();
             this.panel6 = new System.Windows.Forms.Panel();
@@ -73,15 +73,15 @@
             this.textBox_errors.TabStop = false;
             this.textBox_errors.WordWrap = false;
             // 
-            // label4
+            // label_info
             // 
-            this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(7, 7);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(338, 15);
-            this.label4.TabIndex = 9;
-            this.label4.Text = "Errors encountered while performing this operation.";
+            this.label_info.AutoSize = true;
+            this.label_info.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label_info.Location = new System.Drawing.Point(7, 7);
+            this.label_info.Name = "label_info";
+            this.label_info.Size = new System.Drawing.Size(338, 15);
+            this.label_info.TabIndex = 9;
+            this.label_info.Text = "Errors encountered while performing this operation.";
             // 
             // panel1
             // 
@@ -125,7 +125,7 @@
             // 
             // panel5
             // 
-            this.panel5.Controls.Add(this.label4);
+            this.panel5.Controls.Add(this.label_info);
             this.panel5.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel5.Location = new System.Drawing.Point(79, 0);
             this.panel5.Name = "panel5";
@@ -191,7 +191,7 @@
 
         private System.Windows.Forms.Button button_continue;
         private System.Windows.Forms.TextBox textBox_errors;
-        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label label_info;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Panel panel3;
         private System.Windows.Forms.Panel panel_details;

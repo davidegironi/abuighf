@@ -23,15 +23,22 @@ namespace AB.UIGHFSample
         private TabElement tabElement_tabPostsextra_tabPostsadditionals = new TabElement();
         private TabElement tabElement_tabPostsextra_tabPoststotags = new TabElement();
 
+        public class FormPostsLanguage : IABUIGHFLanguage
+        {
+            public string text001 = "Test text 01.";
+        }
+
+        public FormPostsLanguage language = new FormPostsLanguage();
+
         public FormPosts()
         {
             InitializeComponent();
-
+            
             Initialize(Program.uighfApplication, ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Form);
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
                 return;
-
+            
             samplemodel = new ABUIGHFSampleModel(
                 true,
                 true,
@@ -40,6 +47,14 @@ namespace AB.UIGHFSample
                 Program.uighfApplication.AppName,
                 this.GetType().Name,
                 Program.uighfApplication.LoggerExporationDate);
+            samplemodel.LanguageHelper.LoadFromFile(Program.uighfApplication.LanguageFilename);
+        }
+
+        public override void AddLanguageComponents()
+        {
+            LanguageHelper.AddComponent(this);
+            LanguageHelper.AddComponent(titleDataGridViewTextBoxColumn, this.GetType().Name, "HeaderText");
+            LanguageHelper.AddComponent(button_tabPosts_new);
         }
 
         /// <summary>
@@ -216,7 +231,7 @@ namespace AB.UIGHFSample
             return ABDataTableUtils.ToDataTable<VPosts>(vPosts);
         }
 
-        private void postsBindingSource_ListChanged(object sender, System.ComponentModel.ListChangedEventArgs e)
+        private void vPostsBindingSource_ListChanged(object sender, System.ComponentModel.ListChangedEventArgs e)
         {
             textBox_totals.Text = "0";
             try
@@ -226,6 +241,11 @@ namespace AB.UIGHFSample
             catch { }
         }
 
+        private void button_messageboxsample_Click(object sender, EventArgs e)
+        {
+            MessageBoxSample messageboxsample = new MessageBoxSample();
+            messageboxsample.Show();
+        }
 
         #region filters
 
@@ -288,7 +308,7 @@ namespace AB.UIGHFSample
         {
             if (!(CheckButtonPermission(ButtonPermission.Add, tabElement_tabPosts, false) || CheckButtonPermission(ButtonPermission.Update, tabElement_tabPosts, false) || CheckButtonPermission(ButtonPermission.Remove, tabElement_tabPosts, false)))
             {
-                ShowPermissionAlert(PermissionsDeniedActionText);
+                ShowPermissionAlert(languageBase.formPermissionsDeniedActionText);
                 return;
             }
 
@@ -430,6 +450,6 @@ namespace AB.UIGHFSample
         }
 
         #endregion
-                
+                                
     }
 }

@@ -146,6 +146,16 @@ namespace AB.UI.GHF
             public string appWeblink;
 
             /// <summary>
+            /// Language folder
+            /// </summary>
+            public string languageFolder;
+
+            /// <summary>
+            /// Language
+            /// </summary>
+            public string language;
+
+            /// <summary>
             /// About page logo
             /// </summary>
             public Image aboutLogo;
@@ -205,6 +215,8 @@ namespace AB.UI.GHF
             /// <param name="stackTracerSenderSignSeed"></param>
             /// <param name="stackTracerSenderFrom"></param>
             /// <param name="appWeblink"></param>
+            /// <param name="languageFolder"></param>
+            /// <param name="language"></param>
             /// <param name="aboutLogo"></param>
             /// <param name="splashScreenLogo"></param>
             /// <param name="isLoggerEventsEnabled"></param>
@@ -235,6 +247,8 @@ namespace AB.UI.GHF
                 string stackTracerSenderSignSeed,
                 string stackTracerSenderFrom,
                 string appWeblink,
+                string languageFolder,
+                string language,
                 Image aboutLogo,
                 Image splashScreenLogo,
                 bool isLoggerEventsEnabled,
@@ -265,6 +279,8 @@ namespace AB.UI.GHF
                 this.stackTracerSenderSignSeed = stackTracerSenderSignSeed;
                 this.stackTracerSenderFrom = stackTracerSenderFrom;
                 this.appWeblink = appWeblink;
+                this.languageFolder = languageFolder;
+                this.language = language;
                 this.aboutLogo = aboutLogo;
                 this.splashScreenLogo = splashScreenLogo;
                 this.isLoggerEventsEnabled = isLoggerEventsEnabled;
@@ -314,6 +330,11 @@ namespace AB.UI.GHF
         /// Application Web link
         /// </summary>
         public string AppWeblink { get; private set; }
+
+        /// <summary>
+        /// Language filename
+        /// </summary>
+        public string LanguageFilename { get; set; }
 
         /// <summary>
         /// About page logo
@@ -490,6 +511,9 @@ namespace AB.UI.GHF
             AppCopyright = ((AssemblyCopyrightAttribute)Attribute.GetCustomAttribute(Assembly.GetCallingAssembly(), typeof(AssemblyCopyrightAttribute), false)).Copyright;
             AppCompany = ((AssemblyCompanyAttribute)Attribute.GetCustomAttribute(Assembly.GetCallingAssembly(), typeof(AssemblyCompanyAttribute), false)).Company;
             AppWeblink = applicationConfig.appWeblink;
+
+            //language
+            LanguageFilename = applicationConfig.languageFolder + "\\" + applicationConfig.language + ".json";
 
             //about page logo
             AboutLogo = applicationConfig.aboutLogo;

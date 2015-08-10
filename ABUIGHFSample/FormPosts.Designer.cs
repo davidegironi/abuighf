@@ -94,6 +94,7 @@
             this.label2 = new System.Windows.Forms.Label();
             this.textBox_totals = new System.Windows.Forms.TextBox();
             this.poststotagsBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.button_messageboxsample = new System.Windows.Forms.Button();
             posts_titleLabel = new System.Windows.Forms.Label();
             posts_usernameLabel = new System.Windows.Forms.Label();
             posts_emailLabel = new System.Windows.Forms.Label();
@@ -250,7 +251,6 @@
             // postsBindingSource
             // 
             this.postsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.posts);
-            this.postsBindingSource.ListChanged += new System.ComponentModel.ListChangedEventHandler(this.postsBindingSource_ListChanged);
             // 
             // vCBlogsBindingSource
             // 
@@ -671,9 +671,11 @@
             // vPostsBindingSource
             // 
             this.vPostsBindingSource.DataSource = typeof(AB.UIGHFSample.Objects.View.VPosts);
+            this.vPostsBindingSource.ListChanged += new System.ComponentModel.ListChangedEventHandler(this.vPostsBindingSource_ListChanged);
             // 
             // panel_filters
             // 
+            this.panel_filters.Controls.Add(this.button_messageboxsample);
             this.panel_filters.Controls.Add(this.textBox_filter_title);
             this.panel_filters.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel_filters.Location = new System.Drawing.Point(0, 0);
@@ -720,6 +722,16 @@
             // poststotagsBindingSource
             // 
             this.poststotagsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.poststotags);
+            // 
+            // button_messageboxsample
+            // 
+            this.button_messageboxsample.Location = new System.Drawing.Point(12, 3);
+            this.button_messageboxsample.Name = "button_messageboxsample";
+            this.button_messageboxsample.Size = new System.Drawing.Size(120, 23);
+            this.button_messageboxsample.TabIndex = 1;
+            this.button_messageboxsample.Text = "MessageBox Sample";
+            this.button_messageboxsample.UseVisualStyleBackColor = true;
+            this.button_messageboxsample.Click += new System.EventHandler(this.button_messageboxsample_Click);
             // 
             // FormPosts
             // 
@@ -828,5 +840,6 @@
         private System.Windows.Forms.Panel panel_add1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.TextBox textBox_totals;
+        private System.Windows.Forms.Button button_messageboxsample;
     }
 }
