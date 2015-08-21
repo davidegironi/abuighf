@@ -217,7 +217,7 @@ namespace AB.UI.GHF
             /// <summary>
             /// Get or Set the LazyLoad property of this TabElement
             /// </summary>
-            public bool IsLaziLoaded { get; set; }
+            public bool IsLazyLoaded { get; set; }
 
             /// <summary>
             /// The item that can be edited
@@ -250,7 +250,7 @@ namespace AB.UI.GHF
             public TabElement()
             {
                 TabPageElement = null;
-                IsLaziLoaded = false;
+                IsLazyLoaded = false;
                 ElementItem = null;
                 ElementListItem = null;
                 ElementTabs = null;
@@ -1332,9 +1332,9 @@ namespace AB.UI.GHF
                 }
 
                 //if it not load, load it
-                if (!tabElement.IsLaziLoaded)
+                if (!tabElement.IsLazyLoaded)
                 {
-                    tabElement.IsLaziLoaded = true;
+                    tabElement.IsLazyLoaded = true;
 
                     if (tabElement.ElementItem != null)
                     {
@@ -1419,7 +1419,7 @@ namespace AB.UI.GHF
                     ResetLazyLoad(tabElement.ElementTabs.TabElements);
                 }
 
-                tabElement.IsLaziLoaded = false;
+                tabElement.IsLazyLoaded = false;
             }
         }
 

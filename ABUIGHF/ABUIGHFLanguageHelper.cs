@@ -424,7 +424,7 @@ namespace AB.UI.GHF
                 try
                 {
                     string jsontext = new SimpleJsonFormatter(new JavaScriptSerializer().Serialize(language)).Format();
-                    File.WriteAllText(filename, jsontext);
+                    File.WriteAllText(filename, jsontext, Encoding.UTF8);
                     ret = true;
                 }
                 catch { }
@@ -452,7 +452,7 @@ namespace AB.UI.GHF
                 try
                 {
                     string jsontext = new SimpleJsonFormatter(new JavaScriptSerializer().Serialize(defaultlanguage)).Format();
-                    File.WriteAllText(filename, jsontext);
+                    File.WriteAllText(filename, jsontext, Encoding.UTF8);
                     ret = true;
                 }
                 catch { }
@@ -528,7 +528,7 @@ namespace AB.UI.GHF
                 try
                 {
                     string jsontext = new SimpleJsonFormatter(new JavaScriptSerializer().Serialize(rebuiltlanguage)).Format();
-                    File.WriteAllText(filename, jsontext);
+                    File.WriteAllText(filename, jsontext, Encoding.UTF8);
                     ret = true;
                 }
                 catch { }
