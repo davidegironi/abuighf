@@ -45,7 +45,9 @@ namespace AB.UI.GHF
         // Errors form
         public string errorsShowDetailsButton = "> Show Details";
         public string errorsHideDetailsButton = "< Hide Details";
-        public string errorsContinueButton = "OK";
+        public string errorsCancelButton = "Cancel";
+        public string errorsContinueButton = "Continue";
+        public string errorsOKButton = "OK";
         public string errorsTitle = "Errors";
         public string errorsInfoLabel = "Errors encountered while performing this operation.";
 

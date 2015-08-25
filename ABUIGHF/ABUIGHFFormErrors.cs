@@ -17,6 +17,15 @@ namespace AB.UI.GHF
 
         private string m_errors = "";
 
+        private Buttons _buttons = Buttons.OK;
+
+        /// <summary>
+        /// Buttons to display
+        /// OK returns DialogResult.Cancel
+        /// ContinueCancel returns DialogResult.Ignore | DialogResult.Cancel
+        /// </summary>
+        public enum Buttons { OK, ContinueCancel }
+        
         /// <summary>
         /// Form language
         /// </summary>
@@ -27,14 +36,22 @@ namespace AB.UI.GHF
         /// </summary>
         /// <param name="errors"></param>
         /// <param name="expanded"></param>
+        /// <param name="buttons"></param>
         /// <param name="language"></param>
-        public ABUIGHFFormErrors(string errors, bool expanded, ABUIGHFLanguageBase language)
+        public ABUIGHFFormErrors(string errors, bool expanded, Buttons buttons, ABUIGHFLanguageBase language)
         {
             InitializeComponent();
 
+            this.DialogResult = DialogResult.Cancel;
+
+            this._buttons = buttons;
+            
             pictureBox1.Image = (Image)SystemIcons.Exclamation.ToBitmap();
             pictureBox1.SizeMode = PictureBoxSizeMode.CenterImage;
 
+            if (this._buttons == Buttons.OK)
+                button_left.Visible = false;
+            
             m_errors = errors;
             if (String.IsNullOrEmpty(m_errors))
                 expanded = false;
@@ -45,6 +62,12 @@ namespace AB.UI.GHF
                 languageBase = new ABUIGHFLanguageBase();
 
             ShowDetails(expanded);
+
+            //set button focus
+            if (this._buttons == Buttons.OK)
+                button_right.Select();
+            else if (this._buttons == Buttons.ContinueCancel)
+                button_left.Select();
         }
 
         /// <summary>
@@ -52,11 +75,30 @@ namespace AB.UI.GHF
         /// </summary>
         /// <param name="errors"></param>
         /// <param name="expanded"></param>
-        public ABUIGHFFormErrors(string errors, bool expanded)
-            : this(errors, expanded, null)
+        /// <param name="buttons"></param>
+        public ABUIGHFFormErrors(string errors, bool expanded, Buttons buttons)
+            : this(errors, expanded, buttons, null)
         { }
 
-        
+        /// <summary>
+        /// Display Errors happened
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <param name="expanded"></param>
+        /// <param name="language"></param>
+        public ABUIGHFFormErrors(string errors, bool expanded, ABUIGHFLanguageBase language)
+            : this(errors, expanded, Buttons.OK, language)
+        { }
+
+        /// <summary>
+        /// Display Errors happened
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <param name="expanded"></param>
+        public ABUIGHFFormErrors(string errors, bool expanded)
+            : this(errors, expanded, Buttons.OK, null)
+        { }
+                
         /// <summary>
         /// Load the Data Error Form
         /// </summary>
@@ -66,23 +108,38 @@ namespace AB.UI.GHF
         {
             this.Text = languageBase.errorsTitle;
             label_info.Text = languageBase.errorsInfoLabel;
-            button_continue.Text = languageBase.errorsContinueButton;
+            button_left.Text = languageBase.errorsContinueButton;
+            if (_buttons == Buttons.OK)
+                button_right.Text = languageBase.errorsOKButton;
+            else
+                button_right.Text = languageBase.errorsCancelButton;
 
             //setup the error message
             textBox_errors.Text = m_errors;
         }
         
         /// <summary>
-        /// Continue app
+        /// Right button click
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void button_continue_Click(object sender, EventArgs e)
+        private void button_right_Click(object sender, EventArgs e)
         {
             this.DialogResult = DialogResult.Cancel;
             this.Close();
         }
-        
+
+        /// <summary>
+        /// Left button click
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void button_left_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Ignore;
+            this.Close();
+        }
+
         /// <summary>
         /// Show or hide details Click
         /// </summary>

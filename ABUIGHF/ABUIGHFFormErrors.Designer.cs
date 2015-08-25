@@ -28,10 +28,11 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.button_continue = new System.Windows.Forms.Button();
+            this.button_right = new System.Windows.Forms.Button();
             this.textBox_errors = new System.Windows.Forms.TextBox();
             this.label_info = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
+            this.button_left = new System.Windows.Forms.Button();
             this.panel3 = new System.Windows.Forms.Panel();
             this.panel6 = new System.Windows.Forms.Panel();
             this.button_details = new System.Windows.Forms.Button();
@@ -48,16 +49,16 @@
             this.panel_details.SuspendLayout();
             this.SuspendLayout();
             // 
-            // button_continue
+            // button_right
             // 
-            this.button_continue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_continue.Location = new System.Drawing.Point(377, 6);
-            this.button_continue.Name = "button_continue";
-            this.button_continue.Size = new System.Drawing.Size(75, 23);
-            this.button_continue.TabIndex = 2;
-            this.button_continue.Text = "OK";
-            this.button_continue.UseVisualStyleBackColor = true;
-            this.button_continue.Click += new System.EventHandler(this.button_continue_Click);
+            this.button_right.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.button_right.Location = new System.Drawing.Point(377, 6);
+            this.button_right.Name = "button_right";
+            this.button_right.Size = new System.Drawing.Size(75, 23);
+            this.button_right.TabIndex = 2;
+            this.button_right.Text = "OK";
+            this.button_right.UseVisualStyleBackColor = true;
+            this.button_right.Click += new System.EventHandler(this.button_right_Click);
             // 
             // textBox_errors
             // 
@@ -85,12 +86,24 @@
             // 
             // panel1
             // 
-            this.panel1.Controls.Add(this.button_continue);
+            this.panel1.Controls.Add(this.button_left);
+            this.panel1.Controls.Add(this.button_right);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel1.Location = new System.Drawing.Point(0, 262);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(464, 35);
             this.panel1.TabIndex = 13;
+            // 
+            // button_left
+            // 
+            this.button_left.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.button_left.Location = new System.Drawing.Point(296, 6);
+            this.button_left.Name = "button_left";
+            this.button_left.Size = new System.Drawing.Size(75, 23);
+            this.button_left.TabIndex = 3;
+            this.button_left.Text = "Continue";
+            this.button_left.UseVisualStyleBackColor = true;
+            this.button_left.Click += new System.EventHandler(this.button_left_Click);
             // 
             // panel3
             // 
@@ -189,7 +202,7 @@
 
         #endregion
 
-        private System.Windows.Forms.Button button_continue;
+        private System.Windows.Forms.Button button_right;
         private System.Windows.Forms.TextBox textBox_errors;
         private System.Windows.Forms.Label label_info;
         private System.Windows.Forms.Panel panel1;
@@ -200,6 +213,7 @@
         private System.Windows.Forms.Panel panel6;
         private System.Windows.Forms.Panel panel5;
         private System.Windows.Forms.Panel panel4;
+        private System.Windows.Forms.Button button_left;
 
     }
 }
