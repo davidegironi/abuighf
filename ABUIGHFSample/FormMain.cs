@@ -33,7 +33,7 @@ namespace AB.UIGHFSample
 
         public override void SetAdditionalLanguage()
         {
-            samplemodel = new ABUIGHFSampleModel(false, false, null, null, null, null, null);
+            samplemodel = new ABUIGHFSampleModel(false, false, null, null, null, null, null, false);
             samplemodel.LanguageHelper.LoadFromFile(Program.uighfApplication.LanguageFilename);
             LanguageHelper.AddAdditionalLanguage(samplemodel.LanguageHelper.Get());
         }
@@ -43,7 +43,7 @@ namespace AB.UIGHFSample
             InitializeUserLoginToolStripStatusLabel(toolStripStatusLabel_userlogin);
 
             //load the entity framework
-            samplemodel = new ABUIGHFSampleModel(false, false, null, null, null, null, null);
+            samplemodel = new ABUIGHFSampleModel(false, false, null, null, null, null, null, false);
             samplemodel.Blogs.Find(-1);
         }
 

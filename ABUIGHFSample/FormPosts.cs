@@ -41,12 +41,13 @@ namespace AB.UIGHFSample
             
             samplemodel = new ABUIGHFSampleModel(
                 true,
-                true,
+                Program.uighfApplication.IsLoggerSQLEnabled,
                 Program.uighfApplication.LoggerSQLConnectionString,
                 Program.uighfApplication.UserLogin.Username,
                 Program.uighfApplication.AppName,
                 this.GetType().Name,
-                Program.uighfApplication.LoggerExporationDate);
+                Program.uighfApplication.LoggerSQLExpirationDays,
+                Program.uighfApplication.LoggerSQLRecordsExpiresOnRemove);
             samplemodel.LanguageHelper.LoadFromFile(Program.uighfApplication.LanguageFilename);
         }
 

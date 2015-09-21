@@ -176,6 +176,11 @@ namespace AB.UI.GHF
             public string loggerEventsConnectionString;
 
             /// <summary>
+            /// Global loggerEvents Expiration Days
+            /// </summary>
+            public Nullable<int> loggerEventsExpirationDays;
+
+            /// <summary>
             /// Global loggerSQL enabler
             /// </summary>
             public bool isLoggerSQLEnabled;
@@ -186,9 +191,14 @@ namespace AB.UI.GHF
             public string loggerSQLConnectionString;
 
             /// <summary>
-            /// Global logger Expiration Date
+            /// Global loggerSQL Expiration Days
             /// </summary>
-            public Nullable<DateTime> loggerExpirationDate;
+            public Nullable<int> loggerSQLExpirationDays;
+
+            /// <summary>
+            /// Global loggerSQL expiration mode
+            /// </summary>
+            public bool loggerSQLRecordsExpiresOnRemove;
 
             /// <summary>
             /// Initialized the Application Configuration
@@ -221,9 +231,11 @@ namespace AB.UI.GHF
             /// <param name="splashScreenLogo"></param>
             /// <param name="isLoggerEventsEnabled"></param>
             /// <param name="loggerEventsConnectionString"></param>
+            /// <param name="loggerEventsExpirationDays"></param>
             /// <param name="isLoggerSQLEnabled"></param>
             /// <param name="loggerSQLConnectionString"></param>
-            /// <param name="loggerExpirationDate"></param>
+            /// <param name="loggerSQLExpirationDays"></param>
+            /// <param name="loggerSQLRecordsExpiresOnRemove"></param>
             public ABUIGHFApplicationConfig(
                 LicenseLevel licenseLevel,
                 PermissionsLevel permissionsLevel,
@@ -253,9 +265,11 @@ namespace AB.UI.GHF
                 Image splashScreenLogo,
                 bool isLoggerEventsEnabled,
                 string loggerEventsConnectionString,
+                Nullable<int> loggerEventsExpirationDays,
                 bool isLoggerSQLEnabled,
-                string loggerSQLConnectionString,
-                Nullable<DateTime> loggerExpirationDate)
+                string loggerSQLConnectionString,                
+                Nullable<int> loggerSQLExpirationDays,
+                bool loggerSQLRecordsExpiresOnRemove)
             {
                 this.licenseLevel = licenseLevel;
                 this.permissionsLevel = permissionsLevel;
@@ -285,9 +299,11 @@ namespace AB.UI.GHF
                 this.splashScreenLogo = splashScreenLogo;
                 this.isLoggerEventsEnabled = isLoggerEventsEnabled;
                 this.loggerEventsConnectionString = loggerEventsConnectionString;
+                this.loggerEventsExpirationDays = loggerEventsExpirationDays;
                 this.isLoggerSQLEnabled = isLoggerSQLEnabled;
                 this.loggerSQLConnectionString = loggerSQLConnectionString;
-                this.loggerExpirationDate = loggerExpirationDate;
+                this.loggerSQLExpirationDays = loggerSQLExpirationDays;
+                this.loggerSQLRecordsExpiresOnRemove = loggerSQLRecordsExpiresOnRemove;
             }
         }
         
@@ -457,6 +473,11 @@ namespace AB.UI.GHF
         public string LoggerEventsConnectionString { get; private set; }
 
         /// <summary>
+        /// LoggerEvents default Expiration Days
+        /// </summary>
+        public Nullable<int> LoggerEventsExpirationDays { get; private set; }
+
+        /// <summary>
         /// Check if LoggerSQL is enabled
         /// </summary>
         public bool IsLoggerSQLEnabled { get; private set; }
@@ -467,9 +488,14 @@ namespace AB.UI.GHF
         public string LoggerSQLConnectionString { get; private set; }
 
         /// <summary>
-        /// Logger default Expiration Date
+        /// LoggerSQL default Expiration Days
         /// </summary>
-        public Nullable<DateTime> LoggerExporationDate { get; private set; }
+        public Nullable<int> LoggerSQLExpirationDays { get; private set; }
+        
+        /// <summary>
+        /// LoggerSQL expiration mode
+        /// </summary>
+        public bool LoggerSQLRecordsExpiresOnRemove { get; private set; }
 
         /// <summary>
         /// Application configuration
@@ -575,9 +601,11 @@ namespace AB.UI.GHF
             //set loggerevents parameter
             IsLoggerEventsEnabled = applicationConfig.isLoggerEventsEnabled;
             LoggerEventsConnectionString = applicationConfig.loggerEventsConnectionString;
+            LoggerEventsExpirationDays = applicationConfig.loggerEventsExpirationDays;
             IsLoggerSQLEnabled = applicationConfig.isLoggerSQLEnabled;
             LoggerSQLConnectionString = applicationConfig.loggerSQLConnectionString;
-            LoggerExporationDate = applicationConfig.loggerExpirationDate;
+            LoggerSQLExpirationDays = applicationConfig.loggerSQLExpirationDays;
+            LoggerSQLRecordsExpiresOnRemove = applicationConfig.loggerSQLRecordsExpiresOnRemove;
         }
 
         /// <summary>

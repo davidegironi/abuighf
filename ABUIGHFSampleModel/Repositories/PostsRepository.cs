@@ -20,11 +20,11 @@ namespace AB.UIGHFSample.Model
 
         public PostsRepositoryLanguage language = new PostsRepositoryLanguage();
 
-        public override void Add(params posts[] items)
+        public override void Add(bool loggerEnabled, params posts[] items)
         {
-            base.Add(items);
+            base.Add(loggerEnabled, items);
 
-            foreach(posts item in items)
+            foreach (posts item in items)
             {
                 postsadditionals postsadditionals = new postsadditionals();
                 postsadditionals.posts_id = item.posts_id;
@@ -33,14 +33,14 @@ namespace AB.UIGHFSample.Model
             }
         }
 
-        public override void Remove(params posts[] items)
+        public override void Remove(bool loggerEnabled, params posts[] items)
         {
             foreach (posts item in items)
             {
                 BaseModel.PostsAdditionals.Remove(BaseModel.PostsAdditionals.Find(item.posts_id));
             }
 
-            base.Remove(items);
+            base.Remove(loggerEnabled, items);
         }
 
         public override bool CanAdd(ref string[] errors, params posts[] items)

@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using AB.UI.GHF;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using AB.Logger;
 
 namespace AB.UIGHFSample
 {
@@ -42,9 +43,12 @@ namespace AB.UIGHFSample
                 splashScreenLogo = new Bitmap(System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("AB.UIGHFSample.splashscreen_logo.png")),
                 isLoggerEventsEnabled = true,
                 loggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"],
+                loggerEventsExpirationDays = ABLoggerEvents.DefaultExpirationDays,
                 isLoggerSQLEnabled = true,
                 loggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"],
-                loggerExpirationDate = DateTime.Now.AddMonths(6)
+                loggerSQLExpirationDays = ABLoggerSQL.DefaultExpirationDays,
+				loggerSQLRecordsExpiresOnRemove = true
+                
             });
         public static IList<AB.Permissions.ABPermissionsClient.PermissionsSchema.Permission> GetPermissionsSchema()
         {

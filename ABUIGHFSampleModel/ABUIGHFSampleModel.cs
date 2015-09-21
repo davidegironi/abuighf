@@ -36,14 +36,15 @@ namespace AB.UIGHFSample.Model
         /// <param name="username"></param>
         /// <param name="application"></param>
         /// <param name="module"></param>
-        /// <param name="exprirationdate"></param>
-        public ABUIGHFSampleModel(bool loadExtCalls, bool loggerEnabled, string loggerSQLConnectionString, string username, string application, string module, Nullable<DateTime> exprirationdate)
+        /// <param name="exprirationdays"></param>
+        /// <param name="loggedrecordsexpiresonremove"></param>
+        public ABUIGHFSampleModel(bool loadExtCalls, bool loggerEnabled, string loggerSQLConnectionString, string username, string application, string module, Nullable<int> exprirationdays, bool loggedrecordsexpiresonremove)
             : base()
         {
             Type contextType = typeof(abuighftestEntities);
             object[] contextParameters = null;
 
-            Initialize(loadExtCalls, contextType, contextParameters, loggerEnabled, loggerSQLConnectionString, username, application, module, exprirationdate);
+            Initialize(loadExtCalls, contextType, contextParameters, loggerEnabled, loggerSQLConnectionString, username, application, module, exprirationdays, loggedrecordsexpiresonremove);
         }
     }
 }

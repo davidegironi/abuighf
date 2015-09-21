@@ -746,7 +746,7 @@ namespace AB.UI.GHF
 
                 if (CheckFormPermission(false))
                 {
-                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, "Form-Build", "Form is Initialized", UIGHFApplication.LoggerExporationDate);
+                    //LoggerEvents.Log(ABLoggerEvents.Level.INFO, "Form-Build", "Form is Initialized", UIGHFApplication.LoggerEventsExpirationDays);
                 }
             }
 
