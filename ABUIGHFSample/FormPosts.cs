@@ -6,7 +6,6 @@ using System.Linq;
 using System.Windows.Forms;
 using AB.Logger.UI;
 using AB.UI.GHF;
-using AB.Utils.UI.Helpers;
 using AB.UIGHFSample.Model;
 using AB.UIGHFSample.Model.Entity;
 using AB.UIGHFSample.Objects.View;
@@ -209,11 +208,9 @@ namespace AB.UIGHFSample
             blogs_idComboBox.SelectedIndex = -1;
 
             //load tags combobox
-            comboBox_tabPostsextra_tabPoststotags_tags.Items.Clear();
-            foreach (tags a in samplemodel.Tags.List().OrderBy(q => q.tags_name))
-            {
-                comboBox_tabPostsextra_tabPoststotags_tags.Items.Add(new ABComboBoxItem(a.tags_id.ToString(), a.tags_name + " (" + a.tags_id.ToString() + ")"));
-            }
+            comboBox_tabPostsextra_tabPoststotags_tags.DataSource = samplemodel.Tags.List().Select(r => new { name = r.tags_name, r.tags_id }).OrderBy(r => r.name).ToArray();
+            comboBox_tabPostsextra_tabPoststotags_tags.DisplayMember = "name";
+            comboBox_tabPostsextra_tabPoststotags_tags.ValueMember = "tags_id";
             comboBox_tabPostsextra_tabPoststotags_tags.SelectedIndex = -1;
 
             ReloadView();
@@ -411,7 +408,7 @@ namespace AB.UIGHFSample
         {
             object ret = ABUIGHFData.LoadEntityFromCurrentBindingSource<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, vPostsToTagsBindingSource, new string[] { "posts_id", "tags_id" });
             if (ret != null)
-                ABComboBoxItem.SelectItemById(comboBox_tabPostsextra_tabPoststotags_tags, ((poststotags)ret).tags_id);
+                comboBox_tabPostsextra_tabPoststotags_tags.SelectedValue = ((poststotags)ret).tags_id;
             return ret;
         }
 
@@ -433,7 +430,7 @@ namespace AB.UIGHFSample
                 AddClick(tabElement_tabPostsextra_tabPoststotags);
 
                 ((poststotags)poststotagsBindingSource.Current).posts_id = (((DataRowView)vPostsBindingSource.Current).Row).Field<int>("posts_id");
-                ((poststotags)poststotagsBindingSource.Current).tags_id = Convert.ToInt32(((ABComboBoxItem)comboBox_tabPostsextra_tabPoststotags_tags.SelectedItem).Id);
+                ((poststotags)poststotagsBindingSource.Current).tags_id = Convert.ToInt32(comboBox_tabPostsextra_tabPoststotags_tags.SelectedValue);
 
                 SaveClick(tabElement_tabPostsextra_tabPoststotags);
                 ReloadAfterSave(tabElement_tabPostsextra_tabPoststotags, (poststotags)poststotagsBindingSource.Current);

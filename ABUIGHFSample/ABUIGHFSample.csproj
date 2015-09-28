@@ -78,10 +78,6 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\packages\Ext\ABSettingsClient\ABSettingsClient.dll</HintPath>
     </Reference>
-    <Reference Include="ABUtilsUI, Version=1.0.18018.16, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABUtilsUI\ABUtilsUI.dll</HintPath>
-    </Reference>
     <Reference Include="AdvancedDataGridView, Version=1.0.17101.9, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\packages\Ext\ABLoggerSQLEntityUI\AdvancedDataGridView.dll</HintPath>
