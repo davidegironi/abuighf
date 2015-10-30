@@ -37,7 +37,9 @@ namespace AB.UIGHFSample
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
                 return;
-            
+
+            IsFirstLoad = true;
+
             samplemodel = new ABUIGHFSampleModel(
                 true,
                 Program.uighfApplication.IsLoggerSQLEnabled,

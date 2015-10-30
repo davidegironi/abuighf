@@ -23,6 +23,11 @@ namespace AB.UI.GHF
         protected bool CheckIsEditing { get; private set; }
 
         /// <summary>
+        /// Check if is form can close
+        /// </summary>
+        protected bool CheckIsClosing { get; private set; }
+
+        /// <summary>
         /// Check if is IsLogin enabled
         /// </summary>
         protected bool CheckIsLogin { get; private set; }
@@ -99,7 +104,12 @@ namespace AB.UI.GHF
 
             if (MessageBox.Show(languageBase.mainExitMessageBoxText, languageBase.mainExitMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
             {
+                CheckIsClosing = true;
                 (s as Form).Close();
+            }
+            else
+            {
+                CheckIsClosing = false;
             }
         }
 
@@ -110,6 +120,32 @@ namespace AB.UI.GHF
         public void ExitApplication(object s)
         {
             ExitApplication(s, CheckIsEditing);
+        }
+
+        /// <summary>
+        /// Form closing handler helper
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <param name="checkIsEditing"></param>
+        public void FormClosingHandler(object sender, FormClosingEventArgs e, bool checkIsEditing)
+        {
+            if (!CheckIsClosing)
+            {
+                e.Cancel = true;
+                ExitApplication(sender, checkIsEditing);
+            }
+        }
+
+        /// <summary>
+        /// Form closing handler helper, use default value to check Editing Mode
+        /// </summary>
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        public void FormClosingHandler(object sender, FormClosingEventArgs e)
+        {
+            FormClosingHandler(sender, e, CheckIsEditing);
         }
 
         /// <summary>

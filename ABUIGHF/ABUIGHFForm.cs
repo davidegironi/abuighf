@@ -53,6 +53,11 @@ namespace AB.UI.GHF
         public List<ABSettingsClient.SettingsSchema.Setting> customSettingsSchema = new List<ABSettingsClient.SettingsSchema.Setting>();
 
         /// <summary>
+        /// Check if the form is loaded for the first time
+        /// </summary>
+        protected bool IsFirstLoad = false;
+
+        /// <summary>
         /// Permission for main form
         /// </summary>
         protected enum FormPermission { Load };
@@ -1170,6 +1175,12 @@ namespace AB.UI.GHF
         /// <param name="e"></param>
         private void Form_Load(object sender, EventArgs e)
         {
+            //check and set the first time loader
+            if (!IsFirstLoad)
+            {
+                IsFirstLoad = true;
+            }
+
             //check permission
             if (!CheckFormPermission(languageBase.formPermissionsDeniedResourceText))
             {

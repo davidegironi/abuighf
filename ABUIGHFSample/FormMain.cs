@@ -61,6 +61,10 @@ namespace AB.UIGHFSample
         {
             ExitApplication(this);
         }
+        private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            FormClosingHandler(sender, e);
+        }
 
         private void aboutToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -81,6 +85,6 @@ namespace AB.UIGHFSample
         {
             ShowForm(this, typeof(FormTags));
         }
-                        
+                                
     }
 }
