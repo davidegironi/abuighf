@@ -7,11 +7,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace AB.UI.GHF
@@ -114,12 +112,12 @@ namespace AB.UI.GHF
             List<VDataConsistencyComparerColumns> itemsColumns = new List<VDataConsistencyComparerColumns>();
 
             //load rows
-            foreach(KeyValuePair<string, object> o in originalValues)
+            foreach (KeyValuePair<string, object> o in originalValues)
             {
                 VDataConsistencyComparerColumns itemColumn = new VDataConsistencyComparerColumns();
                 itemColumn.fieldName = o.Key;
                 itemColumn.fieldNameV = o.Key;
-                if(parseFieldNameDict != null)
+                if (parseFieldNameDict != null)
                 {
                     if (parseFieldNameDict.Where(r => r.Key == o.Key).Count() > 0)
                     {
@@ -189,7 +187,7 @@ namespace AB.UI.GHF
             bindingSourceColumns.Sort = languageBase.dataConsistencyFieldNameColumn;
 
             //disable sorting
-            foreach(DataGridViewColumn c in dataGridView_columns.Columns)
+            foreach (DataGridViewColumn c in dataGridView_columns.Columns)
             {
                 c.SortMode = DataGridViewColumnSortMode.Programmatic;
                 if (c.Name == languageBase.dataConsistencyFieldNameColumn)

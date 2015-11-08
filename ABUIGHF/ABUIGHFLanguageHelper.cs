@@ -6,14 +6,14 @@
 #endregion
 
 using System;
-using System.Linq;
 using System.Collections.Generic;
-using System.IO;
-using System.Reflection;
-using System.Web.Script.Serialization;
-using System.Text;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
+using System.Text;
+using System.Web.Script.Serialization;
 
 namespace AB.UI.GHF
 {
@@ -507,7 +507,7 @@ namespace AB.UI.GHF
                 }
             }
             foreach (KeyValuePair<string, string> entry in loadedlanguage)
-            {   
+            {
                 //remove not existing key
                 if (!defaultlanguage.ContainsKey(entry.Key))
                 {
@@ -517,7 +517,7 @@ namespace AB.UI.GHF
                     {
                         rebuiltlanguage.Add(entry.Key, loadedlanguage[entry.Key]);
                         messages = messages.Concat(new string[] { "Text \"" + entry.Key + "\" not needed. Not removed." }).ToArray();
-                    } 
+                    }
                 }
             }
 

@@ -1,14 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.IO;
-using System.Linq;
-using System.Windows.Forms;
-using AB.Data.Model.Helpers;
+﻿using AB.Data.Model.Helpers;
 using AB.UI.GHF;
 using AB.UIGHFSample.Model;
 using AB.UIGHFSample.Model.Entity;
 using AB.UIGHFSample.Objects.View;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace AB.UIGHFSample
 {
@@ -21,7 +19,7 @@ namespace AB.UIGHFSample
         public FormTags()
         {
             InitializeComponent();
-            
+
             Initialize(Program.uighfApplication);
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
@@ -49,7 +47,7 @@ namespace AB.UIGHFSample
 
             //set Readonly OnSetEditingMode for Controls
             DisableReadonlyCheckOnSetEditingModeControlCollection.Add(typeof(DataGridView));
-            
+
             //set Main BindingSource
             BindingSourceMain = vTagsBindingSource;
             GetDataSourceMain = GetDataSource_main;
@@ -99,7 +97,7 @@ namespace AB.UIGHFSample
         {
             ReloadView();
         }
-        
+
         private object GetDataSource_main()
         {
             IEnumerable<VTags> vTags =
@@ -125,7 +123,7 @@ namespace AB.UIGHFSample
         {
             ABUIGHFData.SetBindingSourcePosition<tags, ABUIGHFSampleModel>(samplemodel.Tags, item, vTagsBindingSource);
         }
-        
+
         private void Add_tabTags(object item)
         {
             ABUIGHFData.Add<tags, ABUIGHFSampleModel>(samplemodel.Tags, item);

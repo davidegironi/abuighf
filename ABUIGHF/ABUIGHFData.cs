@@ -5,13 +5,13 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using System.Data;
-using System.Windows.Forms;
 using AB.Data.Model;
 using AB.DataConcurrencyHelper;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace AB.UI.GHF
 {
@@ -34,7 +34,7 @@ namespace AB.UI.GHF
             string exceptionTrace = "";
             if (!dataRepository.Add(ref errors, ref exceptionTrace, (T)item))
             {
-                if(errors.Length > 0)
+                if (errors.Length > 0)
                     throw new ArgumentException(String.Join("\r\n", errors));
                 else if (!String.IsNullOrEmpty(exceptionTrace))
                     throw new DataException(exceptionTrace);
@@ -98,7 +98,7 @@ namespace AB.UI.GHF
         {
             Add<T, M>(null, dataRepository, item);
         }
-        
+
         /// <summary>
         /// Validate and Update a record
         /// </summary>
@@ -164,7 +164,7 @@ namespace AB.UI.GHF
                 }
             }
         }
-        
+
         /// <summary>
         /// Validate and Update a record and eventually log
         /// </summary>
@@ -322,7 +322,7 @@ namespace AB.UI.GHF
         {
             Remove<T, M>(null, dataRepository, item);
         }
-        
+
         /// <summary>
         /// Get the underlying database name of a repository
         /// </summary>
@@ -382,7 +382,7 @@ namespace AB.UI.GHF
             }
             return ret;
         }
-        
+
         /// <summary>
         /// Get the underlying key pairs of a repository 
         /// </summary>
@@ -427,7 +427,7 @@ namespace AB.UI.GHF
         public static bool ArePropertyValuesChanged<T, M>(GenericDataRepository<T, M> dataRepository, object item, IDictionary<string, object> originalDbPropertyValues)
             where T : class
             where M : class
-        { 
+        {
             //check if propertyvalues are changed
             return dataRepository.Helper.ArePropertyValuesChanged((T)item, originalDbPropertyValues);
         }
@@ -528,10 +528,10 @@ namespace AB.UI.GHF
             {
                 //get key for the item
                 IDictionary<string, object> keypairs = dataRepository.Helper.GetKeyPairs((T)item);
-                if(keypairs != null)
+                if (keypairs != null)
                 {
                     //consider just the first key
-                    if(keypairs.Count > 0)
+                    if (keypairs.Count > 0)
                     {
                         //set the bindingsource position
                         bindingSource.Position = bindingSource.Find(keypairs.FirstOrDefault().Key, keypairs.FirstOrDefault().Value);

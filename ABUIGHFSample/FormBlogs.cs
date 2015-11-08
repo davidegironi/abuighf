@@ -1,14 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.IO;
-using System.Linq;
-using System.Windows.Forms;
-using AB.Data.Model.Helpers;
+﻿using AB.Data.Model.Helpers;
 using AB.UI.GHF;
 using AB.UIGHFSample.Model;
 using AB.UIGHFSample.Model.Entity;
 using AB.UIGHFSample.Objects.View;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace AB.UIGHFSample
 {
@@ -57,7 +56,7 @@ namespace AB.UIGHFSample
 
             //set Readonly OnSetEditingMode for Controls
             DisableReadonlyCheckOnSetEditingModeControlCollection.Add(typeof(DataGridView));
-            
+
             //set Main BindingSource
             BindingSourceMain = vBlogsBindingSource;
             GetDataSourceMain = GetDataSource_main;
@@ -76,7 +75,7 @@ namespace AB.UIGHFSample
             {
                 PanelFilters = null,
                 PanelList = panel_tabPostslist_tabCommentslist_tabCommentsuseful_list,
-                
+
                 PanelData = panel_tabPostslist_tabCommentslist_tabCommentsuseful_data,
                 PanelActions = panel_tabPostslist_tabCommentslist_tabCommentsuseful_actions,
                 PanelUpdates = panel_tabPostslist_tabCommentslist_tabCommentsuseful_updates,
@@ -155,7 +154,7 @@ namespace AB.UIGHFSample
                 PanelData = panel_tabPostslist_tabPosts_data,
                 PanelActions = panel_tabPostslist_tabPosts_actions,
                 PanelUpdates = panel_tabPostslist_tabPosts_updates,
-                
+
                 BindingSourceList = vPostsBindingSource,
                 GetDataSourceList = GetDataSourceList_tabPosts,
 
@@ -260,7 +259,7 @@ namespace AB.UIGHFSample
 
             return ABDataTableUtils.ToDataTable<VBlogs>(vBlogs);
         }
-        
+
         private void textBox_lastnote_TextChanged(object sender, EventArgs e)
         {
             SetSetting("LastNote", textBox_lastnote.Text);
@@ -280,7 +279,7 @@ namespace AB.UIGHFSample
 
         private void button_tabBlogs_new_Click(object sender, EventArgs e)
         {
-            if(!CheckButtonPermission(ButtonPermission.Add, tabElement_tabBlogs))
+            if (!CheckButtonPermission(ButtonPermission.Add, tabElement_tabBlogs))
                 return;
 
             if (AddClick(tabElement_tabBlogs))
@@ -288,7 +287,7 @@ namespace AB.UIGHFSample
                 blogs_dateDateTimePicker.Value = DateTime.Now;
             }
         }
-        
+
         private void Add_tabBlogs(object item)
         {
             //also do log
@@ -343,7 +342,7 @@ namespace AB.UIGHFSample
         {
             ABUIGHFData.SetBindingSourcePosition<posts, ABUIGHFSampleModel>(samplemodel.Posts, item, vPostsBindingSource);
         }
-        
+
         private void button_tabPostslist_tabPosts_new_Click(object sender, EventArgs e)
         {
             if (!CheckButtonPermission(ButtonPermission.Add, tabElement_tabPostslist_tabPosts))
@@ -355,7 +354,7 @@ namespace AB.UIGHFSample
                 ((posts)postsBindingSource.Current).blogs_id = blogs_id;
             }
         }
-        
+
         private void Add_tabPostslist_tabPosts(object item)
         {
             ABUIGHFData.Add<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
@@ -493,7 +492,7 @@ namespace AB.UIGHFSample
                 }
             }
         }
-        
+
         private void Add_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
         {
             ABUIGHFData.Add<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item);
@@ -536,6 +535,6 @@ namespace AB.UIGHFSample
         }
 
         #endregion
-        
+
     }
 }

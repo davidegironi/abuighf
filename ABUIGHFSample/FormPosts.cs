@@ -1,15 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.IO;
-using System.Linq;
-using System.Windows.Forms;
+﻿using AB.Data.Model.Helpers;
 using AB.Logger.UI;
 using AB.UI.GHF;
 using AB.UIGHFSample.Model;
 using AB.UIGHFSample.Model.Entity;
 using AB.UIGHFSample.Objects.View;
-using AB.Data.Model.Helpers;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace AB.UIGHFSample
 {
@@ -32,7 +31,7 @@ namespace AB.UIGHFSample
         public FormPosts()
         {
             InitializeComponent();
-            
+
             Initialize(Program.uighfApplication, ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Form);
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
@@ -69,7 +68,7 @@ namespace AB.UIGHFSample
 
             //set Readonly OnSetEditingMode for Controls
             DisableReadonlyCheckOnSetEditingModeControlCollection.Add(typeof(DataGridView));
-            
+
             //set Main BindingSource
             BindingSourceMain = vPostsBindingSource;
             GetDataSourceMain = GetDataSource_main;
@@ -183,7 +182,7 @@ namespace AB.UIGHFSample
             tabElement_tabPostsextra.ElementTabs = new TabElement.TabElementTabs()
             {
                 PanelData = panel_tabPostsextra_data,
-                
+
                 TabControlElement = tabControl_tabPostsextra,
                 TabElements = new List<TabElement>()
                 {
@@ -200,24 +199,24 @@ namespace AB.UIGHFSample
         private void FormPosts_Load(object sender, EventArgs e)
         {
             //load blogs combobox
-            IEnumerable<VCBlogs> vCBlogs = samplemodel.Blogs.List().Select(
+            IEnumerable<VCBlogs> vCBlogs = samplemodel.Blogs.List().OrderBy(r => r.blogs_title).Select(
                 r => new VCBlogs
                 {
                     blogs_id = r.blogs_id,
                     title = r.blogs_title
-                }).OrderBy(r => r.title).ToList();
+                }).ToList();
             vCBlogsBindingSource.DataSource = ABDataTableUtils.ToDataTable<VCBlogs>(vCBlogs);
             blogs_idComboBox.SelectedIndex = -1;
 
             //load tags combobox
-            comboBox_tabPostsextra_tabPoststotags_tags.DataSource = samplemodel.Tags.List().Select(r => new { name = r.tags_name, r.tags_id }).OrderBy(r => r.name).ToArray();
+            comboBox_tabPostsextra_tabPoststotags_tags.DataSource = samplemodel.Tags.List().OrderBy(r => r.tags_name).Select(r => new { name = r.tags_name, r.tags_id }).ToArray();
             comboBox_tabPostsextra_tabPoststotags_tags.DisplayMember = "name";
             comboBox_tabPostsextra_tabPoststotags_tags.ValueMember = "tags_id";
             comboBox_tabPostsextra_tabPoststotags_tags.SelectedIndex = -1;
 
             ReloadView();
         }
-        
+
         private object GetDataSource_main()
         {
             IEnumerable<VPosts> vPosts =
@@ -273,7 +272,7 @@ namespace AB.UIGHFSample
         {
             SetFilter();
         }
-        
+
         #endregion
 
 
@@ -303,7 +302,7 @@ namespace AB.UIGHFSample
         {
             return ABUIGHFData.ArePropertyValuesChanged<posts, ABUIGHFSampleModel>(samplemodel.Posts, item, values);
         }
-        
+
         private void button_tabPosts_save_Click(object sender, EventArgs e)
         {
             if (!(CheckButtonPermission(ButtonPermission.Add, tabElement_tabPosts, false) || CheckButtonPermission(ButtonPermission.Update, tabElement_tabPosts, false) || CheckButtonPermission(ButtonPermission.Remove, tabElement_tabPosts, false)))
@@ -369,7 +368,7 @@ namespace AB.UIGHFSample
         {
             ABUIGHFData.SetBindingSourcePosition<postsadditionals, ABUIGHFSampleModel>(samplemodel.PostsAdditionals, item, vPostsBindingSource);
         }
-                        
+
         private void Update_tabPostsextra_tabPostsadditionals(object item)
         {
             ABUIGHFData.Update<postsadditionals, ABUIGHFSampleModel>(samplemodel.PostsAdditionals, item);
@@ -438,18 +437,18 @@ namespace AB.UIGHFSample
                 ReloadAfterSave(tabElement_tabPostsextra_tabPoststotags, (poststotags)poststotagsBindingSource.Current);
             }
         }
-                
+
         private void Add_tabPostsextra_tabPoststotags(object item)
         {
             ABUIGHFData.Add<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, item);
         }
-        
+
         private void Remove_tabPostsextra_tabPoststotags(object item)
         {
             ABUIGHFData.Remove<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, item);
         }
 
         #endregion
-                                
+
     }
 }

@@ -1,5 +1,4 @@
-﻿using System;
-
+﻿
 namespace AB.UIGHFSample.Objects.View
 {
     public class VCBlogs

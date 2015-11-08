@@ -1,9 +1,7 @@
-﻿using System.Linq;
-using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using AB.Data.Model;
+﻿using AB.Data.Model;
 using AB.UIGHFSample.Model.Entity;
 using System;
+using System.Linq;
 
 namespace AB.UIGHFSample.Model
 {
@@ -54,12 +52,12 @@ namespace AB.UIGHFSample.Model
             foreach (posts item in items)
             {
                 //do not check this external key, to check exception handler
-                //if (BaseModel.Blogs.List(r => r.blogs_id == item.blogs_id).Count <= 0)
+                //if (!BaseModel.Blogs.Any(r => r.blogs_id == item.blogs_id))
                 //{
                 //    ret = false;
                 //    errors = errors.Concat(new string[] { language.postRepositoryE001 }).ToArray();
                 //}
-                
+
                 if (String.IsNullOrEmpty(item.posts_title))
                 {
                     ret = false;
@@ -68,7 +66,7 @@ namespace AB.UIGHFSample.Model
 
                 if (ret)
                 {
-                    if (List(r => r.blogs_id == item.blogs_id && r.posts_title == item.posts_title).Count() > 0)
+                    if (Any(r => r.blogs_id == item.blogs_id && r.posts_title == item.posts_title))
                     {
                         ret = false;
                         errors = errors.Concat(new string[] { language.postRepositoryE003 }).ToArray();
@@ -92,7 +90,7 @@ namespace AB.UIGHFSample.Model
 
             foreach (posts item in items)
             {
-                if (BaseModel.Blogs.List(r => r.blogs_id == item.blogs_id).Count <= 0)
+                if (!BaseModel.Blogs.Any(r => r.blogs_id == item.blogs_id))
                 {
                     ret = false;
                     errors = errors.Concat(new string[] { language.postRepositoryE001 }).ToArray();
@@ -106,7 +104,7 @@ namespace AB.UIGHFSample.Model
 
                 if (ret)
                 {
-                    if (List(r => r.blogs_id == item.blogs_id && r.posts_id != item.posts_id && r.posts_title == item.posts_title).Count() > 0)
+                    if (Any(r => r.blogs_id == item.blogs_id && r.posts_id != item.posts_id && r.posts_title == item.posts_title))
                     {
                         ret = false;
                         errors = errors.Concat(new string[] { language.postRepositoryE003 }).ToArray();
@@ -124,10 +122,10 @@ namespace AB.UIGHFSample.Model
         {
             errors = new string[] { };
 
-            if (excludedForeingKeys != null && !excludedForeingKeys.Contains("postsadditionals"))
-                excludedForeingKeys = excludedForeingKeys.Concat(new string[] { "postsadditionals" }).ToArray();
+            if (excludedForeingKeys != null && !excludedForeingKeys.Contains("FK_postsadditionals_posts"))
+                excludedForeingKeys = excludedForeingKeys.Concat(new string[] { "FK_postsadditionals_posts" }).ToArray();
             else
-                excludedForeingKeys = new string[] { "postsadditionals" };
+                excludedForeingKeys = new string[] { "FK_postsadditionals_posts" };
 
             return base.CanRemove(checkForeingKeys, excludedForeingKeys, ref errors, items);
         }

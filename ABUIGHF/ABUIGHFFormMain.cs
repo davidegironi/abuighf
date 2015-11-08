@@ -47,7 +47,7 @@ namespace AB.UI.GHF
         /// </summary>
         public ABUIGHFFormMain()
         { }
-        
+
         /// <summary>
         /// Initialize the Main form
         /// </summary>
@@ -263,7 +263,7 @@ namespace AB.UI.GHF
 
             if (loadme)
             {
-                if(args != null)
+                if (args != null)
                 {
                     f = (Form)Activator.CreateInstance(t, args);
                 }
@@ -388,10 +388,10 @@ namespace AB.UI.GHF
             if (e.Button == MouseButtons.Right)
             {
                 ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
-                
+
                 if (UIGHFApplication.UserLogin.IsLogin)
                 {
-                    if(UIGHFApplication.UserLogin.CanLogout)
+                    if (UIGHFApplication.UserLogin.CanLogout)
                     {
                         contextMenuStrip.Items.Add(languageBase.mainLogoutToolStripStatusLabelText, null, new System.EventHandler((se, ea) => UserLoginToolStripStatusLabel_Logout(se, ea, toolStripStatusLabel)));
                     }
@@ -429,7 +429,7 @@ namespace AB.UI.GHF
             //set text
             UserLoginToolStripStatusLabel_setText(toolStripStatusLabel);
         }
-        
+
         /// <summary>
         /// UserLogin ToolStripStatusLabel logout event
         /// </summary>
@@ -444,7 +444,7 @@ namespace AB.UI.GHF
                 MessageBox.Show(languageBase.mainLogoutErrorMessageBoxText, languageBase.mainLogoutErrorMessageBoxTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
-            { 
+            {
                 CloseAllForms(this, CheckIsEditing);
 
                 //reload user

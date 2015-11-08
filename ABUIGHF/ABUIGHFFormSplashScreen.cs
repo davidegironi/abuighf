@@ -19,7 +19,7 @@ namespace AB.UI.GHF
         private static bool closeme = false;
         private static string loading = "...";
         private System.Windows.Forms.Timer updateviewTimer;
-        
+
         /// <summary>
         /// Display a SplashScreen
         /// </summary>
@@ -79,7 +79,7 @@ namespace AB.UI.GHF
             label_application.Text = appProduct;
             label_copyright.Text = appCopyright;
 
-            if(logo != null)
+            if (logo != null)
                 pictureBox_logo.Image = logo;
         }
 
@@ -128,7 +128,7 @@ namespace AB.UI.GHF
         {
             loading = loadingText + "...";
         }
-        
+
         /// <summary>
         /// Set SplashScreen Status
         /// </summary>

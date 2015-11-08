@@ -25,7 +25,7 @@ namespace AB.UI.GHF
         /// ContinueCancel returns DialogResult.Ignore | DialogResult.Cancel
         /// </summary>
         public enum Buttons { OK, ContinueCancel }
-        
+
         /// <summary>
         /// Form language
         /// </summary>
@@ -45,13 +45,13 @@ namespace AB.UI.GHF
             this.DialogResult = DialogResult.Cancel;
 
             this._buttons = buttons;
-            
+
             pictureBox1.Image = (Image)SystemIcons.Exclamation.ToBitmap();
             pictureBox1.SizeMode = PictureBoxSizeMode.CenterImage;
 
             if (this._buttons == Buttons.OK)
                 button_left.Visible = false;
-            
+
             m_errors = errors;
             if (String.IsNullOrEmpty(m_errors))
                 expanded = false;
@@ -98,7 +98,7 @@ namespace AB.UI.GHF
         public ABUIGHFFormErrors(string errors, bool expanded)
             : this(errors, expanded, Buttons.OK, null)
         { }
-                
+
         /// <summary>
         /// Load the Data Error Form
         /// </summary>
@@ -117,7 +117,7 @@ namespace AB.UI.GHF
             //setup the error message
             textBox_errors.Text = m_errors;
         }
-        
+
         /// <summary>
         /// Right button click
         /// </summary>

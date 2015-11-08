@@ -24,7 +24,7 @@ namespace AB.UI.GHF
         /// Form language
         /// </summary>
         public ABUIGHFLanguageBase languageBase = new ABUIGHFLanguageBase();
-        
+
         /// <summary>
         /// Initialize the About Form
         /// </summary>
@@ -79,7 +79,7 @@ namespace AB.UI.GHF
         /// <param name="appWeblink"></param>
         /// <param name="licenseOwner"></param>
         public ABUIGHFFormAbout(string appProduct, string appVersion, string appCompany, string appCopyright, string appWeblink, string licenseOwner)
-           : this(appProduct, appVersion, appCompany, appCopyright, appWeblink, licenseOwner, null)
+            : this(appProduct, appVersion, appCompany, appCopyright, appWeblink, licenseOwner, null)
         { }
 
         /// <summary>

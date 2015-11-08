@@ -5,16 +5,16 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System;
-using System.Drawing;
-using System.Reflection;
-using System.Threading;
-using System.Windows.Forms;
 using AB.DataConcurrencyHelper;
 using AB.License;
 using AB.Permissions;
 using AB.Settings;
 using AB.UserLogin;
+using System;
+using System.Drawing;
+using System.Reflection;
+using System.Threading;
+using System.Windows.Forms;
 
 namespace AB.UI.GHF
 {
@@ -39,7 +39,7 @@ namespace AB.UI.GHF
             /// License level
             /// </summary>
             public LicenseLevel licenseLevel;
-            
+
             /// <summary>
             /// Global Permissions level
             /// </summary>
@@ -267,7 +267,7 @@ namespace AB.UI.GHF
                 string loggerEventsConnectionString,
                 Nullable<int> loggerEventsExpirationDays,
                 bool isLoggerSQLEnabled,
-                string loggerSQLConnectionString,                
+                string loggerSQLConnectionString,
                 Nullable<int> loggerSQLExpirationDays,
                 bool loggerSQLRecordsExpiresOnRemove)
             {
@@ -306,7 +306,7 @@ namespace AB.UI.GHF
                 this.loggerSQLRecordsExpiresOnRemove = loggerSQLRecordsExpiresOnRemove;
             }
         }
-        
+
         /// <summary>
         /// Check if any form is Editing
         /// </summary>
@@ -386,7 +386,7 @@ namespace AB.UI.GHF
         /// Current user login
         /// </summary>
         public IABUserLogin UserLogin { get; internal set; }
-        
+
         /// <summary>
         /// Get Permission level
         /// </summary>
@@ -401,7 +401,7 @@ namespace AB.UI.GHF
         /// Check if Settings is enabled
         /// </summary>
         public bool IsSettingsEnabled { get; private set; }
-        
+
         /// <summary>
         /// Settings Client that load settings
         /// </summary>
@@ -491,7 +491,7 @@ namespace AB.UI.GHF
         /// LoggerSQL default Expiration Days
         /// </summary>
         public Nullable<int> LoggerSQLExpirationDays { get; private set; }
-        
+
         /// <summary>
         /// LoggerSQL expiration mode
         /// </summary>
@@ -516,7 +516,7 @@ namespace AB.UI.GHF
         /// Display splash screen on Run
         /// </summary>
         private bool m_displaySplashScreen = false;
-        
+
         /// <summary>
         /// Initialize
         /// </summary>

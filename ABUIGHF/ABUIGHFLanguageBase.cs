@@ -23,7 +23,7 @@ namespace AB.UI.GHF
         public string formConcurrencyNonBlockingQuestionText = "Another user is editing this item. Do you want to unlock this record";
         public string formConcurrencyUserBlockingQuestionText = "User '{0}' is editing this item. You must wait for the user to finish the operation, or contact administrator if the problem persists.";
         public string formConcurrencyBlockingQuestionText = "Another user is editing this item. You must wait for the user to finish the operation, or contact administrator if the problem persists.";
-        
+
         // Main form
         public string mainExitMessageBoxText = "Exit this application?";
         public string mainExitMessageBoxTitle = "Exit";

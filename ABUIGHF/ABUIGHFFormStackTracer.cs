@@ -74,7 +74,7 @@ namespace AB.UI.GHF
 
             ShowDetails(false);
         }
-        
+
         /// <summary>
         /// Load the Stack Tracer Form
         /// </summary>
@@ -88,8 +88,8 @@ namespace AB.UI.GHF
             exceptionText += "EXCEPTION      : " + (m_unhandledException ? "Unhandled" : "Handled") + Environment.NewLine;
 
             try
-            { 
-                string messageerr = m_ex.Message + "\n" ;
+            {
+                string messageerr = m_ex.Message + "\n";
                 label_errormessage.Text = "Error: " + messageerr;
             }
             catch { }
@@ -116,7 +116,7 @@ namespace AB.UI.GHF
 
             textBox_stacktrace.Text = exceptionText;
         }
-        
+
         /// <summary>
         /// Send report
         /// </summary>

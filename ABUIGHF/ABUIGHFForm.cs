@@ -5,17 +5,17 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using System.Windows.Forms;
-using AB.Permissions;
-using AB.Logger;
-using AB.Settings;
 using AB.DataConcurrencyHelper;
 using AB.DataConcurrencyHelper.Objects;
-using System.Reflection;
+using AB.Logger;
+using AB.Permissions;
+using AB.Settings;
+using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Linq;
+using System.Reflection;
+using System.Windows.Forms;
 
 namespace AB.UI.GHF
 {
@@ -769,10 +769,10 @@ namespace AB.UI.GHF
             {
                 LoggerSQL = new ABLoggerSQL(UIGHFApplication.LoggerSQLConnectionString, UIGHFApplication.UserLogin.Username, UIGHFApplication.AppName, this.GetType().Name);
             }
-            
+
             //initialize tabElements
             InitializeTabElements();
-            
+
             //add tabElements permissions
             InitializeTabElementsPermissions(uighfApplication, permissionsLevel, TabElements);
 

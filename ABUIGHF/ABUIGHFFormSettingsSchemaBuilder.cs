@@ -5,10 +5,10 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
+using AB.Settings;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using AB.Settings;
 
 namespace AB.UI.GHF
 {
@@ -55,6 +55,6 @@ namespace AB.UI.GHF
 
             return ret;
         }
-        
+
     }
 }

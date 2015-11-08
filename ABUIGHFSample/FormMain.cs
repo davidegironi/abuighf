@@ -1,14 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
-using AB.UI.GHF;
+﻿using AB.UI.GHF;
 using AB.UIGHFSample.Model;
+using System;
+using System.Windows.Forms;
 
 namespace AB.UIGHFSample
 {
@@ -19,7 +12,7 @@ namespace AB.UIGHFSample
         public FormMain()
         {
             InitializeComponent();
-            
+
             Initialize(Program.uighfApplication);
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
@@ -56,7 +49,7 @@ namespace AB.UIGHFSample
         {
             CloseAllForms(this);
         }
-        
+
         private void exitToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ExitApplication(this);
@@ -70,7 +63,7 @@ namespace AB.UIGHFSample
         {
             DisplayAbout();
         }
-        
+
         private void blogsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ShowForm(this, typeof(FormBlogs));
@@ -85,6 +78,6 @@ namespace AB.UIGHFSample
         {
             ShowForm(this, typeof(FormTags));
         }
-                                
+
     }
 }

@@ -1,7 +1,6 @@
-﻿using System.Linq;
-using System.Collections.Generic;
-using AB.Data.Model;
+﻿using AB.Data.Model;
 using AB.UIGHFSample.Model.Entity;
+using System.Linq;
 
 namespace AB.UIGHFSample.Model
 {
@@ -21,7 +20,7 @@ namespace AB.UIGHFSample.Model
             {
                 if (ret)
                 {
-                    if (List(r => r.posts_id == item.posts_id && r.tags_id == item.tags_id).Count() > 0)
+                    if (Any(r => r.posts_id == item.posts_id && r.tags_id == item.tags_id))
                     {
                         ret = false;
                         errors = errors.Concat(new string[] { "Tag already inserted." }).ToArray();

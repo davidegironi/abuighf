@@ -1,8 +1,7 @@
-﻿using System.Linq;
-using System.Collections.Generic;
-using AB.Data.Model;
+﻿using AB.Data.Model;
 using AB.UIGHFSample.Model.Entity;
 using System;
+using System.Linq;
 
 namespace AB.UIGHFSample.Model
 {
@@ -28,7 +27,7 @@ namespace AB.UIGHFSample.Model
 
             foreach (blogs item in items)
             {
-                if(String.IsNullOrEmpty(item.blogs_title))
+                if (String.IsNullOrEmpty(item.blogs_title))
                 {
                     ret = false;
                     errors = errors.Concat(new string[] { language.blogRepositoryE001 }).ToArray();
@@ -36,7 +35,7 @@ namespace AB.UIGHFSample.Model
 
                 if (ret)
                 {
-                    if (List(r => r.blogs_title == item.blogs_title).Count() > 0)
+                    if (Any(r => r.blogs_title == item.blogs_title))
                     {
                         ret = false;
                         errors = errors.Concat(new string[] { language.blogRepositoryE002 }).ToArray();
@@ -69,7 +68,7 @@ namespace AB.UIGHFSample.Model
                 ////disable to test stacktracer
                 //if (ret)
                 //{
-                //    if (List(r => r.blogs_id != item.blogs_id && r.blogs_title == item.blogs_title).Count() > 0)
+                //    if (Any(r => r.blogs_id != item.blogs_id && r.blogs_title == item.blogs_title))
                 //    {
                 //        ret = false;
                 //        errors = errors.Concat(new string[] { language.blogRepositoryE002 }).ToArray();
