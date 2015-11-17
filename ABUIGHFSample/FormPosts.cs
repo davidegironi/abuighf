@@ -21,6 +21,8 @@ namespace AB.UIGHFSample
         private TabElement tabElement_tabPostsextra_tabPostsadditionals = new TabElement();
         private TabElement tabElement_tabPostsextra_tabPoststotags = new TabElement();
 
+        private bool _debug = true;
+
         public class FormPostsLanguage : IABUIGHFLanguage
         {
             public string text001 = "Test text 01.";
@@ -117,8 +119,8 @@ namespace AB.UIGHFSample
                     PanelActions = panel_tabPostsextra_tabPostsadditionals_actions,
                     PanelUpdates = panel_tabPostsextra_tabPostsadditionals_updates,
 
-                    BindingSourceList = vPostsBindingSource,
-                    GetDataSourceList = GetDataSource_main,
+                    ParentBindingSourceList = vPostsBindingSource,
+                    GetParentDataSourceList = GetDataSource_main,
 
                     BindingSourceEdit = postsadditionalsBindingSource,
                     GetDataSourceEdit = GetDataSourceEdit_tabPostsextra_tabPostsadditionals,
@@ -142,8 +144,8 @@ namespace AB.UIGHFSample
                     PanelActions = panel_tabPosts_actions,
                     PanelUpdates = panel_tabPosts_updates,
 
-                    BindingSourceList = vPostsBindingSource,
-                    GetDataSourceList = GetDataSource_main,
+                    ParentBindingSourceList = vPostsBindingSource,
+                    GetParentDataSourceList = GetDataSource_main,
 
                     BindingSourceEdit = postsBindingSource,
                     GetDataSourceEdit = GetDataSourceEdit_tabPosts,
@@ -219,6 +221,9 @@ namespace AB.UIGHFSample
 
         private object GetDataSource_main()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSource_main");
+
             IEnumerable<VPosts> vPosts =
                 samplemodel.Posts.List().Select(
                 r => new VPosts
@@ -245,6 +250,7 @@ namespace AB.UIGHFSample
             MessageBoxSample messageboxsample = new MessageBoxSample();
             messageboxsample.Show();
         }
+
 
         #region filters
 
@@ -280,27 +286,66 @@ namespace AB.UIGHFSample
 
         private object GetDataSourceEdit_tabPosts()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEdit_tabPosts");
+
             return ABUIGHFData.LoadEntityFromCurrentBindingSource<posts, ABUIGHFSampleModel>(samplemodel.Posts, vPostsBindingSource, new string[] { "posts_id" });
         }
 
         private void AfterSaveAction_tabPosts(object item)
         {
+            if (_debug)
+                Console.WriteLine("AfterSaveAction_tabPosts");
+
             ABUIGHFData.SetBindingSourcePosition<posts, ABUIGHFSampleModel>(samplemodel.Posts, item, vPostsBindingSource);
         }
 
         private Nullable<ConcurrencyHelperRecord> GetConcurrencyHelperRecord_tabPosts(object item)
         {
+            if (_debug)
+                Console.WriteLine("GetConcurrencyHelperRecord_tabPosts");
+
             return ABUIGHFData.GetConcurrencyHelperRecord<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
         }
 
         private IDictionary<string, object> GetDataSourceEditValues_tabPosts()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEditValues_tabPosts");
+
             return ABUIGHFData.LoadPropertyValuesFromCurrentBindingSource<posts, ABUIGHFSampleModel>(samplemodel.Posts, vPostsBindingSource, new string[] { "posts_id" });
         }
 
         private bool AreDataSourceEditValuesChanged_tabPosts(object item, IDictionary<string, object> values)
         {
+            if (_debug)
+                Console.WriteLine("AreDataSourceEditValuesChanged_tabPosts");
+
             return ABUIGHFData.ArePropertyValuesChanged<posts, ABUIGHFSampleModel>(samplemodel.Posts, item, values);
+        }
+
+        private void Add_tabPosts(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Add_tabPosts");
+
+            ABUIGHFData.Add<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
+        }
+
+        private void Update_tabPosts(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Update_tabPost");
+
+            ABUIGHFData.Update<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
+        }
+
+        private void Remove_tabPosts(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Remove_tabPosts");
+
+            ABUIGHFData.Remove<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
         }
 
         private void button_tabPosts_save_Click(object sender, EventArgs e)
@@ -320,21 +365,6 @@ namespace AB.UIGHFSample
                     samplemodel.Posts.GetLogs(post).Last()._idstring,
                     "Last mode was " + lasteditingmode);
             }
-        }
-
-        private void Add_tabPosts(object item)
-        {
-            ABUIGHFData.Add<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
-        }
-
-        private void Update_tabPosts(object item)
-        {
-            ABUIGHFData.Update<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
-        }
-
-        private void Remove_tabPosts(object item)
-        {
-            ABUIGHFData.Remove<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
         }
 
         private void button_history_Click(object sender, EventArgs e)
@@ -361,16 +391,25 @@ namespace AB.UIGHFSample
 
         private object GetDataSourceEdit_tabPostsextra_tabPostsadditionals()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEdit_tabPostsextra_tabPostsadditionals");
+
             return ABUIGHFData.LoadEntityFromCurrentBindingSource<postsadditionals, ABUIGHFSampleModel>(samplemodel.PostsAdditionals, vPostsBindingSource, new string[] { "posts_id" });
         }
 
         private void AfterSaveAction_tabPostsextra_tabPostsadditionals(object item)
         {
+            if (_debug)
+                Console.WriteLine("AfterSaveAction_tabPostsextra_tabPostsadditionals");
+
             ABUIGHFData.SetBindingSourcePosition<postsadditionals, ABUIGHFSampleModel>(samplemodel.PostsAdditionals, item, vPostsBindingSource);
         }
 
         private void Update_tabPostsextra_tabPostsadditionals(object item)
         {
+            if (_debug)
+                Console.WriteLine("Update_tabPostsextra_tabPostsadditionals");
+
             ABUIGHFData.Update<postsadditionals, ABUIGHFSampleModel>(samplemodel.PostsAdditionals, item);
         }
 
@@ -381,6 +420,9 @@ namespace AB.UIGHFSample
 
         private object GetDataSourceList_tabPostsextra_tabPoststotags()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceList_tabPostsextra_tabPoststotags");
+
             object ret = null;
 
             int posts_id = -1;
@@ -407,6 +449,9 @@ namespace AB.UIGHFSample
 
         private object GetDataSourceEdit_tabPostsextra_tabPoststotags()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEdit_tabPostsextra_tabPoststotags");
+
             object ret = ABUIGHFData.LoadEntityFromCurrentBindingSource<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, vPostsToTagsBindingSource, new string[] { "posts_id", "tags_id" });
             if (ret != null)
                 comboBox_tabPostsextra_tabPoststotags_tags.SelectedValue = ((poststotags)ret).tags_id;
@@ -415,10 +460,29 @@ namespace AB.UIGHFSample
 
         private void AfterSaveAction_tabPostsextra_tabPoststotags(object item)
         {
+            if (_debug)
+                Console.WriteLine("AfterSaveAction_tabPostsextra_tabPoststotags");
+
             if (!ABUIGHFData.SetBindingSourcePosition<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, item, vPostsBindingSource))
             {
                 BindingSourceList_CurrentChanged(null, null, tabElement_tabPostsextra_tabPoststotags);
             }
+        }
+
+        private void Add_tabPostsextra_tabPoststotags(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Add_tabPostsextra_tabPoststotags");
+
+            ABUIGHFData.Add<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, item);
+        }
+
+        private void Remove_tabPostsextra_tabPoststotags(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Remove_tabPostsextra_tabPoststotags");
+
+            ABUIGHFData.Remove<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, item);
         }
 
         private void button_tabPostsextra_tabPoststotags_add_Click(object sender, EventArgs e)
@@ -436,16 +500,6 @@ namespace AB.UIGHFSample
                 SaveClick(tabElement_tabPostsextra_tabPoststotags);
                 ReloadAfterSave(tabElement_tabPostsextra_tabPoststotags, (poststotags)poststotagsBindingSource.Current);
             }
-        }
-
-        private void Add_tabPostsextra_tabPoststotags(object item)
-        {
-            ABUIGHFData.Add<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, item);
-        }
-
-        private void Remove_tabPostsextra_tabPoststotags(object item)
-        {
-            ABUIGHFData.Remove<poststotags, ABUIGHFSampleModel>(samplemodel.PostsToTags, item);
         }
 
         #endregion

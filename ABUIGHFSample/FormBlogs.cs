@@ -1,4 +1,6 @@
-﻿using AB.Data.Model.Helpers;
+﻿#define MULTISELECT
+
+using AB.Data.Model.Helpers;
 using AB.UI.GHF;
 using AB.UIGHFSample.Model;
 using AB.UIGHFSample.Model.Entity;
@@ -22,11 +24,23 @@ namespace AB.UIGHFSample
         private TabElement tabElement_tabPostslist_tabCommentslist_tabComments = new TabElement();
         private TabElement tabElement_tabPostslist_tabCommentslist_tabCommentsuseful = new TabElement();
 
+        private bool _debug = true;
+
         public FormBlogs()
         {
             InitializeComponent();
 
             Initialize(Program.uighfApplication);
+
+#if MULTISELECT
+            dataGridView_list.MultiSelect = true;
+            dataGridView_tabPostslist_list.MultiSelect = true;
+            dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list.MultiSelect = true;
+
+            dataGridView_list.SelectionChanged += dataGridView_list_SelectionChanged;
+            dataGridView_tabPostslist_list.SelectionChanged += dataGridView_tabPostslist_list_SelectionChanged;
+            dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list.SelectionChanged += dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list_SelectionChanged;
+#endif
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
                 return;
@@ -61,6 +75,11 @@ namespace AB.UIGHFSample
             BindingSourceMain = vBlogsBindingSource;
             GetDataSourceMain = GetDataSource_main;
 
+#if MULTISELECT
+            //set Main list multiselect
+            IsBindingSourceMainMultiselect = true;
+#endif
+
             //set Main TabControl
             TabControlMain = tabControl_main;
 
@@ -82,6 +101,13 @@ namespace AB.UIGHFSample
 
                 BindingSourceList = vCommentsUsefulBindingSource,
                 GetDataSourceList = GetDataSourceList_tabPostslist_tabCommentsuseful,
+                GetDataSourceEmptyList = GetDataSourceEmptyList_tabPostslist_tabCommentsuseful,
+
+#if MULTISELECT
+                CountSelectedItems = CountSelectedItems_tabPostslist_tabCommentslist_tabCommentsuseful,
+                GetSelectedItems = GetSelectedItems_tabPostslist_tabCommentslist_tabCommentsuseful,
+                IsBindingSourceListMultiselect = true,
+#endif
 
                 BindingSourceEdit = commentsusefulBindingSource,
                 GetDataSourceEdit = GetDataSourceEdit_tabPostslist_tabCommentslist_tabCommentsuseful,
@@ -109,8 +135,8 @@ namespace AB.UIGHFSample
                 PanelActions = panel_tabPostslist_tabCommentslist_tabComments_actions,
                 PanelUpdates = panel_tabPostslist_tabCommentslist_tabComments_updates,
 
-                BindingSourceList = vCommentsBindingSource,
-                GetDataSourceList = GetDataSourceList_tabPostslist_tabComments,
+                ParentBindingSourceList = vCommentsBindingSource,
+                GetParentDataSourceList = GetDataSourceList_tabPostslist_tabComments,
 
                 BindingSourceEdit = commentsBindingSource,
                 GetDataSourceEdit = GetDataSourceEdit_tabPostslist_tabCommentslist_tabComments,
@@ -138,6 +164,11 @@ namespace AB.UIGHFSample
 
                 BindingSourceList = vCommentsBindingSource,
                 GetDataSourceList = GetDataSourceList_tabPostslist_tabComments,
+                GetDataSourceEmptyList = GetDataSourceEmptyList_tabPostslist_tabComments,
+
+#if MULTISELECT
+                CountParentSelectedItems = CountParentSelectedItems_tabPostslist_tabComments,
+#endif
 
                 TabControlElement = tabControl_tabPostslist_tabCommentslist,
                 TabElements = new List<TabElement>()
@@ -155,8 +186,13 @@ namespace AB.UIGHFSample
                 PanelActions = panel_tabPostslist_tabPosts_actions,
                 PanelUpdates = panel_tabPostslist_tabPosts_updates,
 
-                BindingSourceList = vPostsBindingSource,
-                GetDataSourceList = GetDataSourceList_tabPosts,
+                ParentBindingSourceList = vPostsBindingSource,
+                GetParentDataSourceList = GetParentDataSourceList_tabPosts,
+
+#if MULTISELECT
+                CountParentSelectedItems = CountParentSelectedItems_tabPostslist_tabPosts,
+                GetParentSelectedItems = GetSelectedItems_tabPostslist_tabPosts,
+#endif
 
                 BindingSourceEdit = postsBindingSource,
                 GetDataSourceEdit = GetDataSourceEdit_tabPostslist_tabPosts,
@@ -182,8 +218,13 @@ namespace AB.UIGHFSample
                 PanelActions = panel_tabBlogs_actions,
                 PanelUpdates = panel_tabBlogs_updates,
 
-                BindingSourceList = vBlogsBindingSource,
-                GetDataSourceList = GetDataSource_main,
+                ParentBindingSourceList = vBlogsBindingSource,
+                GetParentDataSourceList = GetDataSource_main,
+
+#if MULTISELECT
+                CountParentSelectedItems = CountParentSelectedItems_tabBlogs,
+                GetParentSelectedItems = GetSelectedItems_tabBlogs,
+#endif
 
                 BindingSourceEdit = blogsBindingSource,
                 GetDataSourceEdit = GetDataSourceEdit_tabBlogs,
@@ -210,7 +251,13 @@ namespace AB.UIGHFSample
                 PanelData = panel_tabPostslist_data,
 
                 BindingSourceList = vPostsBindingSource,
-                GetDataSourceList = GetDataSourceList_tabPosts,
+                GetDataSourceList = GetParentDataSourceList_tabPosts,
+                GetDataSourceEmptyList = GetParentDataSourceEmptyList_tabPosts,
+
+#if MULTISELECT
+                CountParentSelectedItems = CountParentSelectedItems_tabPostslist,
+                IsBindingSourceListMultiselect = true,
+#endif
 
                 TabControlElement = tabControl_tabPostslist,
                 TabElements = new List<TabElement>()
@@ -248,6 +295,9 @@ namespace AB.UIGHFSample
 
         private object GetDataSource_main()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSource_main");
+
             IEnumerable<VBlogs> vBlogs =
                 samplemodel.Blogs.List().Select(
                 r => new VBlogs
@@ -265,16 +315,48 @@ namespace AB.UIGHFSample
             SetSetting("LastNote", textBox_lastnote.Text);
         }
 
+
         #region tabBlogs
 
         private object GetDataSourceEdit_tabBlogs()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEdit_tabBlogs");
+
             return ABUIGHFData.LoadEntityFromCurrentBindingSource<blogs, ABUIGHFSampleModel>(samplemodel.Blogs, vBlogsBindingSource, new string[] { "blogs_id" });
         }
 
         private void AfterSaveAction_tabBlogs(object item)
         {
+            if (_debug)
+                Console.WriteLine("AfterSaveAction_tabBlogs");
+
             ABUIGHFData.SetBindingSourcePosition<blogs, ABUIGHFSampleModel>(samplemodel.Blogs, item, vBlogsBindingSource);
+        }
+
+        private void Add_tabBlogs(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Add_tabBlogs");
+
+            //also do log
+            ABUIGHFData.Add<blogs, ABUIGHFSampleModel>(true, samplemodel.Blogs, item);
+        }
+
+        private void Update_tabBlogs(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Update_tabBlogs");
+
+            ABUIGHFData.Update<blogs, ABUIGHFSampleModel>(samplemodel.Blogs, item);
+        }
+
+        private void Remove_tabBlogs(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Remove_tabBlogs");
+
+            ABUIGHFData.Remove<blogs, ABUIGHFSampleModel>(samplemodel.Blogs, item);
         }
 
         private void button_tabBlogs_new_Click(object sender, EventArgs e)
@@ -288,29 +370,16 @@ namespace AB.UIGHFSample
             }
         }
 
-        private void Add_tabBlogs(object item)
-        {
-            //also do log
-            ABUIGHFData.Add<blogs, ABUIGHFSampleModel>(true, samplemodel.Blogs, item);
-        }
-
-        private void Update_tabBlogs(object item)
-        {
-            ABUIGHFData.Update<blogs, ABUIGHFSampleModel>(samplemodel.Blogs, item);
-        }
-
-        private void Remove_tabBlogs(object item)
-        {
-            ABUIGHFData.Remove<blogs, ABUIGHFSampleModel>(samplemodel.Blogs, item);
-        }
-
         #endregion
 
 
         #region tabPosts
 
-        private object GetDataSourceList_tabPosts()
+        private object GetParentDataSourceList_tabPosts()
         {
+            if (_debug)
+                Console.WriteLine("GetParentDataSourceList_tabPosts");
+
             object ret = null;
 
             int blogs_id = -1;
@@ -333,14 +402,52 @@ namespace AB.UIGHFSample
             return ret;
         }
 
+        private object GetParentDataSourceEmptyList_tabPosts()
+        {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEmptyList_tabPosts");
+
+            return ABDataTableUtils.ToDataTable<VPosts>(Enumerable.Empty<VPosts>());
+        }
+
         private object GetDataSourceEdit_tabPostslist_tabPosts()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEdit_tabPostslist_tabPosts");
+
             return ABUIGHFData.LoadEntityFromCurrentBindingSource<posts, ABUIGHFSampleModel>(samplemodel.Posts, vPostsBindingSource, new string[] { "posts_id" });
         }
 
         private void AfterSaveAction_tabPostslist_tabPosts(object item)
         {
+            if (_debug)
+                Console.WriteLine("AfterSaveAction_tabPostslist_tabPosts");
+
             ABUIGHFData.SetBindingSourcePosition<posts, ABUIGHFSampleModel>(samplemodel.Posts, item, vPostsBindingSource);
+        }
+
+        private void Add_tabPostslist_tabPosts(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Add_tabPostslist_tabPosts");
+
+            ABUIGHFData.Add<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
+        }
+
+        private void Update_tabPostslist_tabPosts(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Update_tabPostslist_tabPosts");
+
+            ABUIGHFData.Update<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
+        }
+
+        private void Remove_tabPostslist_tabPosts(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Remove_tabPostslist_tabPosts");
+
+            ABUIGHFData.Remove<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
         }
 
         private void button_tabPostslist_tabPosts_new_Click(object sender, EventArgs e)
@@ -355,21 +462,6 @@ namespace AB.UIGHFSample
             }
         }
 
-        private void Add_tabPostslist_tabPosts(object item)
-        {
-            ABUIGHFData.Add<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
-        }
-
-        private void Update_tabPostslist_tabPosts(object item)
-        {
-            ABUIGHFData.Update<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
-        }
-
-        private void Remove_tabPostslist_tabPosts(object item)
-        {
-            ABUIGHFData.Remove<posts, ABUIGHFSampleModel>(samplemodel.Posts, item);
-        }
-
         #endregion
 
 
@@ -377,6 +469,9 @@ namespace AB.UIGHFSample
 
         private object GetDataSourceList_tabPostslist_tabComments()
         {
+            if (_debug)
+                Console.WriteLine("GetParentDataSourceList_tabPostslist_tabComments");
+
             object ret = null;
 
             int posts_id = -1;
@@ -399,14 +494,52 @@ namespace AB.UIGHFSample
             return ret;
         }
 
+        private object GetDataSourceEmptyList_tabPostslist_tabComments()
+        {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEmptyList_tabPostslist_tabComments");
+
+            return ABDataTableUtils.ToDataTable<VComments>(Enumerable.Empty<VComments>());
+        }
+
         private object GetDataSourceEdit_tabPostslist_tabCommentslist_tabComments()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEdit_tabPostslist_tabCommentslist_tabComments");
+
             return ABUIGHFData.LoadEntityFromCurrentBindingSource<comments, ABUIGHFSampleModel>(samplemodel.Comments, vCommentsBindingSource, new string[] { "comments_id" });
         }
 
         private void AfterSaveAction_tabPostslist_tabCommentslist_tabComments(object item)
         {
+            if (_debug)
+                Console.WriteLine("AfterSaveAction_tabPostslist_tabCommentslist_tabComments");
+
             ABUIGHFData.SetBindingSourcePosition<comments, ABUIGHFSampleModel>(samplemodel.Comments, item, vCommentsBindingSource);
+        }
+
+        private void Add_tabPostslist_tabCommentslist_tabComments(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Add_tabPostslist_tabCommentslist_tabComments");
+
+            ABUIGHFData.Add<comments, ABUIGHFSampleModel>(samplemodel.Comments, item);
+        }
+
+        private void Update_tabPostslist_tabCommentslist_tabComments(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Update_tabPostslist_tabCommentslist_tabComments");
+
+            ABUIGHFData.Update<comments, ABUIGHFSampleModel>(samplemodel.Comments, item);
+        }
+
+        private void Remove_tabPostslist_tabCommentslist_tabComments(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Remove_tabPostslist_tabCommentslist_tabComments");
+
+            ABUIGHFData.Remove<comments, ABUIGHFSampleModel>(samplemodel.Comments, item);
         }
 
         private void button_tabPostslist_tabCommentslist_tabComments_new_Click(object sender, EventArgs e)
@@ -424,21 +557,6 @@ namespace AB.UIGHFSample
             }
         }
 
-        private void Add_tabPostslist_tabCommentslist_tabComments(object item)
-        {
-            ABUIGHFData.Add<comments, ABUIGHFSampleModel>(samplemodel.Comments, item);
-        }
-
-        private void Update_tabPostslist_tabCommentslist_tabComments(object item)
-        {
-            ABUIGHFData.Update<comments, ABUIGHFSampleModel>(samplemodel.Comments, item);
-        }
-
-        private void Remove_tabPostslist_tabCommentslist_tabComments(object item)
-        {
-            ABUIGHFData.Remove<comments, ABUIGHFSampleModel>(samplemodel.Comments, item);
-        }
-
         #endregion
 
 
@@ -446,6 +564,9 @@ namespace AB.UIGHFSample
 
         private object GetDataSourceList_tabPostslist_tabCommentsuseful()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceList_tabPostslist_tabCommentsuseful");
+
             object ret = null;
 
             int comments_id = -1;
@@ -468,14 +589,52 @@ namespace AB.UIGHFSample
             return ret;
         }
 
+        private object GetDataSourceEmptyList_tabPostslist_tabCommentsuseful()
+        {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEmptyList_tabPostslist_tabCommentsuseful");
+
+            return ABDataTableUtils.ToDataTable<VCommentsUseful>(Enumerable.Empty<VCommentsUseful>());
+        }
+
         private object GetDataSourceEdit_tabPostslist_tabCommentslist_tabCommentsuseful()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEdit_tabPostslist_tabCommentslist_tabCommentsuseful");
+
             return ABUIGHFData.LoadEntityFromCurrentBindingSource<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, vCommentsUsefulBindingSource, new string[] { "commentsuseful_id" });
         }
 
         private void AfterSaveAction_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
         {
+            if (_debug)
+                Console.WriteLine("AfterSaveAction_tabPostslist_tabCommentslist_tabCommentsuseful");
+
             ABUIGHFData.SetBindingSourcePosition<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item, vCommentsUsefulBindingSource);
+        }
+
+        private void Add_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Add_tabPostslist_tabCommentslist_tabCommentsuseful");
+
+            ABUIGHFData.Add<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item);
+        }
+
+        private void Update_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Update_tabPostslist_tabCommentslist_tabCommentsuseful");
+
+            ABUIGHFData.Update<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item);
+        }
+
+        private void Remove_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
+        {
+            if (_debug)
+                Console.WriteLine("Remove_tabPostslist_tabCommentslist_tabCommentsuseful");
+
+            ABUIGHFData.Remove<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item);
         }
 
         private void button_tabPostslist_tabCommentslist_tabCommentsuseful_new_Click(object sender, EventArgs e)
@@ -491,21 +650,6 @@ namespace AB.UIGHFSample
                     ((commentsuseful)commentsusefulBindingSource.Current).comments_id = comments_id;
                 }
             }
-        }
-
-        private void Add_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
-        {
-            ABUIGHFData.Add<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item);
-        }
-
-        private void Update_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
-        {
-            ABUIGHFData.Update<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item);
-        }
-
-        private void Remove_tabPostslist_tabCommentslist_tabCommentsuseful(object item)
-        {
-            ABUIGHFData.Remove<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, item);
         }
 
         void tabPostslist_tabCommentslist_BindingSourceListChanged(object sender, EventArgs e)
@@ -535,6 +679,109 @@ namespace AB.UIGHFSample
         }
 
         #endregion
+
+
+#if MULTISELECT
+        private void dataGridView_list_SelectionChanged(object sender, EventArgs e)
+        {
+            if (IsBindingSourceLoading)
+                return;
+
+            BindingSourceMain_CurrentChanged(sender, e);
+        }
+#endif
+
+#if MULTISELECT
+        private void dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list_SelectionChanged(object sender, EventArgs e)
+        {
+            if (IsBindingSourceLoading)
+                return;
+
+            BindingSourceList_CurrentChanged(sender, e, tabElement_tabPostslist_tabCommentslist_tabCommentsuseful);
+        }
+
+        private int CountSelectedItems_tabPostslist_tabCommentslist_tabCommentsuseful()
+        {
+            if (_debug)
+                Console.WriteLine("CountSelectedItems_tabPostslist_tabCommentslist_tabCommentsuseful");
+
+            return ABUIGHFDataGridViewHelper.CountSelectedRows(dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list);
+        }
+
+        private object[] GetSelectedItems_tabPostslist_tabCommentslist_tabCommentsuseful()
+        {
+            if (_debug)
+                Console.WriteLine("GetSelectedItems_tabPostslist_tabCommentslist_tabCommentsuseful");
+
+            return ABUIGHFData.LoadEntitiesFromSelectedKeys<commentsuseful, ABUIGHFSampleModel>(samplemodel.CommentsUseful, ABUIGHFDataGridViewHelper.GetSelectedKeys(dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list, new string[] { "commentsusefulidDataGridViewTextBoxColumn" }).ToList());
+        }
+#endif
+
+#if MULTISELECT
+        private int CountParentSelectedItems_tabPostslist_tabComments()
+        {
+            if (_debug)
+                Console.WriteLine("CountParentSelectedItems_tabPostslist_tabComments");
+
+            return ABUIGHFDataGridViewHelper.CountSelectedRows(dataGridView_tabPostslist_list);
+        }
+#endif
+
+#if MULTISELECT
+
+        private int CountParentSelectedItems_tabPostslist_tabPosts()
+        {
+            if (_debug)
+                Console.WriteLine("CountParentSelectedItems_tabPostslist_tabPosts");
+
+            return ABUIGHFDataGridViewHelper.CountSelectedRows(dataGridView_tabPostslist_list);
+        }
+
+        private object[] GetSelectedItems_tabPostslist_tabPosts()
+        {
+            if (_debug)
+                Console.WriteLine("GetSelectedItems_tabPostslist_tabPosts");
+
+            return ABUIGHFData.LoadEntitiesFromSelectedKeys<posts, ABUIGHFSampleModel>(samplemodel.Posts, ABUIGHFDataGridViewHelper.GetSelectedKeys(dataGridView_tabPostslist_list, new string[] { "postsidDataGridViewTextBoxColumn" }).ToList());
+        }
+#endif
+
+
+#if MULTISELECT
+        private int CountParentSelectedItems_tabBlogs()
+        {
+            if (_debug)
+                Console.WriteLine("CountParentSelectedItems_tabBlogs");
+
+            return ABUIGHFDataGridViewHelper.CountSelectedRows(dataGridView_list);
+        }
+
+        private object[] GetSelectedItems_tabBlogs()
+        {
+            if (_debug)
+                Console.WriteLine("GetSelectedItems_tabBlogs");
+
+            return ABUIGHFData.LoadEntitiesFromSelectedKeys<blogs, ABUIGHFSampleModel>(samplemodel.Blogs, ABUIGHFDataGridViewHelper.GetSelectedKeys(dataGridView_list, new string[] { "blogsidDataGridViewTextBoxColumn" }).ToList());
+        }
+#endif
+
+#if MULTISELECT
+        private void dataGridView_tabPostslist_list_SelectionChanged(object sender, EventArgs e)
+        {
+            if (IsBindingSourceLoading)
+                return;
+
+            BindingSourceList_CurrentChanged(sender, e, tabElement_tabPostslist);
+        }
+
+        private int CountParentSelectedItems_tabPostslist()
+        {
+            if (_debug)
+                Console.WriteLine("CountParentSelectedItems_tabPosts");
+
+            return ABUIGHFDataGridViewHelper.CountSelectedRows(dataGridView_list);
+        }
+#endif
 
     }
 }

@@ -150,6 +150,7 @@ namespace AB.UI.GHF
             if (ABUIGHFFormSplashScreen.GetSplashScreen() != null)
             {
                 ABUIGHFFormSplashScreen.CloseSplashScreen();
+                ((Form)sender).Activated -= new System.EventHandler(FirstForm_Activated);
                 //activate the form
                 ((Form)sender).Activate();
             }

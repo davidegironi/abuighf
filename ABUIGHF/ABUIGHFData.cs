@@ -478,6 +478,27 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
+        /// Load an entity from the current element of BindingSource loaded with a DataTable
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="M"></typeparam>
+        /// <param name="dataRepository"></param>
+        /// <param name="selectedKeys"></param>
+        /// <returns></returns>
+        public static object[] LoadEntitiesFromSelectedKeys<T, M>(GenericDataRepository<T, M> dataRepository, IList<object[]> selectedKeys)
+            where T : class
+            where M : class
+        {
+            object[] ret = new object[] { };
+            foreach (object[] selectedKey in selectedKeys)
+            {
+                object found = dataRepository.Find(selectedKey);
+                ret = ret.Concat(new object[] { found }).ToArray();
+            }
+            return ret;
+        }
+
+        /// <summary>
         /// Load a property values for an entity loaded by the current element of BindingSource loaded with a DataTable
         /// </summary>
         /// <typeparam name="T"></typeparam>

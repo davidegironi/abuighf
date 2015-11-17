@@ -58,6 +58,11 @@ namespace AB.UI.GHF
         protected bool IsFirstLoad = false;
 
         /// <summary>
+        /// Check if the form ReloadView is called for the first time
+        /// </summary>
+        protected bool IsFirstReloadView = true;
+
+        /// <summary>
         /// Permission for main form
         /// </summary>
         protected enum FormPermission { Load };
@@ -175,6 +180,11 @@ namespace AB.UI.GHF
         protected Panel PanelListMain { get; set; }
 
         /// <summary>
+        /// Check if the BindingSourceMain is binded to a multiselect grid, if set to true the BindingSourceMain CurrentChanged is not attached
+        /// </summary>
+        protected bool IsBindingSourceMainMultiselect { get; set; }
+
+        /// <summary>
         /// Main view BindingSource
         /// </summary>
         protected BindingSource BindingSourceMain { get; set; }
@@ -287,9 +297,9 @@ namespace AB.UI.GHF
             }
 
             /// <summary>
-            /// Item that can be edited
+            /// Base class for Item that can be edited and listed
             /// </summary>
-            public class TabElementItem
+            public class TabElementItemBase
             {
                 /// <summary>
                 /// Panel that contains data or other elements
@@ -308,26 +318,9 @@ namespace AB.UI.GHF
                 public Panel PanelUpdates { get; set; }
 
                 /// <summary>
-                /// BindingSource that lists elements that could be edited
+                /// Function that counts the selected items of the parent, used on multiselect mode
                 /// </summary>
-                public BindingSource BindingSourceList { get; set; }
-
-                /// <summary>
-                /// BindingSourceList changed delegate
-                /// </summary>
-                /// <param name="sender"></param>
-                /// <param name="e"></param>
-                public delegate void BindingSourceListChangedEventHandler(object sender, EventArgs e);
-
-                /// <summary>
-                /// BindingSourceList changed event
-                /// </summary>
-                public event BindingSourceListChangedEventHandler BindingSourceListChanged;
-
-                /// <summary>
-                /// Function that returs the DataSource for the item to be listed, loaded in the List BindingSource
-                /// </summary>
-                public Func<object> GetDataSourceList { get; set; }
+                public Func<int> CountParentSelectedItems { get; set; }
 
                 /// <summary>
                 /// BindingSource for item to be edited
@@ -347,7 +340,7 @@ namespace AB.UI.GHF
                 public event BindingSourceEditChangedEventHandler BindingSourceEditChanged;
 
                 /// <summary>
-                /// Function that returs the DataSource for the item to be edited, it just return one element DataSource
+                /// Function that returns the DataSource for the item to be edited, it just return one element DataSource
                 /// </summary>
                 public Func<object> GetDataSourceEdit { get; set; }
 
@@ -367,7 +360,7 @@ namespace AB.UI.GHF
                 public Nullable<bool> IsConcurrencyHelperBlocking { get; set; }
 
                 /// <summary>
-                /// Function that returs identifier for the current record beeing edited
+                /// Function that returns identifier for the current record beeing edited
                 /// </summary>
                 public Func<object, Nullable<ConcurrencyHelperRecord>> GetConcurrencyHelperRecord { get; set; }
 
@@ -479,13 +472,12 @@ namespace AB.UI.GHF
                 /// <summary>
                 /// Default constructor
                 /// </summary>
-                public TabElementItem()
+                public TabElementItemBase()
                 {
                     PanelData = null;
                     PanelActions = null;
                     PanelUpdates = null;
-                    BindingSourceList = null;
-                    GetDataSourceList = null;
+                    CountParentSelectedItems = null;
                     BindingSourceEdit = null;
                     GetDataSourceEdit = null;
                     AddButton = null;
@@ -515,16 +507,6 @@ namespace AB.UI.GHF
                 }
 
                 /// <summary>
-                /// Raise the BindingSourceListChanged evend
-                /// </summary>
-                /// <param name="e"></param>
-                public virtual void OnBindingSourceListChanged(EventArgs e)
-                {
-                    if (BindingSourceListChanged != null)
-                        BindingSourceListChanged(this, e);
-                }
-
-                /// <summary>
                 /// Raise the BindingSourceEditChanged evend
                 /// </summary>
                 /// <param name="e"></param>
@@ -536,9 +518,62 @@ namespace AB.UI.GHF
             }
 
             /// <summary>
+            /// Item that can be edited
+            /// </summary>
+            public class TabElementItem : TabElementItemBase
+            {
+                /// <summary>
+                /// Function that returns all the items of the parent selected, used on multiselect mode
+                /// </summary>
+                public Func<object[]> GetParentSelectedItems { get; set; }
+
+                /// <summary>
+                /// BindingSource of the parent that lists elements that could be edited
+                /// </summary>
+                public BindingSource ParentBindingSourceList { get; set; }
+
+                /// <summary>
+                /// BindingSourceList of the parent changed delegate
+                /// </summary>
+                /// <param name="sender"></param>
+                /// <param name="e"></param>
+                public delegate void ParentBindingSourceListChangedEventHandler(object sender, EventArgs e);
+
+                /// <summary>
+                /// BindingSourceList of the parent changed event
+                /// </summary>
+                public event ParentBindingSourceListChangedEventHandler ParentBindingSourceListChanged;
+
+                /// <summary>
+                /// Function that returns the DataSource of the parent for the item to be listed, loaded in the List BindingSource
+                /// </summary>
+                public Func<object> GetParentDataSourceList { get; set; }
+
+                /// <summary>
+                /// Default constructor
+                /// </summary>
+                public TabElementItem()
+                {
+                    GetParentSelectedItems = null;
+                    ParentBindingSourceList = null;
+                    GetParentDataSourceList = null;
+                }
+
+                /// <summary>
+                /// Raise the ParentBindingSourceListChanged evend
+                /// </summary>
+                /// <param name="e"></param>
+                public virtual void OnParentBindingSourceListChanged(EventArgs e)
+                {
+                    if (ParentBindingSourceListChanged != null)
+                        ParentBindingSourceListChanged(this, e);
+                }
+            }
+
+            /// <summary>
             /// List with items that can be edited
             /// </summary>
-            public class TabElementListItem : TabElementItem
+            public class TabElementListItem : TabElementItemBase
             {
                 /// <summary>
                 /// Panel that contains filter or search controls for the List BindingSource
@@ -551,12 +586,70 @@ namespace AB.UI.GHF
                 public Panel PanelList { get; set; }
 
                 /// <summary>
+                /// Check if the BindingSourceList is binded to a multiselect grid, if set to true the BindingSourceList CurrentChanged is not attached
+                /// </summary>
+                public bool IsBindingSourceListMultiselect { get; set; }
+
+                /// <summary>
+                /// BindingSource that lists elements that could be edited
+                /// </summary>
+                public BindingSource BindingSourceList { get; set; }
+
+                /// <summary>
+                /// BindingSourceList changed delegate
+                /// </summary>
+                /// <param name="sender"></param>
+                /// <param name="e"></param>
+                public delegate void BindingSourceListChangedEventHandler(object sender, EventArgs e);
+
+                /// <summary>
+                /// BindingSourceList changed event
+                /// </summary>
+                public event BindingSourceListChangedEventHandler BindingSourceListChanged;
+
+                /// <summary>
+                /// Function that returns the DataSource for the item to be listed, loaded in the List BindingSource
+                /// </summary>
+                public Func<object> GetDataSourceList { get; set; }
+
+                /// <summary>
+                /// Function that returns the empty DataSource for the item to be listed, loaded in the List BindingSource
+                /// </summary>
+                public Func<object> GetDataSourceEmptyList { get; set; }
+
+                /// <summary>
+                /// Function that counts all the items, used on multiselect mode
+                /// </summary>
+                public Func<int> CountSelectedItems { get; set; }
+
+                /// <summary>
+                /// Function that returns all the items, used on multiselect mode
+                /// </summary>
+                public Func<object[]> GetSelectedItems { get; set; }
+
+                /// <summary>
                 /// Default constructor
                 /// </summary>
                 public TabElementListItem()
                 {
                     PanelFilters = null;
                     PanelList = null;
+                    IsBindingSourceListMultiselect = false;
+                    BindingSourceList = null;
+                    GetDataSourceList = null;
+                    GetDataSourceEmptyList = null;
+                    CountSelectedItems = null;
+                    GetSelectedItems = null;
+                }
+
+                /// <summary>
+                /// Raise the BindingSourceListChanged evend
+                /// </summary>
+                /// <param name="e"></param>
+                public virtual void OnBindingSourceListChanged(EventArgs e)
+                {
+                    if (BindingSourceListChanged != null)
+                        BindingSourceListChanged(this, e);
                 }
             }
 
@@ -569,6 +662,11 @@ namespace AB.UI.GHF
                 /// Panel that contains data or other elements
                 /// </summary>
                 public Panel PanelData { get; set; }
+
+                /// <summary>
+                /// Function that counts the selected items, used on multiselect mode
+                /// </summary>
+                public Func<int> CountParentSelectedItems { get; set; }
 
                 /// <summary>
                 /// TabControl that contains child TabPages
@@ -586,6 +684,7 @@ namespace AB.UI.GHF
                 public TabElementTabs()
                 {
                     PanelData = null;
+                    CountParentSelectedItems = null;
                     TabControlElement = null;
                     TabElements = null;
                 }
@@ -612,6 +711,16 @@ namespace AB.UI.GHF
                 public Panel PanelList { get; set; }
 
                 /// <summary>
+                /// Check if the BindingSourceList is binded to a multiselect grid, if set to true the BindingSourceList CurrentChanged is not attached
+                /// </summary>
+                public bool IsBindingSourceListMultiselect { get; set; }
+
+                /// <summary>
+                /// Function that counts the selected items of the parent, used on multiselect mode
+                /// </summary>
+                public Func<int> CountParentSelectedItems { get; set; }
+
+                /// <summary>
                 /// BindingSource that lists elements that could be edited
                 /// </summary>
                 public BindingSource BindingSourceList { get; set; }
@@ -629,9 +738,14 @@ namespace AB.UI.GHF
                 public event BindingSourceListChangedEventHandler BindingSourceListChanged;
 
                 /// <summary>
-                /// Function that returs the DataSource for the item to be listed, loaded in the List BindingSource
+                /// Function that returns the DataSource for the item to be listed, loaded in the List BindingSource
                 /// </summary>
                 public Func<object> GetDataSourceList { get; set; }
+
+                /// <summary>
+                /// Function that returns the empty DataSource for the item to be listed, loaded in the List BindingSource
+                /// </summary>
+                public Func<object> GetDataSourceEmptyList { get; set; }
 
                 /// <summary>
                 /// TabControl that contains child TabPages
@@ -651,8 +765,11 @@ namespace AB.UI.GHF
                     PanelData = null;
                     PanelFilters = null;
                     PanelList = null;
+                    IsBindingSourceListMultiselect = false;
+                    CountParentSelectedItems = null;
                     BindingSourceList = null;
                     GetDataSourceList = null;
+                    GetDataSourceEmptyList = null;
                     TabControlElement = null;
                     TabElements = null;
                 }
@@ -679,7 +796,9 @@ namespace AB.UI.GHF
         /// UIGHFForm constructor
         /// </summary>
         public ABUIGHFForm()
-        { }
+        {
+            IsBindingSourceMainMultiselect = false;
+        }
 
         /// <summary>
         /// Override this function and Instantiate the TabElements of the form
@@ -751,7 +870,10 @@ namespace AB.UI.GHF
 
                 if (CheckFormPermission(false))
                 {
-                    //LoggerEvents.Log(ABLoggerEvents.Level.INFO, "Form-Build", "Form is Initialized", UIGHFApplication.LoggerEventsExpirationDays);
+                    if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, "Form-Build", "Form is Initialized");
+                    else
+                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, "Form-Build", "Form is Initialized", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
                 }
             }
 
@@ -785,7 +907,7 @@ namespace AB.UI.GHF
                 this.TabControlMain.SelectedIndexChanged += new System.EventHandler((sender, e) => TabControl_SelectedIndexChanged(sender, e, TabElements, TabControlMain));
             if (this.TabControlMain != null)
                 this.TabControlMain.Selecting += new System.Windows.Forms.TabControlCancelEventHandler((sender, e) => TabControl_Selecting(sender, e, TabControlMain));
-            if (this.BindingSourceMain != null)
+            if (this.BindingSourceMain != null && !this.IsBindingSourceMainMultiselect)
                 this.BindingSourceMain.CurrentChanged += new System.EventHandler(BindingSourceMain_CurrentChanged);
             Add_BindingSourceList_EventHandlers(TabElements);
             Add_TabControl_EventHandlers(TabElements);
@@ -859,11 +981,13 @@ namespace AB.UI.GHF
                     { }
                     else if (tabElement.ElementListItem != null)
                     {
-                        tabElement.ElementListItem.BindingSourceList.CurrentChanged += new System.EventHandler((sender, e) => BindingSourceList_CurrentChanged(sender, e, tabElement));
+                        if (!tabElement.ElementListItem.IsBindingSourceListMultiselect)
+                            tabElement.ElementListItem.BindingSourceList.CurrentChanged += new System.EventHandler((sender, e) => BindingSourceList_CurrentChanged(sender, e, tabElement));
                     }
                     else if (tabElement.ElementListTabs != null)
                     {
-                        tabElement.ElementListTabs.BindingSourceList.CurrentChanged += new System.EventHandler((sender, e) => BindingSourceList_CurrentChanged(sender, e, tabElement));
+                        if (!tabElement.ElementListTabs.IsBindingSourceListMultiselect)
+                            tabElement.ElementListTabs.BindingSourceList.CurrentChanged += new System.EventHandler((sender, e) => BindingSourceList_CurrentChanged(sender, e, tabElement));
 
                         //recursive call
                         Add_BindingSourceList_EventHandlers(tabElement.ElementListTabs.TabElements);
@@ -1198,7 +1322,7 @@ namespace AB.UI.GHF
         /// </summary>
         /// <param name="bindingSource"></param>
         /// <param name="dataSource"></param>
-        private void SetBindingSourceDataSource(BindingSource bindingSource, object dataSource)
+        protected void SetBindingSourceDataSource(BindingSource bindingSource, object dataSource)
         {
             if (dataSource != null)
             {
@@ -1232,7 +1356,16 @@ namespace AB.UI.GHF
 
             SetEditingMode(EditingMode.R);
 
-            BindingSourceMain_CurrentChanged(null, null);
+            //reset lazyload for every tab
+            ResetLazyLoad(TabElements);
+
+            if (!IsBindingSourceMainMultiselect || (IsBindingSourceMainMultiselect && !IsFirstReloadView))
+            {
+                //reload the selected tab
+                TabControl_SelectedIndexChanged(null, null, TabElements, TabControlMain);
+            }
+            if (IsFirstReloadView)
+                IsFirstReloadView = false;
         }
 
         #endregion
@@ -1267,15 +1400,43 @@ namespace AB.UI.GHF
             if (IsBindingSourceLoading)
                 return;
 
+            //count selected items in case of multiselect
+            bool loaddatasource = true;
+            if (tabElement.ElementItem != null)
+            { }
+            else if (tabElement.ElementListItem != null)
+            {
+                if (tabElement.ElementListItem.CountSelectedItems != null)
+                {
+                    if (tabElement.ElementListItem.CountSelectedItems() != 1)
+                        loaddatasource = false;
+                }
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+
             if (tabElement.ElementItem != null)
             { }
             else if (tabElement.ElementListItem != null)
             {
                 //load the new datasource for the CurrentElement
-                object datasource = tabElement.ElementListItem.GetDataSourceEdit();
-                if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                object datasource = null;
+                if (loaddatasource)
                 {
-                    tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                    datasource = tabElement.ElementListItem.GetDataSourceEdit();
+                }
+                if (datasource != null)
+                {
+                    if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                    {
+                        tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                    }
+                }
+                else
+                {
+                    tabElement.ElementListItem.CurrentEditValues = new Dictionary<string, object>();
                 }
                 SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
                 //raise the CurrentElement changed event
@@ -1342,6 +1503,45 @@ namespace AB.UI.GHF
                     return;
                 }
 
+                bool loaddatasource = true;
+
+                //count selected items in case of multiselect
+                if (tabElement.ElementItem != null)
+                {
+                    if (tabElement.ElementItem.CountParentSelectedItems != null)
+                    {
+                        if (tabElement.ElementItem.CountParentSelectedItems() != 1)
+                        {
+                            loaddatasource = false;
+                            (tabElement.TabPageElement.Parent as TabControl).SelectedIndex = 0;
+                        }
+                    }
+                }
+                else if (tabElement.ElementListItem != null)
+                {
+                    if (tabElement.ElementListItem.CountParentSelectedItems != null)
+                    {
+                        if (tabElement.ElementListItem.CountParentSelectedItems() != 1)
+                        {
+                            loaddatasource = false;
+                            (tabElement.TabPageElement.Parent as TabControl).SelectedIndex = 0;
+                        }
+                    }
+                }
+                else if (tabElement.ElementListTabs != null)
+                {
+                    if (tabElement.ElementListTabs.CountParentSelectedItems != null)
+                    {
+                        if (tabElement.ElementListTabs.CountParentSelectedItems() != 1)
+                        {
+                            loaddatasource = false;
+                            (tabElement.TabPageElement.Parent as TabControl).SelectedIndex = 0;
+                        }
+                    }
+                }
+                else if (tabElement.ElementTabs != null)
+                { }
+
                 //if it not load, load it
                 if (!tabElement.IsLazyLoaded)
                 {
@@ -1350,10 +1550,21 @@ namespace AB.UI.GHF
                     if (tabElement.ElementItem != null)
                     {
                         //set the CurrentElement datasource
-                        object datasource = tabElement.ElementItem.GetDataSourceEdit();
-                        if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                        object datasource = null;
+                        if (loaddatasource)
                         {
-                            tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                            datasource = tabElement.ElementItem.GetDataSourceEdit();
+                        }
+                        if (datasource != null)
+                        {
+                            if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                            {
+                                tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                            }
+                        }
+                        else
+                        {
+                            tabElement.ElementItem.CurrentEditValues = new Dictionary<string, object>();
                         }
                         SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
                         //raise the CurrentElement changed event
@@ -1362,7 +1573,15 @@ namespace AB.UI.GHF
                     else if (tabElement.ElementListItem != null)
                     {
                         //set the List datasource
-                        object datasource = tabElement.ElementListItem.GetDataSourceList();
+                        object datasource = null;
+                        if (loaddatasource)
+                        {
+                            datasource = tabElement.ElementListItem.GetDataSourceList();
+                        }
+                        else
+                        {
+                            datasource = tabElement.ElementListItem.GetDataSourceEmptyList();
+                        }
                         SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, datasource);
                         //raise the List changed event
                         tabElement.ElementListItem.OnBindingSourceListChanged(new EventArgs());
@@ -1373,7 +1592,18 @@ namespace AB.UI.GHF
                     else if (tabElement.ElementListTabs != null)
                     {
                         //set the List datasource
-                        object datasource = tabElement.ElementListTabs.GetDataSourceList();
+                        object datasource = null;
+                        if (loaddatasource)
+                        {
+                            datasource = tabElement.ElementListTabs.GetDataSourceList();
+                        }
+                        else
+                        {
+                            if (tabElement.ElementListTabs.GetDataSourceEmptyList != null)
+                            {
+                                datasource = tabElement.ElementListTabs.GetDataSourceEmptyList();
+                            }
+                        }
                         SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, datasource);
                         //raise the List changed event
                         tabElement.ElementListTabs.OnBindingSourceListChanged(new EventArgs());
@@ -1458,7 +1688,12 @@ namespace AB.UI.GHF
             else if (tabElement.ElementListItem != null)
             {
                 //unload the datasource for the List
-                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, null);
+                object datasource = null;
+                if (tabElement.ElementListItem.GetDataSourceEmptyList != null)
+                {
+                    tabElement.ElementListItem.GetDataSourceEmptyList();
+                }
+                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, datasource);
                 //raise the List changed event
                 tabElement.ElementListItem.OnBindingSourceListChanged(new EventArgs());
 
@@ -1470,7 +1705,12 @@ namespace AB.UI.GHF
             else if (tabElement.ElementListTabs != null)
             {
                 //unload the datasource for the List
-                SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, null);
+                object datasource = null;
+                if (tabElement.ElementListTabs.GetDataSourceEmptyList != null)
+                {
+                    tabElement.ElementListTabs.GetDataSourceEmptyList();
+                }
+                SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, datasource);
                 //raise the List changed event
                 tabElement.ElementListTabs.OnBindingSourceListChanged(new EventArgs());
 
@@ -1508,59 +1748,88 @@ namespace AB.UI.GHF
         /// Load a TabElement
         /// </summary>
         /// <param name="tabElement"></param>
-        private void LoadTab(TabElement tabElement)
+        /// <param name="loadList"></param>
+        /// <param name="loadEdit"></param>
+        private void LoadTab(TabElement tabElement, bool loadList, bool loadEdit)
         {
             if (tabElement.ElementItem != null)
             {
-                //reload the BindingSourceList
-                object datasource2 = tabElement.ElementItem.GetDataSourceList();
-                SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceList, datasource2);
-                //raise the List changed event
-                tabElement.ElementItem.OnBindingSourceListChanged(new EventArgs());
-
-                //load the new datasource for the CurrentElement
-                object datasource = tabElement.ElementItem.GetDataSourceEdit();
-                if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                if (loadList)
                 {
-                    tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                    //reload the BindingSourceList
+                    object datasource = tabElement.ElementItem.GetParentDataSourceList();
+                    SetBindingSourceDataSource(tabElement.ElementItem.ParentBindingSourceList, datasource);
+                    //raise the List changed event
+                    tabElement.ElementItem.OnParentBindingSourceListChanged(new EventArgs());
                 }
-                SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
-                //raise the CurrentElement changed event
-                tabElement.ElementItem.OnBindingSourceEditChanged(new EventArgs());
+                if (loadEdit)
+                {
+                    //load the new datasource for the CurrentElement
+                    object datasource = tabElement.ElementItem.GetDataSourceEdit();
+                    if (datasource != null)
+                    {
+                        if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                        {
+                            tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                        }
+                    }
+                    else
+                    {
+                        tabElement.ElementItem.CurrentEditValues = new Dictionary<string, object>();
+                    }
+                    SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
+                    //raise the CurrentElement changed event
+                    tabElement.ElementItem.OnBindingSourceEditChanged(new EventArgs());
+                }
             }
             else if (tabElement.ElementListItem != null)
             {
-                //load the new datasource for the List
-                object datasource2 = tabElement.ElementListItem.GetDataSourceList();
-                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, datasource2);
-                //raise the List changed event
-                tabElement.ElementListItem.OnBindingSourceListChanged(new EventArgs());
-
-                //load the new datasource for the CurrentElement
-                object datasource = tabElement.ElementListItem.GetDataSourceEdit();
-                if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                if (loadList)
                 {
-                    tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                    //load the new datasource for the List
+                    object datasource = tabElement.ElementListItem.GetDataSourceList();
+                    SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceList, datasource);
+                    //raise the List changed event
+                    tabElement.ElementListItem.OnBindingSourceListChanged(new EventArgs());
                 }
-                SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
-                //raise the CurrentElement changed event
-                tabElement.ElementListItem.OnBindingSourceEditChanged(new EventArgs());
+                if (loadEdit)
+                {
+                    //load the new datasource for the CurrentElement
+                    object datasource = tabElement.ElementListItem.GetDataSourceEdit();
+                    if (datasource != null)
+                    {
+                        if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                        {
+                            tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                        }
+                    }
+                    else
+                    {
+                        tabElement.ElementListItem.CurrentEditValues = new Dictionary<string, object>();
+                    }
+                    SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
+                    //raise the CurrentElement changed event
+                    tabElement.ElementListItem.OnBindingSourceEditChanged(new EventArgs());
+                }
             }
             else if (tabElement.ElementListTabs != null)
             {
-                //load the new datasource for the List
-                object datasource = tabElement.ElementListTabs.GetDataSourceList();
-                SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, datasource);
-                //raise the List changed event
-                tabElement.ElementListTabs.OnBindingSourceListChanged(new EventArgs());
+                if (loadList)
+                {
+                    //load the new datasource for the List
+                    object datasource = tabElement.ElementListTabs.GetDataSourceList();
+                    SetBindingSourceDataSource(tabElement.ElementListTabs.BindingSourceList, datasource);
+                    //raise the List changed event
+                    tabElement.ElementListTabs.OnBindingSourceListChanged(new EventArgs());
+                }
 
                 //load sub
-                LoadTabs(tabElement.ElementListTabs.TabElements);
+                LoadTabs(tabElement.ElementListTabs.TabElements, loadList, loadEdit);
             }
             else if (tabElement.ElementTabs != null)
             {
                 //load sub
-                LoadTabs(tabElement.ElementListTabs.TabElements);
+                LoadTabs(tabElement.ElementListTabs.TabElements, loadList, loadEdit);
             }
         }
 
@@ -1568,11 +1837,13 @@ namespace AB.UI.GHF
         /// Load every TabElements and childs
         /// </summary>
         /// <param name="tabElements"></param>
-        private void LoadTabs(List<TabElement> tabElements)
+        /// <param name="loadList"></param>
+        /// <param name="loadEdit"></param>
+        private void LoadTabs(List<TabElement> tabElements, bool loadList, bool loadEdit)
         {
             foreach (TabElement tabElement in tabElements)
             {
-                LoadTab(tabElement);
+                LoadTab(tabElement, loadList, loadEdit);
             }
         }
 
@@ -1581,7 +1852,7 @@ namespace AB.UI.GHF
         /// </summary>
         private void LoadAllTabs()
         {
-            LoadTabs(TabElements);
+            LoadTabs(TabElements, true, true);
         }
 
         /// <summary>
@@ -1590,7 +1861,7 @@ namespace AB.UI.GHF
         /// <param name="tabElement"></param>
         protected void ReloadTab(TabElement tabElement)
         {
-            LoadTab(tabElement);
+            LoadTab(tabElement, true, true);
         }
 
         #endregion
@@ -1690,18 +1961,24 @@ namespace AB.UI.GHF
             {
                 tabElement.ElementItem.BindingSourceEdit.ResumeBinding();
                 tabElement.ElementItem.BindingSourceEdit.AddNew();
+
+                SetEditingModeTab(tabElement, EditingMode.C);
+
+                return true;
             }
             else if (tabElement.ElementListItem != null)
             {
                 tabElement.ElementListItem.BindingSourceEdit.ResumeBinding();
                 tabElement.ElementListItem.BindingSourceEdit.AddNew();
+
+                SetEditingModeTab(tabElement, EditingMode.C);
+
+                return true;
             }
             else if (tabElement.ElementListTabs != null)
             { }
             else if (tabElement.ElementTabs != null)
             { }
-
-            SetEditingModeTab(tabElement, EditingMode.C);
 
             return true;
         }
@@ -1713,6 +1990,32 @@ namespace AB.UI.GHF
         /// <returns></returns>
         protected bool UpdateClick(TabElement tabElement)
         {
+            //count selected items in case of multiselect
+            bool loaddatasource = true;
+            if (tabElement.ElementItem != null)
+            {
+                if (tabElement.ElementItem.CountParentSelectedItems != null)
+                {
+                    if (tabElement.ElementItem.CountParentSelectedItems() != 1)
+                        loaddatasource = false;
+                }
+            }
+            else if (tabElement.ElementListItem != null)
+            {
+                if (tabElement.ElementListItem.CountSelectedItems != null)
+                {
+                    if (tabElement.ElementListItem.CountSelectedItems() != 1)
+                        loaddatasource = false;
+                }
+            }
+            else if (tabElement.ElementListTabs != null)
+            { }
+            else if (tabElement.ElementTabs != null)
+            { }
+
+            if (!loaddatasource)
+                return false;
+
             bool elselected = false;
 
             if (tabElement.ElementItem != null)
@@ -1773,19 +2076,42 @@ namespace AB.UI.GHF
         protected bool RemoveClick(TabElement tabElement, bool displayAlertOnError)
         {
             bool elselected = false;
+            object[] elselecteditems = null;
 
             if (tabElement.ElementItem != null)
             {
-                if (!tabElement.ElementItem.BindingSourceEdit.IsBindingSuspended && tabElement.ElementItem.BindingSourceEdit.Current != null)
+                if (tabElement.ElementItem.GetParentSelectedItems != null)
                 {
-                    elselected = true;
+                    elselecteditems = tabElement.ElementItem.GetParentSelectedItems();
+                    if (elselecteditems != null && elselecteditems.Count() > 0)
+                    {
+                        elselected = true;
+                    }
+                }
+                else
+                {
+                    if (!tabElement.ElementItem.BindingSourceEdit.IsBindingSuspended && tabElement.ElementItem.BindingSourceEdit.Current != null)
+                    {
+                        elselected = true;
+                    }
                 }
             }
             else if (tabElement.ElementListItem != null)
             {
-                if (!tabElement.ElementListItem.BindingSourceList.IsBindingSuspended && tabElement.ElementListItem.BindingSourceList.Current != null)
+                if (tabElement.ElementListItem.GetSelectedItems != null)
                 {
-                    elselected = true;
+                    elselecteditems = tabElement.ElementListItem.GetSelectedItems();
+                    if (elselecteditems != null && elselecteditems.Count() > 0)
+                    {
+                        elselected = true;
+                    }
+                }
+                else
+                {
+                    if (!tabElement.ElementListItem.BindingSourceList.IsBindingSuspended && tabElement.ElementListItem.BindingSourceList.Current != null)
+                    {
+                        elselected = true;
+                    }
                 }
             }
             else if (tabElement.ElementListTabs != null)
@@ -1795,11 +2121,63 @@ namespace AB.UI.GHF
 
             if (elselected)
             {
-                if (MessageBox.Show(languageBase.formDeleteMessageBoxText, languageBase.formDeleteMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                if (MessageBox.Show((elselecteditems != null && elselecteditems.Count() > 1 ? languageBase.formDeleteManyMessageBoxText : languageBase.formDeleteMessageBoxText), languageBase.formDeleteMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                 {
-                    SetEditingModeTab(tabElement, EditingMode.D);
+                    if (elselecteditems != null && elselecteditems.Count() > 1)
+                    {
+                        bool deleteerrors = false;
+                        bool almostoneisdeleted = false;
+                        foreach (object item in elselecteditems)
+                        {
+                            try
+                            {
+                                if (tabElement.ElementItem != null)
+                                {
+                                    tabElement.ElementItem.Remove(item);
+                                }
+                                else if (tabElement.ElementListItem != null)
+                                {
+                                    tabElement.ElementListItem.Remove(item);
+                                }
+                                else if (tabElement.ElementListTabs != null)
+                                { }
+                                else if (tabElement.ElementTabs != null)
+                                { }
+                                almostoneisdeleted = true;
+                            }
+                            catch (ArgumentException ex)
+                            {
+                                if (displayAlertOnError)
+                                {
+                                    new ABUIGHFFormErrors(ex.Message, true, languageBase).ShowDialog();
+                                }
+                                deleteerrors = true;
+                            }
+                            catch (DataException ex)
+                            {
+                                if (displayAlertOnError)
+                                {
+                                    new ABUIGHFFormErrors(ex.Message, false, languageBase).ShowDialog();
+                                }
+                                deleteerrors = true;
+                            }
+                            if (deleteerrors)
+                                break;
+                        }
 
-                    SaveClick(tabElement, displayAlertOnError);
+                        if (!deleteerrors || almostoneisdeleted)
+                        {
+                            ResetLazyLoad(TabElements);
+
+                            ReloadAfterSave(tabElement, null);
+                        }
+                    }
+                    else
+                    {
+                        SetEditingModeTab(tabElement, EditingMode.D);
+
+                        SaveClick(tabElement, displayAlertOnError);
+                    }
 
                     return true;
                 }
@@ -1896,9 +2274,16 @@ namespace AB.UI.GHF
                                     //reload the item
                                     //load the new datasource for the CurrentElement
                                     object datasource = tabElement.ElementItem.GetDataSourceEdit();
-                                    if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                                    if (datasource != null)
                                     {
-                                        tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                                        if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
+                                        {
+                                            tabElement.ElementItem.CurrentEditValues = tabElement.ElementItem.GetEditValues();
+                                        }
+                                    }
+                                    else
+                                    {
+                                        tabElement.ElementItem.CurrentEditValues = new Dictionary<string, object>();
                                     }
                                     SetBindingSourceDataSource(tabElement.ElementItem.BindingSourceEdit, datasource);
                                     //raise the CurrentElement changed event
@@ -1950,9 +2335,16 @@ namespace AB.UI.GHF
                                     //reload the item
                                     //load the new datasource for the CurrentElement
                                     object datasource = tabElement.ElementListItem.GetDataSourceEdit();
-                                    if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                                    if (datasource != null)
                                     {
-                                        tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                                        if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
+                                        {
+                                            tabElement.ElementListItem.CurrentEditValues = tabElement.ElementListItem.GetEditValues();
+                                        }
+                                    }
+                                    else
+                                    {
+                                        tabElement.ElementListItem.CurrentEditValues = new Dictionary<string, object>();
                                     }
                                     SetBindingSourceDataSource(tabElement.ElementListItem.BindingSourceEdit, datasource);
                                     //raise the CurrentElement changed event
@@ -2051,6 +2443,9 @@ namespace AB.UI.GHF
             //reload controls after save
             if (reloadAfterSave)
             {
+                if (tabElement.CurrentEditingMode == EditingMode.D)
+                    ResetLazyLoad(TabElements);
+
                 ReloadAfterSave(tabElement, item);
             }
 
@@ -2117,9 +2512,9 @@ namespace AB.UI.GHF
             else if (tabElement.ElementTabs != null)
             { }
 
-            LoadTab(tabElement);
-
             SetEditingModeTab(tabElement, EditingMode.R);
+
+            LoadTab(tabElement, false, true);
 
             return true;
         }
@@ -2133,7 +2528,7 @@ namespace AB.UI.GHF
         {
             SetEditingModeTab(tabElement, EditingMode.R);
 
-            LoadTab(tabElement);
+            LoadTab(tabElement, true, false);
 
             if (tabElement.ElementItem != null)
             {
@@ -2158,20 +2553,26 @@ namespace AB.UI.GHF
             {
                 if (tabElement.ElementItem.AfterSaveAction != null)
                 {
+                    IsBindingSourceLoading = true;
                     tabElement.ElementItem.AfterSaveAction(item);
+                    IsBindingSourceLoading = false;
                 }
             }
             else if (tabElement.ElementListItem != null)
             {
                 if (tabElement.ElementListItem.AfterSaveAction != null)
                 {
+                    IsBindingSourceLoading = true;
                     tabElement.ElementListItem.AfterSaveAction(item);
+                    IsBindingSourceLoading = false;
                 }
             }
             else if (tabElement.ElementListTabs != null)
             { }
             else if (tabElement.ElementTabs != null)
             { }
+
+            LoadTab(tabElement, false, true);
         }
 
         #endregion

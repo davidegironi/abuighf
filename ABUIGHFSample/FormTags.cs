@@ -16,6 +16,8 @@ namespace AB.UIGHFSample
 
         private TabElement tabElement_tabTags = new TabElement();
 
+        private bool _debug = true;
+
         public FormTags()
         {
             InitializeComponent();
@@ -70,8 +72,8 @@ namespace AB.UIGHFSample
                     PanelActions = panel_tabTags_actions,
                     PanelUpdates = panel_tabTags_updates,
 
-                    BindingSourceList = vTagsBindingSource,
-                    GetDataSourceList = GetDataSource_main,
+                    ParentBindingSourceList = vTagsBindingSource,
+                    GetParentDataSourceList = GetDataSource_main,
 
                     BindingSourceEdit = tagsBindingSource,
                     GetDataSourceEdit = GetDataSourceEdit_tabTags,
@@ -100,6 +102,9 @@ namespace AB.UIGHFSample
 
         private object GetDataSource_main()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSource_main");
+
             IEnumerable<VTags> vTags =
                 samplemodel.Tags.List().Select(
                 r => new VTags
@@ -111,31 +116,45 @@ namespace AB.UIGHFSample
             return ABDataTableUtils.ToDataTable<VTags>(vTags);
         }
 
-
         #region tabTags
 
         private object GetDataSourceEdit_tabTags()
         {
+            if (_debug)
+                Console.WriteLine("GetDataSourceEdit_tabTags");
+
             return ABUIGHFData.LoadEntityFromCurrentBindingSource<tags, ABUIGHFSampleModel>(samplemodel.Tags, vTagsBindingSource, new string[] { "tags_id" });
         }
 
         private void AfterSaveAction_tabTags(object item)
         {
+            if (_debug)
+                Console.WriteLine("AfterSaveAction_tabTags");
+
             ABUIGHFData.SetBindingSourcePosition<tags, ABUIGHFSampleModel>(samplemodel.Tags, item, vTagsBindingSource);
         }
 
         private void Add_tabTags(object item)
         {
+            if (_debug)
+                Console.WriteLine("Add_tabTags");
+
             ABUIGHFData.Add<tags, ABUIGHFSampleModel>(samplemodel.Tags, item);
         }
 
         private void Update_tabTags(object item)
         {
+            if (_debug)
+                Console.WriteLine("Update_tabTags");
+
             ABUIGHFData.Update<tags, ABUIGHFSampleModel>(samplemodel.Tags, item);
         }
 
         private void Remove_tabTags(object item)
         {
+            if (_debug)
+                Console.WriteLine("Remove_tabTags");
+
             ABUIGHFData.Remove<tags, ABUIGHFSampleModel>(samplemodel.Tags, item);
         }
 

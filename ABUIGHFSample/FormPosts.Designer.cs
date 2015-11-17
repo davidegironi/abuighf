@@ -89,12 +89,12 @@
             this.titleDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.vPostsBindingSource = new System.Windows.Forms.BindingSource(this.components);
             this.panel_filters = new System.Windows.Forms.Panel();
+            this.button_messageboxsample = new System.Windows.Forms.Button();
             this.textBox_filter_title = new System.Windows.Forms.TextBox();
             this.panel_add1 = new System.Windows.Forms.Panel();
             this.label2 = new System.Windows.Forms.Label();
             this.textBox_totals = new System.Windows.Forms.TextBox();
             this.poststotagsBindingSource = new System.Windows.Forms.BindingSource(this.components);
-            this.button_messageboxsample = new System.Windows.Forms.Button();
             posts_titleLabel = new System.Windows.Forms.Label();
             posts_usernameLabel = new System.Windows.Forms.Label();
             posts_emailLabel = new System.Windows.Forms.Label();
@@ -683,6 +683,16 @@
             this.panel_filters.Size = new System.Drawing.Size(315, 54);
             this.panel_filters.TabIndex = 0;
             // 
+            // button_messageboxsample
+            // 
+            this.button_messageboxsample.Location = new System.Drawing.Point(12, 3);
+            this.button_messageboxsample.Name = "button_messageboxsample";
+            this.button_messageboxsample.Size = new System.Drawing.Size(120, 23);
+            this.button_messageboxsample.TabIndex = 1;
+            this.button_messageboxsample.Text = "MessageBox Sample";
+            this.button_messageboxsample.UseVisualStyleBackColor = true;
+            this.button_messageboxsample.Click += new System.EventHandler(this.button_messageboxsample_Click);
+            // 
             // textBox_filter_title
             // 
             this.textBox_filter_title.Location = new System.Drawing.Point(70, 28);
@@ -722,16 +732,6 @@
             // poststotagsBindingSource
             // 
             this.poststotagsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.poststotags);
-            // 
-            // button_messageboxsample
-            // 
-            this.button_messageboxsample.Location = new System.Drawing.Point(12, 3);
-            this.button_messageboxsample.Name = "button_messageboxsample";
-            this.button_messageboxsample.Size = new System.Drawing.Size(120, 23);
-            this.button_messageboxsample.TabIndex = 1;
-            this.button_messageboxsample.Text = "MessageBox Sample";
-            this.button_messageboxsample.UseVisualStyleBackColor = true;
-            this.button_messageboxsample.Click += new System.EventHandler(this.button_messageboxsample_Click);
             // 
             // FormPosts
             // 

@@ -11,6 +11,7 @@ namespace AB.UI.GHF
     {
         // Form
         public string formDeleteMessageBoxText = "Do you really want to delete this item?";
+        public string formDeleteManyMessageBoxText = "Do you really want to delete the selected items?";
         public string formDeleteMessageBoxTitle = "Deleting";
         public string formPermissionsDeniedMessageBoxTitle = "Alert";
         public string formPermissionsDeniedText = "You do not have permission for this operation.";
