@@ -871,9 +871,9 @@ namespace AB.UI.GHF
                 if (CheckFormPermission(false))
                 {
                     if (UIGHFApplication.LoggerEventsExpirationDays == null)
-                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, "Form-Build", "Form is Initialized");
+                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, "FormInitialized", "Form is initialized");
                     else
-                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, "Form-Build", "Form is Initialized", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
+                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, "FormInitialized", "Form is initialized", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
                 }
             }
 
@@ -1964,6 +1964,11 @@ namespace AB.UI.GHF
 
                 SetEditingModeTab(tabElement, EditingMode.C);
 
+                if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "AddClick", "Add is clicked");
+                else
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "AddClick", "Add is clicked", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
+
                 return true;
             }
             else if (tabElement.ElementListItem != null)
@@ -1972,6 +1977,11 @@ namespace AB.UI.GHF
                 tabElement.ElementListItem.BindingSourceEdit.AddNew();
 
                 SetEditingModeTab(tabElement, EditingMode.C);
+
+                if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "AddClick", "Add is clicked");
+                else
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "AddClick", "Add is clicked", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
 
                 return true;
             }
@@ -2059,6 +2069,11 @@ namespace AB.UI.GHF
 
             if (elselected)
             {
+                if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "UpdateClick", "Update is clicked");
+                else
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "UpdateClick", "Update is clicked", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
+
                 SetEditingModeTab(tabElement, EditingMode.U);
 
                 return true;
@@ -2121,6 +2136,11 @@ namespace AB.UI.GHF
 
             if (elselected)
             {
+                if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "RemoveClick", "Remove is clicked");
+                else
+                    LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "RemoveClick", "Remove is clicked", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
+
                 if (MessageBox.Show((elselecteditems != null && elselecteditems.Count() > 1 ? languageBase.formDeleteManyMessageBoxText : languageBase.formDeleteMessageBoxText), languageBase.formDeleteMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                 {
                     if (elselecteditems != null && elselecteditems.Count() > 1)
@@ -2165,6 +2185,14 @@ namespace AB.UI.GHF
                                 break;
                         }
 
+                        if (almostoneisdeleted)
+                        {
+                            if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                                LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "Delete", "One or more records are being deleted");
+                            else
+                                LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "Delete", "One or more records are being deleted", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
+                        }
+
                         if (!deleteerrors || almostoneisdeleted)
                         {
                             ResetLazyLoad(TabElements);
@@ -2207,6 +2235,11 @@ namespace AB.UI.GHF
         {
             object item = null;
 
+            if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "SaveClick", "Save is clicked");
+            else
+                LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "SaveClick", "Save is clicked", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
+
             if (tabElement.ElementItem != null)
             {
                 tabElement.ElementItem.BindingSourceEdit.EndEdit();
@@ -2238,6 +2271,11 @@ namespace AB.UI.GHF
                     { }
                     else if (tabElement.ElementTabs != null)
                     { }
+
+                    if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "Insert", "One record is being inserted");
+                    else
+                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "Insert", "One record is being inserted", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
                 }
                 catch (ArgumentException ex)
                 {
@@ -2260,9 +2298,10 @@ namespace AB.UI.GHF
             {
                 try
                 {
+                    bool dosave = true;
+
                     if (tabElement.ElementItem != null)
                     {
-                        bool dosave = true;
                         //check data consistency
                         if ((bool)tabElement.ElementItem.IsConsistencyCheckOnSaveEnabled)
                         {
@@ -2323,7 +2362,6 @@ namespace AB.UI.GHF
                     }
                     else if (tabElement.ElementListItem != null)
                     {
-                        bool dosave = true;
                         //check data consistency
                         if ((bool)tabElement.ElementListItem.IsConsistencyCheckOnSaveEnabled)
                         {
@@ -2386,6 +2424,14 @@ namespace AB.UI.GHF
                     { }
                     else if (tabElement.ElementTabs != null)
                     { }
+
+                    if (dosave)
+                    {
+                        if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                            LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "Update", "One record is being updated");
+                        else
+                            LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "Update", "One record is being updated", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
+                    }
                 }
                 catch (ArgumentException ex)
                 {
@@ -2420,6 +2466,11 @@ namespace AB.UI.GHF
                     { }
                     else if (tabElement.ElementTabs != null)
                     { }
+
+                    if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "Delete", "One record is being deleted");
+                    else
+                        LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "Delete", "One record is being deleted", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
                 }
                 catch (ArgumentException ex)
                 {
@@ -2479,6 +2530,11 @@ namespace AB.UI.GHF
         /// <param name="tabElement"></param>
         protected bool CancelClick(TabElement tabElement)
         {
+            if (UIGHFApplication.LoggerEventsExpirationDays == null)
+                LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "CancelClick", "Cancel is clicked");
+            else
+                LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "CancelClick", "Cancel is clicked", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
+
             if (tabElement.ElementItem != null)
             {
                 tabElement.ElementItem.BindingSourceEdit.CancelEdit();
