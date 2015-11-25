@@ -34,7 +34,7 @@ namespace AB.UIGHFSample
         {
             InitializeComponent();
 
-            Initialize(Program.uighfApplication, ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Form);
+            Initialize(Program.uighfApplication);
 
             if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
                 return;
@@ -360,28 +360,34 @@ namespace AB.UIGHFSample
 
             if (SaveClick(tabElement_tabPosts))
             {
-                posts post = samplemodel.Posts.Find((((DataRowView)vPostsBindingSource.Current).Row).Field<int>("posts_id"));
-                LoggerSQL.UpdateText(
-                    samplemodel.Posts.GetLogs(post).Last()._idstring,
-                    "Last mode was " + lasteditingmode);
+                if (IsLoggerEventsEnabled)
+                {
+                    posts post = samplemodel.Posts.Find((((DataRowView)vPostsBindingSource.Current).Row).Field<int>("posts_id"));
+                    LoggerSQL.UpdateText(
+                        samplemodel.Posts.GetLogs(post).Last()._idstring,
+                        "Last mode was " + lasteditingmode);
+                }
             }
         }
 
         private void button_history_Click(object sender, EventArgs e)
         {
-            Dictionary<string, Func<object, string>> parseFieldValuesFunc_tabPosts = new Dictionary<string, Func<object, string>>()
+            if (IsLoggerEventsEnabled)
             {
-                { "blogs_id", delegate(object o) { return samplemodel.Blogs.Find(int.Parse(o.ToString())).blogs_title; } }
-            };
+                Dictionary<string, Func<object, string>> parseFieldValuesFunc_tabPosts = new Dictionary<string, Func<object, string>>()
+                {
+                    { "blogs_id", delegate(object o) { return samplemodel.Blogs.Find(int.Parse(o.ToString())).blogs_title; } }
+                };
 
-            posts post = samplemodel.Posts.Find((((DataRowView)vPostsBindingSource.Current).Row).Field<int>("posts_id"));
-            new ABLoggerSQLEntityUIDataViewerForm(
-                samplemodel.Posts.GetLogs(post).ToArray(),
-                null,
-                new string[] { "posts_id" },
-                parseFieldValuesFunc_tabPosts,
-                false,
-                true).ShowDialog();
+                posts post = samplemodel.Posts.Find((((DataRowView)vPostsBindingSource.Current).Row).Field<int>("posts_id"));
+                new ABLoggerSQLEntityUIDataViewerForm(
+                    samplemodel.Posts.GetLogs(post).ToArray(),
+                    null,
+                    new string[] { "posts_id" },
+                    parseFieldValuesFunc_tabPosts,
+                    false,
+                    true).ShowDialog();
+            }
         }
 
         #endregion
