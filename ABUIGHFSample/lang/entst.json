@@ -17,7 +17,7 @@
     "Form-mainExitMessageBoxTitle":"-Exit",
     "Form-mainUserNotLoggedMessageBoxText":"-User not logged in.",
     "Form-mainUserNotLoggedMessageBoxTitle":"-Error",
-    "Form-mainLoggedInToolStripStatusLabelText":"-Logged in as:",
+    "Form-mainLoggedInToolStripStatusLabelText":"-Logged in as: ",
     "Form-mainNotLoggedInToolStripStatusLabelText":"-Not logged in",
     "Form-mainLoginToolStripStatusLabelText":"-Login",
     "Form-mainLogoutToolStripStatusLabelText":"-Logout",
