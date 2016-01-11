@@ -2673,7 +2673,7 @@ namespace AB.UI.GHF
         /// Set EditingMode for the Main view
         /// </summary>
         /// <param name="action"></param>
-        private void SetEditingMode(EditingMode action)
+        protected void SetEditingMode(EditingMode action)
         {
             if (action == EditingMode.C || action == EditingMode.U || action == EditingMode.childC || action == EditingMode.childU)
             {
@@ -2737,7 +2737,7 @@ namespace AB.UI.GHF
         /// </summary>
         /// <param name="tabElement"></param>
         /// <param name="action"></param>
-        private void SetEditingModeTab(TabElement tabElement, EditingMode action)
+        protected void SetEditingModeTab(TabElement tabElement, EditingMode action)
         {
             if (action == EditingMode.C || action == EditingMode.R || action == EditingMode.U || action == EditingMode.D)
             {
