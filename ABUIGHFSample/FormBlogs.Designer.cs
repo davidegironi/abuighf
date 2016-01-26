@@ -63,6 +63,20 @@
             this.tabPage_tabPostslist = new System.Windows.Forms.TabPage();
             this.panel_tabPostslist_data = new System.Windows.Forms.Panel();
             this.tabControl_tabPostslist = new System.Windows.Forms.TabControl();
+            this.tabPage_tabPostslist_tabPosts = new System.Windows.Forms.TabPage();
+            this.panel_tabPostslist_tabPosts_actions = new System.Windows.Forms.Panel();
+            this.button_tabPostslist_tabPosts_delete = new System.Windows.Forms.Button();
+            this.button_tabPostslist_tabPosts_edit = new System.Windows.Forms.Button();
+            this.button_tabPostslist_tabPosts_new = new System.Windows.Forms.Button();
+            this.panel_tabPostslist_tabPosts_data = new System.Windows.Forms.Panel();
+            this.posts_emailTextBox = new System.Windows.Forms.TextBox();
+            this.postsBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.posts_textTextBox = new System.Windows.Forms.TextBox();
+            this.posts_usernameTextBox = new System.Windows.Forms.TextBox();
+            this.posts_titleTextBox = new System.Windows.Forms.TextBox();
+            this.panel_tabPostslist_tabPosts_updates = new System.Windows.Forms.Panel();
+            this.button_tabPostslist_tabPosts_cancel = new System.Windows.Forms.Button();
+            this.button_tabPostslist_tabPosts_save = new System.Windows.Forms.Button();
             this.tabPage_tabPostslist_tabCommentslist = new System.Windows.Forms.TabPage();
             this.panel_tabPostslist_tabCommentslist_data = new System.Windows.Forms.Panel();
             this.tabControl_tabPostslist_tabCommentslist = new System.Windows.Forms.TabControl();
@@ -94,20 +108,6 @@
             this.dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list = new System.Windows.Forms.DataGridView();
             this.panel_tabPostslist_tabCommentslist_list = new System.Windows.Forms.Panel();
             this.dataGridView_tabPostslist_tabCommentslist_list = new System.Windows.Forms.DataGridView();
-            this.tabPage_tabPostslist_tabPosts = new System.Windows.Forms.TabPage();
-            this.panel_tabPostslist_tabPosts_actions = new System.Windows.Forms.Panel();
-            this.button_tabPostslist_tabPosts_delete = new System.Windows.Forms.Button();
-            this.button_tabPostslist_tabPosts_edit = new System.Windows.Forms.Button();
-            this.button_tabPostslist_tabPosts_new = new System.Windows.Forms.Button();
-            this.panel_tabPostslist_tabPosts_data = new System.Windows.Forms.Panel();
-            this.posts_emailTextBox = new System.Windows.Forms.TextBox();
-            this.postsBindingSource = new System.Windows.Forms.BindingSource(this.components);
-            this.posts_textTextBox = new System.Windows.Forms.TextBox();
-            this.posts_usernameTextBox = new System.Windows.Forms.TextBox();
-            this.posts_titleTextBox = new System.Windows.Forms.TextBox();
-            this.panel_tabPostslist_tabPosts_updates = new System.Windows.Forms.Panel();
-            this.button_tabPostslist_tabPosts_cancel = new System.Windows.Forms.Button();
-            this.button_tabPostslist_tabPosts_save = new System.Windows.Forms.Button();
             this.panel_tabPostslist_list = new System.Windows.Forms.Panel();
             this.dataGridView_tabPostslist_list = new System.Windows.Forms.DataGridView();
             this.panel2 = new System.Windows.Forms.Panel();
@@ -152,6 +152,11 @@
             this.tabPage_tabPostslist.SuspendLayout();
             this.panel_tabPostslist_data.SuspendLayout();
             this.tabControl_tabPostslist.SuspendLayout();
+            this.tabPage_tabPostslist_tabPosts.SuspendLayout();
+            this.panel_tabPostslist_tabPosts_actions.SuspendLayout();
+            this.panel_tabPostslist_tabPosts_data.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.postsBindingSource)).BeginInit();
+            this.panel_tabPostslist_tabPosts_updates.SuspendLayout();
             this.tabPage_tabPostslist_tabCommentslist.SuspendLayout();
             this.panel_tabPostslist_tabCommentslist_data.SuspendLayout();
             this.tabControl_tabPostslist_tabCommentslist.SuspendLayout();
@@ -169,11 +174,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list)).BeginInit();
             this.panel_tabPostslist_tabCommentslist_list.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_tabPostslist_tabCommentslist_list)).BeginInit();
-            this.tabPage_tabPostslist_tabPosts.SuspendLayout();
-            this.panel_tabPostslist_tabPosts_actions.SuspendLayout();
-            this.panel_tabPostslist_tabPosts_data.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.postsBindingSource)).BeginInit();
-            this.panel_tabPostslist_tabPosts_updates.SuspendLayout();
             this.panel_tabPostslist_list.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_tabPostslist_list)).BeginInit();
             this.panel2.SuspendLayout();
@@ -457,6 +457,137 @@
             this.tabControl_tabPostslist.SelectedIndex = 0;
             this.tabControl_tabPostslist.Size = new System.Drawing.Size(376, 394);
             this.tabControl_tabPostslist.TabIndex = 5;
+            // 
+            // tabPage_tabPostslist_tabPosts
+            // 
+            this.tabPage_tabPostslist_tabPosts.Controls.Add(this.panel_tabPostslist_tabPosts_actions);
+            this.tabPage_tabPostslist_tabPosts.Controls.Add(this.panel_tabPostslist_tabPosts_data);
+            this.tabPage_tabPostslist_tabPosts.Controls.Add(this.panel_tabPostslist_tabPosts_updates);
+            this.tabPage_tabPostslist_tabPosts.Location = new System.Drawing.Point(4, 22);
+            this.tabPage_tabPostslist_tabPosts.Name = "tabPage_tabPostslist_tabPosts";
+            this.tabPage_tabPostslist_tabPosts.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage_tabPostslist_tabPosts.Size = new System.Drawing.Size(368, 368);
+            this.tabPage_tabPostslist_tabPosts.TabIndex = 0;
+            this.tabPage_tabPostslist_tabPosts.Text = "Info";
+            this.tabPage_tabPostslist_tabPosts.UseVisualStyleBackColor = true;
+            // 
+            // panel_tabPostslist_tabPosts_actions
+            // 
+            this.panel_tabPostslist_tabPosts_actions.Controls.Add(this.button_tabPostslist_tabPosts_delete);
+            this.panel_tabPostslist_tabPosts_actions.Controls.Add(this.button_tabPostslist_tabPosts_edit);
+            this.panel_tabPostslist_tabPosts_actions.Controls.Add(this.button_tabPostslist_tabPosts_new);
+            this.panel_tabPostslist_tabPosts_actions.Location = new System.Drawing.Point(3, 6);
+            this.panel_tabPostslist_tabPosts_actions.Name = "panel_tabPostslist_tabPosts_actions";
+            this.panel_tabPostslist_tabPosts_actions.Size = new System.Drawing.Size(359, 40);
+            this.panel_tabPostslist_tabPosts_actions.TabIndex = 1;
+            // 
+            // button_tabPostslist_tabPosts_delete
+            // 
+            this.button_tabPostslist_tabPosts_delete.Location = new System.Drawing.Point(165, 3);
+            this.button_tabPostslist_tabPosts_delete.Name = "button_tabPostslist_tabPosts_delete";
+            this.button_tabPostslist_tabPosts_delete.Size = new System.Drawing.Size(75, 23);
+            this.button_tabPostslist_tabPosts_delete.TabIndex = 5;
+            this.button_tabPostslist_tabPosts_delete.Text = "Delete";
+            this.button_tabPostslist_tabPosts_delete.UseVisualStyleBackColor = true;
+            // 
+            // button_tabPostslist_tabPosts_edit
+            // 
+            this.button_tabPostslist_tabPosts_edit.Location = new System.Drawing.Point(84, 3);
+            this.button_tabPostslist_tabPosts_edit.Name = "button_tabPostslist_tabPosts_edit";
+            this.button_tabPostslist_tabPosts_edit.Size = new System.Drawing.Size(75, 23);
+            this.button_tabPostslist_tabPosts_edit.TabIndex = 4;
+            this.button_tabPostslist_tabPosts_edit.Text = "Edit";
+            this.button_tabPostslist_tabPosts_edit.UseVisualStyleBackColor = true;
+            // 
+            // button_tabPostslist_tabPosts_new
+            // 
+            this.button_tabPostslist_tabPosts_new.Location = new System.Drawing.Point(3, 3);
+            this.button_tabPostslist_tabPosts_new.Name = "button_tabPostslist_tabPosts_new";
+            this.button_tabPostslist_tabPosts_new.Size = new System.Drawing.Size(75, 23);
+            this.button_tabPostslist_tabPosts_new.TabIndex = 3;
+            this.button_tabPostslist_tabPosts_new.Text = "New";
+            this.button_tabPostslist_tabPosts_new.UseVisualStyleBackColor = true;
+            this.button_tabPostslist_tabPosts_new.Click += new System.EventHandler(this.button_tabPostslist_tabPosts_new_Click);
+            // 
+            // panel_tabPostslist_tabPosts_data
+            // 
+            this.panel_tabPostslist_tabPosts_data.Controls.Add(posts_emailLabel);
+            this.panel_tabPostslist_tabPosts_data.Controls.Add(this.posts_emailTextBox);
+            this.panel_tabPostslist_tabPosts_data.Controls.Add(posts_textLabel);
+            this.panel_tabPostslist_tabPosts_data.Controls.Add(this.posts_textTextBox);
+            this.panel_tabPostslist_tabPosts_data.Controls.Add(posts_usernameLabel);
+            this.panel_tabPostslist_tabPosts_data.Controls.Add(this.posts_usernameTextBox);
+            this.panel_tabPostslist_tabPosts_data.Controls.Add(posts_titleLabel);
+            this.panel_tabPostslist_tabPosts_data.Controls.Add(this.posts_titleTextBox);
+            this.panel_tabPostslist_tabPosts_data.Location = new System.Drawing.Point(3, 49);
+            this.panel_tabPostslist_tabPosts_data.Name = "panel_tabPostslist_tabPosts_data";
+            this.panel_tabPostslist_tabPosts_data.Size = new System.Drawing.Size(359, 160);
+            this.panel_tabPostslist_tabPosts_data.TabIndex = 2;
+            // 
+            // posts_emailTextBox
+            // 
+            this.posts_emailTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.postsBindingSource, "posts_email", true));
+            this.posts_emailTextBox.Location = new System.Drawing.Point(117, 64);
+            this.posts_emailTextBox.Name = "posts_emailTextBox";
+            this.posts_emailTextBox.Size = new System.Drawing.Size(100, 20);
+            this.posts_emailTextBox.TabIndex = 9;
+            // 
+            // postsBindingSource
+            // 
+            this.postsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.posts);
+            // 
+            // posts_textTextBox
+            // 
+            this.posts_textTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.postsBindingSource, "posts_text", true));
+            this.posts_textTextBox.Location = new System.Drawing.Point(8, 103);
+            this.posts_textTextBox.Multiline = true;
+            this.posts_textTextBox.Name = "posts_textTextBox";
+            this.posts_textTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Both;
+            this.posts_textTextBox.Size = new System.Drawing.Size(348, 50);
+            this.posts_textTextBox.TabIndex = 7;
+            // 
+            // posts_usernameTextBox
+            // 
+            this.posts_usernameTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.postsBindingSource, "posts_username", true));
+            this.posts_usernameTextBox.Location = new System.Drawing.Point(8, 64);
+            this.posts_usernameTextBox.Name = "posts_usernameTextBox";
+            this.posts_usernameTextBox.Size = new System.Drawing.Size(100, 20);
+            this.posts_usernameTextBox.TabIndex = 5;
+            // 
+            // posts_titleTextBox
+            // 
+            this.posts_titleTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.postsBindingSource, "posts_title", true));
+            this.posts_titleTextBox.Location = new System.Drawing.Point(8, 25);
+            this.posts_titleTextBox.Name = "posts_titleTextBox";
+            this.posts_titleTextBox.Size = new System.Drawing.Size(348, 20);
+            this.posts_titleTextBox.TabIndex = 3;
+            // 
+            // panel_tabPostslist_tabPosts_updates
+            // 
+            this.panel_tabPostslist_tabPosts_updates.Controls.Add(this.button_tabPostslist_tabPosts_cancel);
+            this.panel_tabPostslist_tabPosts_updates.Controls.Add(this.button_tabPostslist_tabPosts_save);
+            this.panel_tabPostslist_tabPosts_updates.Location = new System.Drawing.Point(3, 215);
+            this.panel_tabPostslist_tabPosts_updates.Name = "panel_tabPostslist_tabPosts_updates";
+            this.panel_tabPostslist_tabPosts_updates.Size = new System.Drawing.Size(359, 40);
+            this.panel_tabPostslist_tabPosts_updates.TabIndex = 3;
+            // 
+            // button_tabPostslist_tabPosts_cancel
+            // 
+            this.button_tabPostslist_tabPosts_cancel.Location = new System.Drawing.Point(281, 3);
+            this.button_tabPostslist_tabPosts_cancel.Name = "button_tabPostslist_tabPosts_cancel";
+            this.button_tabPostslist_tabPosts_cancel.Size = new System.Drawing.Size(75, 23);
+            this.button_tabPostslist_tabPosts_cancel.TabIndex = 6;
+            this.button_tabPostslist_tabPosts_cancel.Text = "Cancel";
+            this.button_tabPostslist_tabPosts_cancel.UseVisualStyleBackColor = true;
+            // 
+            // button_tabPostslist_tabPosts_save
+            // 
+            this.button_tabPostslist_tabPosts_save.Location = new System.Drawing.Point(200, 3);
+            this.button_tabPostslist_tabPosts_save.Name = "button_tabPostslist_tabPosts_save";
+            this.button_tabPostslist_tabPosts_save.Size = new System.Drawing.Size(75, 23);
+            this.button_tabPostslist_tabPosts_save.TabIndex = 5;
+            this.button_tabPostslist_tabPosts_save.Text = "Save";
+            this.button_tabPostslist_tabPosts_save.UseVisualStyleBackColor = true;
             // 
             // tabPage_tabPostslist_tabCommentslist
             // 
@@ -776,137 +907,6 @@
             this.dataGridView_tabPostslist_tabCommentslist_list.Size = new System.Drawing.Size(356, 80);
             this.dataGridView_tabPostslist_tabCommentslist_list.TabIndex = 4;
             // 
-            // tabPage_tabPostslist_tabPosts
-            // 
-            this.tabPage_tabPostslist_tabPosts.Controls.Add(this.panel_tabPostslist_tabPosts_actions);
-            this.tabPage_tabPostslist_tabPosts.Controls.Add(this.panel_tabPostslist_tabPosts_data);
-            this.tabPage_tabPostslist_tabPosts.Controls.Add(this.panel_tabPostslist_tabPosts_updates);
-            this.tabPage_tabPostslist_tabPosts.Location = new System.Drawing.Point(4, 22);
-            this.tabPage_tabPostslist_tabPosts.Name = "tabPage_tabPostslist_tabPosts";
-            this.tabPage_tabPostslist_tabPosts.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage_tabPostslist_tabPosts.Size = new System.Drawing.Size(368, 368);
-            this.tabPage_tabPostslist_tabPosts.TabIndex = 0;
-            this.tabPage_tabPostslist_tabPosts.Text = "Info";
-            this.tabPage_tabPostslist_tabPosts.UseVisualStyleBackColor = true;
-            // 
-            // panel_tabPostslist_tabPosts_actions
-            // 
-            this.panel_tabPostslist_tabPosts_actions.Controls.Add(this.button_tabPostslist_tabPosts_delete);
-            this.panel_tabPostslist_tabPosts_actions.Controls.Add(this.button_tabPostslist_tabPosts_edit);
-            this.panel_tabPostslist_tabPosts_actions.Controls.Add(this.button_tabPostslist_tabPosts_new);
-            this.panel_tabPostslist_tabPosts_actions.Location = new System.Drawing.Point(3, 6);
-            this.panel_tabPostslist_tabPosts_actions.Name = "panel_tabPostslist_tabPosts_actions";
-            this.panel_tabPostslist_tabPosts_actions.Size = new System.Drawing.Size(359, 40);
-            this.panel_tabPostslist_tabPosts_actions.TabIndex = 1;
-            // 
-            // button_tabPostslist_tabPosts_delete
-            // 
-            this.button_tabPostslist_tabPosts_delete.Location = new System.Drawing.Point(165, 3);
-            this.button_tabPostslist_tabPosts_delete.Name = "button_tabPostslist_tabPosts_delete";
-            this.button_tabPostslist_tabPosts_delete.Size = new System.Drawing.Size(75, 23);
-            this.button_tabPostslist_tabPosts_delete.TabIndex = 5;
-            this.button_tabPostslist_tabPosts_delete.Text = "Delete";
-            this.button_tabPostslist_tabPosts_delete.UseVisualStyleBackColor = true;
-            // 
-            // button_tabPostslist_tabPosts_edit
-            // 
-            this.button_tabPostslist_tabPosts_edit.Location = new System.Drawing.Point(84, 3);
-            this.button_tabPostslist_tabPosts_edit.Name = "button_tabPostslist_tabPosts_edit";
-            this.button_tabPostslist_tabPosts_edit.Size = new System.Drawing.Size(75, 23);
-            this.button_tabPostslist_tabPosts_edit.TabIndex = 4;
-            this.button_tabPostslist_tabPosts_edit.Text = "Edit";
-            this.button_tabPostslist_tabPosts_edit.UseVisualStyleBackColor = true;
-            // 
-            // button_tabPostslist_tabPosts_new
-            // 
-            this.button_tabPostslist_tabPosts_new.Location = new System.Drawing.Point(3, 3);
-            this.button_tabPostslist_tabPosts_new.Name = "button_tabPostslist_tabPosts_new";
-            this.button_tabPostslist_tabPosts_new.Size = new System.Drawing.Size(75, 23);
-            this.button_tabPostslist_tabPosts_new.TabIndex = 3;
-            this.button_tabPostslist_tabPosts_new.Text = "New";
-            this.button_tabPostslist_tabPosts_new.UseVisualStyleBackColor = true;
-            this.button_tabPostslist_tabPosts_new.Click += new System.EventHandler(this.button_tabPostslist_tabPosts_new_Click);
-            // 
-            // panel_tabPostslist_tabPosts_data
-            // 
-            this.panel_tabPostslist_tabPosts_data.Controls.Add(posts_emailLabel);
-            this.panel_tabPostslist_tabPosts_data.Controls.Add(this.posts_emailTextBox);
-            this.panel_tabPostslist_tabPosts_data.Controls.Add(posts_textLabel);
-            this.panel_tabPostslist_tabPosts_data.Controls.Add(this.posts_textTextBox);
-            this.panel_tabPostslist_tabPosts_data.Controls.Add(posts_usernameLabel);
-            this.panel_tabPostslist_tabPosts_data.Controls.Add(this.posts_usernameTextBox);
-            this.panel_tabPostslist_tabPosts_data.Controls.Add(posts_titleLabel);
-            this.panel_tabPostslist_tabPosts_data.Controls.Add(this.posts_titleTextBox);
-            this.panel_tabPostslist_tabPosts_data.Location = new System.Drawing.Point(3, 49);
-            this.panel_tabPostslist_tabPosts_data.Name = "panel_tabPostslist_tabPosts_data";
-            this.panel_tabPostslist_tabPosts_data.Size = new System.Drawing.Size(359, 160);
-            this.panel_tabPostslist_tabPosts_data.TabIndex = 2;
-            // 
-            // posts_emailTextBox
-            // 
-            this.posts_emailTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.postsBindingSource, "posts_email", true));
-            this.posts_emailTextBox.Location = new System.Drawing.Point(117, 64);
-            this.posts_emailTextBox.Name = "posts_emailTextBox";
-            this.posts_emailTextBox.Size = new System.Drawing.Size(100, 20);
-            this.posts_emailTextBox.TabIndex = 9;
-            // 
-            // postsBindingSource
-            // 
-            this.postsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.posts);
-            // 
-            // posts_textTextBox
-            // 
-            this.posts_textTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.postsBindingSource, "posts_text", true));
-            this.posts_textTextBox.Location = new System.Drawing.Point(8, 103);
-            this.posts_textTextBox.Multiline = true;
-            this.posts_textTextBox.Name = "posts_textTextBox";
-            this.posts_textTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.posts_textTextBox.Size = new System.Drawing.Size(348, 50);
-            this.posts_textTextBox.TabIndex = 7;
-            // 
-            // posts_usernameTextBox
-            // 
-            this.posts_usernameTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.postsBindingSource, "posts_username", true));
-            this.posts_usernameTextBox.Location = new System.Drawing.Point(8, 64);
-            this.posts_usernameTextBox.Name = "posts_usernameTextBox";
-            this.posts_usernameTextBox.Size = new System.Drawing.Size(100, 20);
-            this.posts_usernameTextBox.TabIndex = 5;
-            // 
-            // posts_titleTextBox
-            // 
-            this.posts_titleTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.postsBindingSource, "posts_title", true));
-            this.posts_titleTextBox.Location = new System.Drawing.Point(8, 25);
-            this.posts_titleTextBox.Name = "posts_titleTextBox";
-            this.posts_titleTextBox.Size = new System.Drawing.Size(348, 20);
-            this.posts_titleTextBox.TabIndex = 3;
-            // 
-            // panel_tabPostslist_tabPosts_updates
-            // 
-            this.panel_tabPostslist_tabPosts_updates.Controls.Add(this.button_tabPostslist_tabPosts_cancel);
-            this.panel_tabPostslist_tabPosts_updates.Controls.Add(this.button_tabPostslist_tabPosts_save);
-            this.panel_tabPostslist_tabPosts_updates.Location = new System.Drawing.Point(3, 215);
-            this.panel_tabPostslist_tabPosts_updates.Name = "panel_tabPostslist_tabPosts_updates";
-            this.panel_tabPostslist_tabPosts_updates.Size = new System.Drawing.Size(359, 40);
-            this.panel_tabPostslist_tabPosts_updates.TabIndex = 3;
-            // 
-            // button_tabPostslist_tabPosts_cancel
-            // 
-            this.button_tabPostslist_tabPosts_cancel.Location = new System.Drawing.Point(281, 3);
-            this.button_tabPostslist_tabPosts_cancel.Name = "button_tabPostslist_tabPosts_cancel";
-            this.button_tabPostslist_tabPosts_cancel.Size = new System.Drawing.Size(75, 23);
-            this.button_tabPostslist_tabPosts_cancel.TabIndex = 6;
-            this.button_tabPostslist_tabPosts_cancel.Text = "Cancel";
-            this.button_tabPostslist_tabPosts_cancel.UseVisualStyleBackColor = true;
-            // 
-            // button_tabPostslist_tabPosts_save
-            // 
-            this.button_tabPostslist_tabPosts_save.Location = new System.Drawing.Point(200, 3);
-            this.button_tabPostslist_tabPosts_save.Name = "button_tabPostslist_tabPosts_save";
-            this.button_tabPostslist_tabPosts_save.Size = new System.Drawing.Size(75, 23);
-            this.button_tabPostslist_tabPosts_save.TabIndex = 5;
-            this.button_tabPostslist_tabPosts_save.Text = "Save";
-            this.button_tabPostslist_tabPosts_save.UseVisualStyleBackColor = true;
-            // 
             // panel_tabPostslist_list
             // 
             this.panel_tabPostslist_list.Controls.Add(this.dataGridView_tabPostslist_list);
@@ -1146,6 +1146,12 @@
             this.tabPage_tabPostslist.ResumeLayout(false);
             this.panel_tabPostslist_data.ResumeLayout(false);
             this.tabControl_tabPostslist.ResumeLayout(false);
+            this.tabPage_tabPostslist_tabPosts.ResumeLayout(false);
+            this.panel_tabPostslist_tabPosts_actions.ResumeLayout(false);
+            this.panel_tabPostslist_tabPosts_data.ResumeLayout(false);
+            this.panel_tabPostslist_tabPosts_data.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.postsBindingSource)).EndInit();
+            this.panel_tabPostslist_tabPosts_updates.ResumeLayout(false);
             this.tabPage_tabPostslist_tabCommentslist.ResumeLayout(false);
             this.panel_tabPostslist_tabCommentslist_data.ResumeLayout(false);
             this.tabControl_tabPostslist_tabCommentslist.ResumeLayout(false);
@@ -1165,12 +1171,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_tabPostslist_tabCommentslist_tabCommentsuseful_list)).EndInit();
             this.panel_tabPostslist_tabCommentslist_list.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_tabPostslist_tabCommentslist_list)).EndInit();
-            this.tabPage_tabPostslist_tabPosts.ResumeLayout(false);
-            this.panel_tabPostslist_tabPosts_actions.ResumeLayout(false);
-            this.panel_tabPostslist_tabPosts_data.ResumeLayout(false);
-            this.panel_tabPostslist_tabPosts_data.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.postsBindingSource)).EndInit();
-            this.panel_tabPostslist_tabPosts_updates.ResumeLayout(false);
             this.panel_tabPostslist_list.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_tabPostslist_list)).EndInit();
             this.panel2.ResumeLayout(false);

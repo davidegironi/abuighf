@@ -16,7 +16,7 @@ namespace AB.UIGHFSample
             new ABUIGHFApplication.ABUIGHFApplicationConfig
             {
                 licenseLevel = ABUIGHFApplication.ABUIGHFApplicationConfig.LicenseLevel.Block,
-                permissionsLevel = ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.FormTab,
+                permissionsLevel = ABUIGHFApplication.ABUIGHFApplicationConfig.PermissionsLevel.Disabled,
                 permissionsConnectionString = ConfigurationManager.AppSettings["permissionsConnectionString"],
                 isSettingsEnabled = true,
                 settingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"],

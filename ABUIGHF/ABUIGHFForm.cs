@@ -128,6 +128,11 @@ namespace AB.UI.GHF
         protected List<Type> DisableReadonlyCheckOnSetEditingModeControlCollection = new List<Type>();
 
         /// <summary>
+        /// Set controls type with recursion enabled on SetEditing
+        /// </summary>
+        protected List<Type> RecursionSetEditingModeControlTypeCollection = new List<Type>();
+
+        /// <summary>
         /// Concurrency Helper Record used to define current record editing
         /// </summary>
         public struct ConcurrencyHelperRecord
@@ -798,6 +803,13 @@ namespace AB.UI.GHF
         public ABUIGHFForm()
         {
             IsBindingSourceMainMultiselect = false;
+            RecursionSetEditingModeControlTypeCollection = new List<Type>()
+            {
+                typeof(Panel),
+                typeof(TabControl),
+                typeof(TabPage),
+                typeof(GroupBox)
+            };
         }
 
         /// <summary>
@@ -2687,15 +2699,15 @@ namespace AB.UI.GHF
                     }
                 }
 
-                ChangePanelControlsStatus(PanelFiltersMain, false);
+                ChangeChildControlsStatus(PanelFiltersMain, false);
 
-                ChangePanelControlsStatus(PanelListMain, false);
+                ChangeChildControlsStatus(PanelListMain, false);
 
                 if (PanelsExtraMain != null)
                 {
                     foreach (Panel panel in PanelsExtraMain)
                     {
-                        ChangePanelControlsStatus(panel, false);
+                        ChangeChildControlsStatus(panel, false);
                     }
                 }
 
@@ -2713,15 +2725,15 @@ namespace AB.UI.GHF
                     tabPage.Enabled = true;
                 }
 
-                ChangePanelControlsStatus(PanelFiltersMain, true);
+                ChangeChildControlsStatus(PanelFiltersMain, true);
 
-                ChangePanelControlsStatus(PanelListMain, true);
+                ChangeChildControlsStatus(PanelListMain, true);
 
                 if (PanelsExtraMain != null)
                 {
                     foreach (Panel panel in PanelsExtraMain)
                     {
-                        ChangePanelControlsStatus(panel, true);
+                        ChangeChildControlsStatus(panel, true);
                     }
                 }
 
@@ -2757,17 +2769,19 @@ namespace AB.UI.GHF
 
                 if (tabElement.ElementItem != null)
                 {
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelData, true);
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelActions, false);
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelUpdates, true);
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelData, true, true);
+
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelActions, false);
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelUpdates, true);
                 }
                 else if (tabElement.ElementListItem != null)
                 {
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelData, true);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelFilters, false);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelList, false);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelActions, false);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelUpdates, true);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelData, true, true);
+
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelFilters, false);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelList, false);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelActions, false);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelUpdates, true);
                 }
                 else if (tabElement.ElementListTabs != null)
                 { }
@@ -2787,17 +2801,19 @@ namespace AB.UI.GHF
 
                 if (tabElement.ElementItem != null)
                 {
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelData, false);
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelActions, true);
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelUpdates, false);
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelData, false, true);
+
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelActions, true);
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelUpdates, false);
                 }
                 else if (tabElement.ElementListItem != null)
                 {
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelData, false);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelFilters, true);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelList, true);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelActions, true);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelUpdates, false);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelData, false, true);
+
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelFilters, true);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelList, true);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelActions, true);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelUpdates, false);
                 }
                 else if (tabElement.ElementListTabs != null)
                 {
@@ -2811,9 +2827,10 @@ namespace AB.UI.GHF
                         tabPage.Enabled = true;
                     }
 
-                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelData, true);
-                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelFilters, true);
-                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelList, true);
+                    ChangeChildControlsStatus(tabElement.ElementListTabs.PanelData, true, false);
+
+                    ChangeChildControlsStatus(tabElement.ElementListTabs.PanelFilters, true);
+                    ChangeChildControlsStatus(tabElement.ElementListTabs.PanelList, true);
                 }
                 else if (tabElement.ElementTabs != null)
                 {
@@ -2827,24 +2844,26 @@ namespace AB.UI.GHF
                         tabPage.Enabled = true;
                     }
 
-                    ChangePanelControlsStatus(tabElement.ElementTabs.PanelData, true);
+                    ChangeChildControlsStatus(tabElement.ElementTabs.PanelData, true, false);
                 }
             }
             else if (action == EditingMode.parentU)
             {
                 if (tabElement.ElementItem != null)
                 {
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelData, false);
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelActions, false);
-                    ChangePanelControlsStatus(tabElement.ElementItem.PanelUpdates, false);
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelData, false, true);
+
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelActions, false);
+                    ChangeChildControlsStatus(tabElement.ElementItem.PanelUpdates, false);
                 }
                 else if (tabElement.ElementListItem != null)
                 {
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelData, false);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelFilters, false);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelList, false);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelActions, false);
-                    ChangePanelControlsStatus(tabElement.ElementListItem.PanelUpdates, false);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelData, false, true);
+
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelFilters, false);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelList, false);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelActions, false);
+                    ChangeChildControlsStatus(tabElement.ElementListItem.PanelUpdates, false);
                 }
                 else if (tabElement.ElementListTabs != null)
                 {
@@ -2856,8 +2875,8 @@ namespace AB.UI.GHF
                     bool tabenabled = false;
                     tabenabled = HasTabPageEnabled(tabElement.ElementListTabs.TabElements, tabElement.ElementListTabs.TabControlElement);
 
-                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelFilters, false);
-                    ChangePanelControlsStatus(tabElement.ElementListTabs.PanelList, false);
+                    ChangeChildControlsStatus(tabElement.ElementListTabs.PanelFilters, false);
+                    ChangeChildControlsStatus(tabElement.ElementListTabs.PanelList, false);
 
                     foreach (TabPage tabPage in tabElement.ElementListTabs.TabControlElement.TabPages)
                     {
@@ -2869,7 +2888,7 @@ namespace AB.UI.GHF
 
                     if (!tabenabled)
                     {
-                        ChangePanelControlsStatus(tabElement.ElementListTabs.PanelData, false);
+                        ChangeChildControlsStatus(tabElement.ElementListTabs.PanelData, false, true);
                     }
                 }
                 else if (tabElement.ElementTabs != null)
@@ -2892,52 +2911,71 @@ namespace AB.UI.GHF
 
                     if (!tabenabled)
                     {
-                        ChangePanelControlsStatus(tabElement.ElementTabs.PanelData, false);
+                        ChangeChildControlsStatus(tabElement.ElementTabs.PanelData, false, true);
                     }
                 }
             }
         }
 
         /// <summary>
-        /// Change the status of every Control in a Panel
+        /// Change the status of every child Control
         /// </summary>
-        /// <param name="panel"></param>
+        /// <param name="control"></param>
         /// <param name="enable"></param>
         /// <param name="checkReadonly"></param>
-        private void ChangePanelControlsStatus(Panel panel, bool enable, bool checkReadonly)
+        /// <param name="recursionEnabled"></param>
+        private void ChangeChildControlsStatus(Control control, bool enable, bool checkReadonly, bool recursionEnabled)
         {
-            if (panel != null)
+            if (control != null)
             {
-                foreach (Control c in panel.Controls)
+                foreach (Control c in control.Controls)
                 {
-                    if (checkReadonly)
+                    if (RecursionSetEditingModeControlTypeCollection.Contains(c.GetType()) && recursionEnabled)
                     {
-                        var property = c.GetType().GetProperty("ReadOnly");
-                        if (!DisableReadonlyCheckOnSetEditingModeControlCollection.Contains(c.GetType()) && property != null)
+                        ChangeChildControlsStatus(c, enable, checkReadonly, recursionEnabled);
+                    }
+                    else
+                    {
+                        if (checkReadonly)
                         {
-                            property.SetValue(c, !enable, null);
+                            var property = c.GetType().GetProperty("ReadOnly");
+                            if (!DisableReadonlyCheckOnSetEditingModeControlCollection.Contains(c.GetType()) && property != null)
+                            {
+                                property.SetValue(c, !enable, null);
+                            }
+                            else
+                            {
+                                c.Enabled = enable;
+                            }
                         }
                         else
                         {
                             c.Enabled = enable;
                         }
                     }
-                    else
-                    {
-                        c.Enabled = enable;
-                    }
                 }
             }
         }
 
         /// <summary>
-        /// Change the status of every Control in a Panel, check Readonly by default
+        /// Change the status of every child Control, check Readonly by default
         /// </summary>
-        /// <param name="panel"></param>
+        /// <param name="control"></param>
         /// <param name="enable"></param>
-        private void ChangePanelControlsStatus(Panel panel, bool enable)
+        /// <param name="recursionEnabled"></param>
+        private void ChangeChildControlsStatus(Control control, bool enable, bool recursionEnabled)
         {
-            ChangePanelControlsStatus(panel, enable, true);
+            ChangeChildControlsStatus(control, enable, true, recursionEnabled);
+        }
+
+        /// <summary>
+        /// Change the status of every child Control, check Readonly by default, recursion not enabled
+        /// </summary>
+        /// <param name="control"></param>
+        /// <param name="enable"></param>
+        private void ChangeChildControlsStatus(Control control, bool enable)
+        {
+            ChangeChildControlsStatus(control, enable, true, false);
         }
 
         /// <summary>
