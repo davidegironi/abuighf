@@ -1,7 +1,7 @@
 @echo off
 
 set dbname=abs_set
-set dbhostname=192.168.1.226
+set dbhostname=absql01d
 set dbusername=sa
 set dbpassword=123456
 set filename=SettingsImport.xml
