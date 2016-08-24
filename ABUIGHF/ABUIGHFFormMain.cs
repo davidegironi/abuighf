@@ -415,7 +415,8 @@ namespace AB.UI.GHF
         /// <param name="toolStripStatusLabel"></param>
         private void UserLoginToolStripStatusLabel_Login(object sender, EventArgs e, ToolStripStatusLabel toolStripStatusLabel)
         {
-            UIGHFApplication.UserLogin.Login();
+            string[] errors = new string[] { };
+            UIGHFApplication.UserLogin.Login(ref errors, null);
             if (!UIGHFApplication.UserLogin.IsLogin)
             {
                 MessageBox.Show(languageBase.mainLoginErrorMessageBoxText, languageBase.mainLoginErrorMessageBoxTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);

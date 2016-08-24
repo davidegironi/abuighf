@@ -726,7 +726,8 @@ namespace AB.UI.GHF
             }
 
             //try to login
-            uighfApplication.UserLogin.Login();
+            string[] errors = new string[] { };
+            uighfApplication.UserLogin.Login(ref errors, null);
             ReloadAfterUserLogin(uighfApplication);
 
             Form form = (Form)Activator.CreateInstance(uighfApplication.m_entryFormType, uighfApplication.m_entryFormParameters);
