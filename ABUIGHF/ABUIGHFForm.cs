@@ -28,6 +28,11 @@ namespace AB.UI.GHF
         private bool m_forceFormReload = false;
 
         /// <summary>
+        /// Forces the reload for this form is disabled
+        /// </summary>
+        private bool m_forceFormReloadArmingDisabled = false;
+
+        /// <summary>
         /// Permissions for this form
         /// </summary>
         private List<string> m_permissions = new List<string>();
@@ -51,6 +56,11 @@ namespace AB.UI.GHF
         /// Additional settings to be used
         /// </summary>
         public List<ABSettingsClient.SettingsSchema.Setting> customSettingsSchema = new List<ABSettingsClient.SettingsSchema.Setting>();
+
+        /// <summary>
+        /// Reload this form when it becames active
+        /// </summary>
+        protected bool ReloadFormOnActive = true;
 
         /// <summary>
         /// Check if the form is loaded for the first time
@@ -1292,7 +1302,8 @@ namespace AB.UI.GHF
             //reload on form activation
             if (m_forceFormReload)
             {
-                this.OnLoad(e);
+                if (ReloadFormOnActive && !UIGHFApplication.IsEditing)
+                    this.OnLoad(e);
                 m_forceFormReload = false;
             }
         }
@@ -1305,7 +1316,9 @@ namespace AB.UI.GHF
         private void Form_Deactivate(object sender, EventArgs e)
         {
             //arm reload on form activation
-            m_forceFormReload = true;
+            if (!m_forceFormReloadArmingDisabled)
+                m_forceFormReload = true;
+            m_forceFormReloadArmingDisabled = false;
         }
 
         /// <summary>
@@ -1324,7 +1337,7 @@ namespace AB.UI.GHF
             //check permission
             if (!CheckFormPermission(languageBase.formPermissionsDeniedResourceText))
             {
-                this.Shown += new EventHandler(delegate(object sender2, EventArgs e2) { this.Close(); });
+                this.Shown += new EventHandler(delegate (object sender2, EventArgs e2) { this.Close(); });
             }
         }
 
@@ -2169,6 +2182,7 @@ namespace AB.UI.GHF
                         LoggerEvents.Log(ABLoggerEvents.Level.INFO, this.GetType().Name + "-" + tabElement.TabPageElement.Name, "RemoveClick", "Remove is clicked", DateTime.Now.AddDays((int)UIGHFApplication.LoggerEventsExpirationDays));
                 }
 
+                m_forceFormReloadArmingDisabled = true;
                 if (MessageBox.Show((elselecteditems != null && elselecteditems.Count() > 1 ? languageBase.formDeleteManyMessageBoxText : languageBase.formDeleteMessageBoxText), languageBase.formDeleteMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                 {
                     if (elselecteditems != null && elselecteditems.Count() > 1)
@@ -2718,7 +2732,10 @@ namespace AB.UI.GHF
             }
             else if (action == EditingMode.D || action == EditingMode.R || action == EditingMode.childD || action == EditingMode.childR)
             {
-                UIGHFApplication.IsEditing = false;
+                if (action == EditingMode.D || action == EditingMode.childD)
+                    UIGHFApplication.IsEditing = true;
+                else
+                    UIGHFApplication.IsEditing = false;
 
                 foreach (TabPage tabPage in TabControlMain.TabPages)
                 {
