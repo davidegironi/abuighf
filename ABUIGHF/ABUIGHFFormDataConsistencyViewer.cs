@@ -114,6 +114,8 @@ namespace AB.UI.GHF
             //load rows
             foreach (KeyValuePair<string, object> o in originalValues)
             {
+                object originalValue = null;
+                object currentValue = null;
                 VDataConsistencyComparerColumns itemColumn = new VDataConsistencyComparerColumns();
                 itemColumn.fieldName = o.Key;
                 itemColumn.fieldNameV = o.Key;
@@ -124,8 +126,9 @@ namespace AB.UI.GHF
                         itemColumn.fieldNameV = parseFieldNameDict.Where(r => r.Key == o.Key).FirstOrDefault().Value;
                     }
                 }
-                itemColumn.originalValue = originalValues.Where(r => r.Key == o.Key).FirstOrDefault().Value.ToString();
-                itemColumn.originalValueV = (itemColumn.originalValue.Length > 100 ? itemColumn.originalValue.Substring(0, 100) + "..." : itemColumn.originalValue);
+                originalValue = originalValues.Where(r => r.Key == o.Key).FirstOrDefault().Value;
+                itemColumn.originalValue = (originalValue != null ? originalValue.ToString() : null);
+                itemColumn.originalValueV = (originalValue != null ? (itemColumn.originalValue.ToString().Length > 100 ? itemColumn.originalValue.ToString().Substring(0, 100) + "..." : itemColumn.originalValue.ToString()) : null);
                 if (parseFieldValuesFunc != null)
                 {
                     Func<object, string> func = parseFieldValuesFunc.FirstOrDefault(r => r.Key == o.Key).Value;
@@ -133,13 +136,15 @@ namespace AB.UI.GHF
                     {
                         try
                         {
-                            itemColumn.originalValueV = func(originalValues.Where(r => r.Key == o.Key).FirstOrDefault().Value.ToString());
+                            originalValue = originalValues.Where(r => r.Key == o.Key).FirstOrDefault().Value;
+                            itemColumn.originalValueV = (originalValue != null ? func(originalValue.ToString()) : null);
                         }
                         catch { }
                     }
                 }
-                itemColumn.currentValue = currentValues.Where(r => r.Key == o.Key).FirstOrDefault().Value.ToString();
-                itemColumn.currentValueV = (itemColumn.currentValue.Length > 100 ? itemColumn.currentValue.Substring(0, 100) + "..." : itemColumn.currentValue);
+                currentValue = currentValues.Where(r => r.Key == o.Key).FirstOrDefault().Value;
+                itemColumn.currentValue = (currentValue != null ? currentValue.ToString() : null);
+                itemColumn.currentValueV = (currentValue != null ? (itemColumn.currentValue.ToString().Length > 100 ? itemColumn.currentValue.ToString().Substring(0, 100) + "..." : itemColumn.currentValue.ToString()) : null);
                 if (parseFieldValuesFunc != null)
                 {
                     Func<object, string> func = parseFieldValuesFunc.FirstOrDefault(r => r.Key == o.Key).Value;
@@ -147,15 +152,14 @@ namespace AB.UI.GHF
                     {
                         try
                         {
-                            itemColumn.currentValueV = func(currentValues.Where(r => r.Key == o.Key).FirstOrDefault().Value.ToString());
+                            currentValue = currentValues.Where(r => r.Key == o.Key).FirstOrDefault().Value;
+                            itemColumn.currentValueV = (currentValue != null ? func(currentValue.ToString()) : null);
                         }
                         catch { }
                     }
                 }
-
                 itemsColumns.Add(itemColumn);
             }
-
 
             //build the view datatable
             dataTableColumns = new DataTable();
