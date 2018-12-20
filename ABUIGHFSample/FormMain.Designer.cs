@@ -40,6 +40,7 @@
             this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.statusStrip_main = new System.Windows.Forms.StatusStrip();
             this.toolStripStatusLabel_userlogin = new System.Windows.Forms.ToolStripStatusLabel();
+            this.fitAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip_main.SuspendLayout();
             this.statusStrip_main.SuspendLayout();
             this.SuspendLayout();
@@ -76,13 +77,14 @@
             // tagsToolStripMenuItem
             // 
             this.tagsToolStripMenuItem.Name = "tagsToolStripMenuItem";
-            this.tagsToolStripMenuItem.Size = new System.Drawing.Size(44, 20);
+            this.tagsToolStripMenuItem.Size = new System.Drawing.Size(43, 20);
             this.tagsToolStripMenuItem.Text = "Tags";
             this.tagsToolStripMenuItem.Click += new System.EventHandler(this.tagsToolStripMenuItem_Click);
             // 
             // windowsToolStripMenuItem
             // 
             this.windowsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.fitAllToolStripMenuItem,
             this.minimizeAllToolStripMenuItem,
             this.closeAllToolStripMenuItem});
             this.windowsToolStripMenuItem.Name = "windowsToolStripMenuItem";
@@ -92,14 +94,14 @@
             // minimizeAllToolStripMenuItem
             // 
             this.minimizeAllToolStripMenuItem.Name = "minimizeAllToolStripMenuItem";
-            this.minimizeAllToolStripMenuItem.Size = new System.Drawing.Size(140, 22);
+            this.minimizeAllToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
             this.minimizeAllToolStripMenuItem.Text = "Minimize All";
             this.minimizeAllToolStripMenuItem.Click += new System.EventHandler(this.minimizeAllToolStripMenuItem_Click);
             // 
             // closeAllToolStripMenuItem
             // 
             this.closeAllToolStripMenuItem.Name = "closeAllToolStripMenuItem";
-            this.closeAllToolStripMenuItem.Size = new System.Drawing.Size(140, 22);
+            this.closeAllToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
             this.closeAllToolStripMenuItem.Text = "Close All";
             this.closeAllToolStripMenuItem.Click += new System.EventHandler(this.closeAllToolStripMenuItem_Click);
             // 
@@ -132,6 +134,13 @@
             this.toolStripStatusLabel_userlogin.Name = "toolStripStatusLabel_userlogin";
             this.toolStripStatusLabel_userlogin.Size = new System.Drawing.Size(56, 17);
             this.toolStripStatusLabel_userlogin.Text = "userlogin";
+            // 
+            // fitAllToolStripMenuItem
+            // 
+            this.fitAllToolStripMenuItem.Name = "fitAllToolStripMenuItem";
+            this.fitAllToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
+            this.fitAllToolStripMenuItem.Text = "Fit All";
+            this.fitAllToolStripMenuItem.Click += new System.EventHandler(this.fitAllToolStripMenuItem_Click);
             // 
             // FormMain
             // 
@@ -171,6 +180,7 @@
         private System.Windows.Forms.ToolStripMenuItem minimizeAllToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem closeAllToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem postsToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem fitAllToolStripMenuItem;
     }
 }
 
