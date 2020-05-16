@@ -111,6 +111,11 @@ namespace AB.UI.GHF
             public bool displaySplashScreen;
 
             /// <summary>
+            /// Global IsEditing Blocker enabler
+            /// </summary>
+            public bool isEditingBlockEnabled;
+
+            /// <summary>
             /// Enable or disable the custom exception handler
             /// </summary>
             public bool isStackTracerEnabled;
@@ -218,6 +223,7 @@ namespace AB.UI.GHF
             /// <param name="entryFormType"></param>
             /// <param name="entryFormParameters"></param>
             /// <param name="displaySplashScreen"></param>
+            /// <param name="isEditingBlockEnabled"></param>
             /// <param name="isStackTracerEnabled"></param>
             /// <param name="isStackTracerSenderEnabled"></param>
             /// <param name="stackTracerSenderMail"></param>
@@ -252,6 +258,7 @@ namespace AB.UI.GHF
                 Type entryFormType,
                 object[] entryFormParameters,
                 bool displaySplashScreen,
+                bool isEditingBlockEnabled,
                 bool isStackTracerEnabled,
                 bool isStackTracerSenderEnabled,
                 string stackTracerSenderMail,
@@ -286,6 +293,7 @@ namespace AB.UI.GHF
                 this.entryFormType = entryFormType;
                 this.entryFormParameters = entryFormParameters;
                 this.displaySplashScreen = displaySplashScreen;
+                this.isEditingBlockEnabled = isEditingBlockEnabled;
                 this.isStackTracerEnabled = isStackTracerEnabled;
                 this.isStackTracerSenderEnabled = isStackTracerSenderEnabled;
                 this.stackTracerSenderMail = stackTracerSenderMail;
@@ -308,9 +316,19 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
+        /// Check if is Editing Block is enabled
+        /// </summary>
+        public bool IsEditingBlockEnabled { get; set; }
+
+        /// <summary>
         /// Check if any form is Editing
         /// </summary>
         public bool IsEditing { get; set; }
+
+        /// <summary>
+        /// Set last editing form
+        /// </summary>
+        internal string LastEditingName { get; set; }
 
         /// <summary>
         /// Application Version
@@ -553,6 +571,9 @@ namespace AB.UI.GHF
 
             //set splash screen display
             m_displaySplashScreen = applicationConfig.displaySplashScreen;
+
+            //set is editing block enabler
+            IsEditingBlockEnabled = applicationConfig.isEditingBlockEnabled;
 
             //set license level and filename
             LicenseLevel = applicationConfig.licenseLevel;

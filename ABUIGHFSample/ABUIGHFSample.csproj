@@ -78,9 +78,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\packages\Ext\ABSettingsClient\ABSettingsClient.dll</HintPath>
     </Reference>
-    <Reference Include="AdvancedDataGridView, Version=1.0.17101.9, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABLoggerSQLEntityUI\AdvancedDataGridView.dll</HintPath>
+    <Reference Include="AdvancedDataGridView, Version=1.1.23013.3, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\DG.AdvancedDataGridView.1.1.23013.3\lib\net40\AdvancedDataGridView.dll</HintPath>
+      <Private>True</Private>
     </Reference>
     <Reference Include="IABUserLogin, Version=1.0.18109.3, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -207,6 +207,7 @@
     <None Include="App.Release.config">
       <DependentUpon>App.config</DependentUpon>
     </None>
+    <None Include="packages.config" />
     <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.blogs.datasource" />
     <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.comments.datasource" />
     <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.commentsuseful.datasource" />

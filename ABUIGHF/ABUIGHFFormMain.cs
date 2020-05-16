@@ -19,11 +19,6 @@ namespace AB.UI.GHF
         protected ABUIGHFApplication UIGHFApplication { get; private set; }
 
         /// <summary>
-        /// Check if is Editing Mode enabled
-        /// </summary>
-        protected bool CheckIsEditing { get; private set; }
-
-        /// <summary>
         /// Check if is form can close
         /// </summary>
         protected bool CheckIsClosing { get; private set; }
@@ -53,13 +48,11 @@ namespace AB.UI.GHF
         /// Initialize the Main form
         /// </summary>
         /// <param name="uighfApplication"></param>
-        /// <param name="checkIsEditing"></param>
         /// <param name="checkIsLogin"></param>
-        public void Initialize(ABUIGHFApplication uighfApplication, bool checkIsEditing, bool checkIsLogin)
+        public void Initialize(ABUIGHFApplication uighfApplication, bool checkIsLogin)
         {
             UIGHFApplication = uighfApplication;
 
-            CheckIsEditing = checkIsEditing;
             CheckIsLogin = checkIsLogin;
 
             //set language
@@ -70,12 +63,12 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
-        /// Initialize the Main form, set default value of check Editing Mode and Is Login to true
+        /// Initialize the Main form, set default value of Is Login to true
         /// </summary>
         /// <param name="uighfApplication"></param>
         public void Initialize(ABUIGHFApplication uighfApplication)
         {
-            Initialize(uighfApplication, true, true);
+            Initialize(uighfApplication, true);
         }
 
         /// <summary>
@@ -94,13 +87,12 @@ namespace AB.UI.GHF
         /// Menu item Exit application click
         /// </summary>
         /// <param name="s"></param>
-        /// <param name="checkIsEditing"></param>
-        public void ExitApplication(object s, bool checkIsEditing)
+        public void ExitApplication(object s)
         {
             if (UIGHFApplication == null)
                 return;
 
-            if (checkIsEditing && UIGHFApplication.IsEditing)
+            if (UIGHFApplication.IsEditingBlockEnabled && UIGHFApplication.IsEditing)
                 return;
 
             if (MessageBox.Show(languageBase.mainExitMessageBoxText, languageBase.mainExitMessageBoxTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
@@ -115,51 +107,29 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
-        /// Menu item Exit application click, use default value to check Editing Mode
-        /// </summary>
-        /// <param name="s"></param>
-        public void ExitApplication(object s)
-        {
-            ExitApplication(s, CheckIsEditing);
-        }
-
-        /// <summary>
         /// Form closing handler helper
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        /// <param name="checkIsEditing"></param>
-        public void FormClosingHandler(object sender, FormClosingEventArgs e, bool checkIsEditing)
-        {
-            if (!CheckIsClosing)
-            {
-                e.Cancel = true;
-                ExitApplication(sender, checkIsEditing);
-            }
-        }
-
-        /// <summary>
-        /// Form closing handler helper, use default value to check Editing Mode
-        /// </summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         public void FormClosingHandler(object sender, FormClosingEventArgs e)
         {
-            FormClosingHandler(sender, e, CheckIsEditing);
+            if (!CheckIsClosing)
+            {
+                e.Cancel = true;
+                ExitApplication(sender);
+            }
         }
 
         /// <summary>
         /// Menu item Minimize All forms click
         /// </summary>
         /// <param name="s"></param>
-        /// <param name="checkIsEditing"></param>
-        public void MinimizeAllForms(object s, bool checkIsEditing)
+        public void MinimizeAllForms(object s)
         {
             if (UIGHFApplication == null)
                 return;
 
-            if (checkIsEditing && UIGHFApplication.IsEditing)
+            if (UIGHFApplication.IsEditingBlockEnabled && UIGHFApplication.IsEditing)
                 return;
 
             foreach (Form fa in (s as Form).MdiChildren)
@@ -169,25 +139,15 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
-        /// Menu item Minimize All forms click, use default value to check Editing Mode
-        /// </summary>
-        /// <param name="s"></param>
-        public void MinimizeAllForms(object s)
-        {
-            MinimizeAllForms(s, CheckIsEditing);
-        }
-
-        /// <summary>
         /// Menu item Close All forms click
         /// </summary>
         /// <param name="s"></param>
-        /// <param name="checkIsEditing"></param>
-        public void CloseAllForms(object s, bool checkIsEditing)
+        public void CloseAllForms(object s)
         {
             if (UIGHFApplication == null)
                 return;
 
-            if (checkIsEditing && UIGHFApplication.IsEditing)
+            if (UIGHFApplication.IsEditingBlockEnabled && UIGHFApplication.IsEditing)
                 return;
 
             foreach (Form fa in (s as Form).MdiChildren)
@@ -197,25 +157,15 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
-        /// Menu item Close All forms click, use default value to check Editing Mode
-        /// </summary>
-        /// <param name="s"></param>
-        public void CloseAllForms(object s)
-        {
-            CloseAllForms(s, CheckIsEditing);
-        }
-
-        /// <summary>
         /// Menu item Fit All forms click
         /// </summary>
         /// <param name="s"></param>
-        /// <param name="checkIsEditing"></param>
-        public void FitAllForms(object s, bool checkIsEditing)
+        public void FitAllForms(object s)
         {
             if (UIGHFApplication == null)
                 return;
 
-            if (checkIsEditing && UIGHFApplication.IsEditing)
+            if (UIGHFApplication.IsEditingBlockEnabled && UIGHFApplication.IsEditing)
                 return;
 
             //get max value for minimum width and height
@@ -318,35 +268,17 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
-        /// Menu item Fit All forms click, use default value to check Editing Mode
-        /// </summary>
-        /// <param name="s"></param>
-        public void FitAllForms(object s)
-        {
-            FitAllForms(s, CheckIsEditing);
-        }
-
-        /// <summary>
         /// Show the About form
         /// </summary>
-        /// <param name="checkIsEditing"></param>
-        public void DisplayAbout(bool checkIsEditing)
+        public void DisplayAbout()
         {
             if (UIGHFApplication == null)
                 return;
 
-            if (checkIsEditing && UIGHFApplication.IsEditing)
+            if (UIGHFApplication.IsEditingBlockEnabled && UIGHFApplication.IsEditing)
                 return;
 
             new ABUIGHFFormAbout(UIGHFApplication.AppProduct, UIGHFApplication.AppVersion, UIGHFApplication.AppCompany, UIGHFApplication.AppCopyright, UIGHFApplication.AppWeblink, UIGHFApplication.LicenseOwner, UIGHFApplication.AboutLogo, languageBase).ShowDialog();
-        }
-
-        /// <summary>
-        /// Show the About form, use default value to check Editing Mode
-        /// </summary>
-        public void DisplayAbout()
-        {
-            DisplayAbout(CheckIsEditing);
         }
 
         /// <summary>
@@ -354,16 +286,15 @@ namespace AB.UI.GHF
         /// </summary>
         /// <param name="s"></param>
         /// <param name="t"></param>
-        /// <param name="checkIsEditing"></param>
         /// <param name="checkIsLogin"></param>
         /// <param name="args"></param>
         /// <returns></returns>
-        public Form ShowForm(object s, Type t, bool checkIsEditing, bool checkIsLogin, params object[] args)
+        public Form ShowForm(object s, Type t, bool checkIsLogin, params object[] args)
         {
             if (UIGHFApplication == null)
                 return null;
 
-            if (checkIsEditing && UIGHFApplication.IsEditing)
+            if (UIGHFApplication.IsEditingBlockEnabled && UIGHFApplication.IsEditing)
                 return null;
 
             if (checkIsLogin && !UIGHFApplication.UserLogin.IsLogin)
@@ -403,7 +334,7 @@ namespace AB.UI.GHF
         }
 
         /// <summary>
-        /// Show a Form, use default value to check Editing Mode and Is Login
+        /// Show a Form, use default value to check Is Login
         /// </summary>
         /// <param name="s"></param>
         /// <param name="t"></param>
@@ -411,18 +342,18 @@ namespace AB.UI.GHF
         /// <returns></returns>
         public Form ShowForm(object s, Type t, params object[] args)
         {
-            return ShowForm(s, t, CheckIsEditing, CheckIsLogin, args);
+            return ShowForm(s, t, CheckIsLogin, args);
         }
 
         /// <summary>
-        /// Show a Form, use default value to check Editing Mode and Is Login
+        /// Show a Form, use default value to check Is Login
         /// </summary>
         /// <param name="s"></param>
         /// <param name="t"></param>
         /// <returns></returns>
         public Form ShowForm(object s, Type t)
         {
-            return ShowForm(s, t, CheckIsEditing, CheckIsLogin);
+            return ShowForm(s, t, CheckIsLogin);
         }
 
         /// <summary>
@@ -469,8 +400,8 @@ namespace AB.UI.GHF
         /// <param name="toolStripStatusLabel"></param>
         public void InitializeUserLoginToolStripStatusLabel(ToolStripStatusLabel toolStripStatusLabel)
         {
-            //attach MouseUpd event (login / logout)
-            toolStripStatusLabel.MouseUp += new System.Windows.Forms.MouseEventHandler((sender, e) => UserLoginToolStripStatusLabel_MouseUp(sender, e, CheckIsEditing, toolStripStatusLabel));
+            //attach MouseUp event (login / logout)
+            toolStripStatusLabel.MouseUp += new System.Windows.Forms.MouseEventHandler((sender, e) => UserLoginToolStripStatusLabel_MouseUp(sender, e, toolStripStatusLabel));
 
             //set text
             UserLoginToolStripStatusLabel_setText(toolStripStatusLabel);
@@ -497,14 +428,13 @@ namespace AB.UI.GHF
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        /// <param name="checkIsEditing"></param>
         /// <param name="toolStripStatusLabel"></param>
-        private void UserLoginToolStripStatusLabel_MouseUp(object sender, MouseEventArgs e, bool checkIsEditing, ToolStripStatusLabel toolStripStatusLabel)
+        private void UserLoginToolStripStatusLabel_MouseUp(object sender, MouseEventArgs e, ToolStripStatusLabel toolStripStatusLabel)
         {
             if (UIGHFApplication == null)
                 return;
 
-            if (checkIsEditing && UIGHFApplication.IsEditing)
+            if (UIGHFApplication.IsEditingBlockEnabled && UIGHFApplication.IsEditing)
                 return;
 
             if (e.Button == MouseButtons.Right)
@@ -568,7 +498,7 @@ namespace AB.UI.GHF
             }
             else
             {
-                CloseAllForms(this, CheckIsEditing);
+                CloseAllForms(this);
 
                 //reload user
                 ABUIGHFApplication.ReloadAfterUserLogin(UIGHFApplication);

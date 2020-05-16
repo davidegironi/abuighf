@@ -160,6 +160,5 @@ namespace AB.UIGHFSample
 
         #endregion
 
-
     }
 }
