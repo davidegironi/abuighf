@@ -547,6 +547,8 @@ namespace AB.UI.GHF
             //get the current user
             UserLogin = ABUserLoginInstantiator.CreateUserLoginInstance(applicationConfig.userLoginPath, applicationConfig.userLoginArgs);
 
+            var q = Assembly.GetCallingAssembly();
+
             //get app info
             AppVersion = Assembly.GetCallingAssembly().GetName().Version.ToString();
             AppName = Assembly.GetCallingAssembly().GetName().Name.ToString();

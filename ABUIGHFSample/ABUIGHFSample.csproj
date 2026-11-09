@@ -1,285 +1,150 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk;Microsoft.NET.Sdk.Publish">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{D16C21AC-CC04-4AF4-9870-0847B9D7DDB2}</ProjectGuid>
-    <OutputType>WinExe</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <TargetFrameworks>net452</TargetFrameworks>
     <RootNamespace>AB.UIGHFSample</RootNamespace>
-    <AssemblyName>ABUIGHFSample</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile />
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <Version>1.3.30307.0</Version>
+    <AssemblyVersion>1.3.30307.0</AssemblyVersion>
+    <FileVersion>1.3.30307.0</FileVersion>
+    <Title>DGUIGHF Sample</Title>
+    <Product>ABUIGHF Sample</Product>
+    <Authors>Davide Gironi</Authors>
+    <Company>AB</Company>
+    <Copyright>Copyright (c) Davide Gironi, 2015</Copyright>
     <ApplicationIcon>ico_window.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="ABDataConcurrencyHelper, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABDataConcurrencyHelper\ABDataConcurrencyHelper.dll</HintPath>
-    </Reference>
-    <Reference Include="ABDataLoggedModel, Version=1.0.18216.7, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABDataLoggedModel\ABDataLoggedModel.dll</HintPath>
-    </Reference>
-    <Reference Include="ABDataModel, Version=1.0.18216.7, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABDataModel\ABDataModel.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLicense, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABLicense\ABLicense.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerEvents, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABLoggerEvents\ABLoggerEvents.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerSQL, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABLoggerSQL\ABLoggerSQL.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerSQLEntity, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABLoggerSQLEntity\ABLoggerSQLEntity.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerSQLEntityUI, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABLoggerSQLEntityUI\ABLoggerSQLEntityUI.dll</HintPath>
-    </Reference>
-    <Reference Include="ABPermissionsClient, Version=1.1.18110.5, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABPermissionsClient\ABPermissionsClient.dll</HintPath>
-    </Reference>
-    <Reference Include="ABSettingsClient, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABSettingsClient\ABSettingsClient.dll</HintPath>
-    </Reference>
-    <Reference Include="AdvancedDataGridView, Version=1.1.25411.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\DG.AdvancedDataGridView.1.1.25411.9\lib\net40\AdvancedDataGridView.dll</HintPath>
-    </Reference>
-    <Reference Include="IABUserLogin, Version=1.0.18109.3, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\IABUserLogin\IABUserLogin.dll</HintPath>
-    </Reference>
-    <Reference Include="MongoDB.Bson, Version=1.10.0.62, Culture=neutral, PublicKeyToken=f686731cfb9cc103, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABLoggerEvents\MongoDB.Bson.dll</HintPath>
-    </Reference>
-    <Reference Include="MongoDB.Driver, Version=1.10.0.62, Culture=neutral, PublicKeyToken=f686731cfb9cc103, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\Ext\ABLoggerEvents\MongoDB.Driver.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.configuration" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="FormBlogs.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormBlogs.Designer.cs">
-      <DependentUpon>FormBlogs.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormMain.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormMain.Designer.cs">
-      <DependentUpon>FormMain.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormPosts.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormPosts.Designer.cs">
-      <DependentUpon>FormPosts.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormTags.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormTags.Designer.cs">
-      <DependentUpon>FormTags.cs</DependentUpon>
-    </Compile>
-    <Compile Include="MessageBoxSample.cs" />
-    <Compile Include="Objects\View\VCBlogs.cs" />
-    <Compile Include="Objects\View\VPostsToTags.cs" />
-    <Compile Include="Objects\View\VPostsAdditionals.cs" />
-    <Compile Include="Objects\View\VCommentsUseful.cs" />
-    <Compile Include="Objects\View\VComments.cs" />
-    <Compile Include="Objects\View\VPosts.cs" />
-    <Compile Include="Objects\View\VBlogs.cs" />
-    <Compile Include="Objects\View\VTags.cs" />
-    <Compile Include="Program.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="FormBlogs.resx">
-      <DependentUpon>FormBlogs.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormMain.resx">
-      <DependentUpon>FormMain.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormPosts.resx">
-      <DependentUpon>FormPosts.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormTags.resx">
-      <DependentUpon>FormTags.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <None Include="ABPermissionsImportBuilder.bat">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ABPermissionsImportBuilder.config.bat">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ABPermissionsImporter.bat">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ABPermissionsImporter.config.bat">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ABSettingsImportBuilder.bat">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ABSettingsImportBuilder.config.bat">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ABSettingsImporter.bat">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ABSettingsImporter.config.bat">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="ABUIGHFSample.exe.lic">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="App.config">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="App.Debug.config">
-      <DependentUpon>App.config</DependentUpon>
-    </None>
-    <None Include="App.Release.config">
-      <DependentUpon>App.config</DependentUpon>
-    </None>
-    <None Include="packages.config" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.blogs.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.comments.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.commentsuseful.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.posts.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.postsadditionals.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.poststotags.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Model.Entity.tags.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Objects.View.VBlogs.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Objects.View.VCBlogs.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Objects.View.VComments.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Objects.View.VCommentsUseful.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Objects.View.VPosts.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Objects.View.VPostsAdditionals.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Objects.View.VPostsToTags.datasource" />
-    <None Include="Properties\DataSources\AB.UIGHFSample.Objects.View.VTags.datasource" />
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\ABUIGHFSampleModel\ABUIGHFSampleModel.csproj">
-      <Project>{a4e05e50-ce21-4155-b753-695011faa326}</Project>
-      <Name>ABUIGHFSampleModel</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\ABUIGHF\ABUIGHF.csproj">
-      <Project>{f72e8957-e3bc-4c3c-8b53-379998f44de2}</Project>
-      <Name>ABUIGHF</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <EmbeddedResource Include="about_logoimg.png" />
-    <None Include="lang\entst.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
+    <Content Include="ico_window.ico" />
+    <EmbeddedResource Include="splashscreen_logo.png" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="..\packages\Ext\ABUserLoginFaker\ABUserLoginFaker.dll">
       <Link>ABUserLoginFaker.dll</Link>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="ico_window.ico" />
-    <EmbeddedResource Include="splashscreen_logo.png" />
   </ItemGroup>
-  <ItemGroup />
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PostBuildEvent>if exist "$(ProjectDir)ABPermissionsImporter.config.Debug.bat" xcopy "$(ProjectDir)ABPermissionsImporter.config.Debug.bat" "$(TargetDir)ABPermissionsImporter.config.bat" /v /y
-if exist "$(ProjectDir)ABSettingsImporter.config.Debug.bat" xcopy "$(ProjectDir)ABSettingsImporter.config.Debug.bat" "$(TargetDir)ABSettingsImporter.config.bat" /v /y
-for /F "tokens=1* delims=" %25%25f in ('type "$(ProjectDir)..\..\ABUserLoginPack\ABUserLoginPack\$(OutDir)\ABUserLogin.txt"') do xcopy "$(ProjectDir)..\..\ABUserLoginPack\ABUserLoginPack\$(OutDir)%25%25f" "$(TargetDir)" /i /y</PostBuildEvent>
-  </PropertyGroup>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
-  <UsingTask TaskName="TransformXml" AssemblyFile="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Web\Microsoft.Web.Publishing.Tasks.dll" />
-  <Target Name="AfterCompile" Condition="Exists('App.$(Configuration).config')">
-    <!--Generate transformed app config in the intermediate directory-->
-    <TransformXml Source="App.config" Destination="$(IntermediateOutputPath)$(TargetFileName).config" Transform="App.$(Configuration).config" />
-    <!--Force build process to use the transformed configuration file from now on.-->
+  <ItemGroup>
+    <None Update="ABPermissionsImportBuilder.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABPermissionsImportBuilder.config.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABPermissionsImporter.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABPermissionsImporter.config.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABPermissionsImporter.config.Debug.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABSettingsImportBuilder.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABSettingsImportBuilder.config.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABSettingsImporter.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABSettingsImporter.config.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABSettingsImporter.config.Debug.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ABUIGHFSample.exe.lic">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="App.Debug.config">
+      <DependentUpon>App.config</DependentUpon>
+    </None>
+    <None Update="App.Release.config">
+      <DependentUpon>App.config</DependentUpon>
+    </None>
+    <None Update="lang\entst.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <Target Name="ApplyConfigurationConfigFile" AfterTargets="PrepareForBuild" Condition="Exists('App.$(Configuration).config')">
     <ItemGroup>
       <AppConfigWithTargetPath Remove="App.config" />
       <AppConfigWithTargetPath Include="$(IntermediateOutputPath)$(TargetFileName).config">
         <TargetPath>$(TargetFileName).config</TargetPath>
       </AppConfigWithTargetPath>
     </ItemGroup>
+    <TransformXml Source="App.config" Destination="$(IntermediateOutputPath)$(TargetFileName).config" Transform="App.$(Configuration).config" />
   </Target>
-  <!--Override After Publish to support ClickOnce AfterPublish. Target replaces the untransformed config file copied to the deployment directory with the transformed one.-->
-  <Target Name="AfterPublish">
-    <PropertyGroup>
-      <DeployedConfig>$(_DeploymentApplicationDir)$(TargetName)$(TargetExt).config$(_DeploymentFileMappingExtension)</DeployedConfig>
-    </PropertyGroup>
-    <!--Publish copies the untransformed App.config to deployment directory so overwrite it-->
-    <Copy Condition="Exists('$(DeployedConfig)')" SourceFiles="$(IntermediateOutputPath)$(TargetFileName).config" DestinationFiles="$(DeployedConfig)" />
-  </Target>
+  <ItemGroup>
+    <PackageReference Include="DG.AdvancedDataGridView" Version="1.1.25411.9" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ABUIGHFSampleModel\ABUIGHFSampleModel.csproj" />
+    <ProjectReference Include="..\ABUIGHF\ABUIGHF.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="ABDataConcurrencyHelper, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABDataConcurrencyHelper\ABDataConcurrencyHelper.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABDataLoggedModel, Version=1.0.18216.7, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABDataLoggedModel\ABDataLoggedModel.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABDataModel, Version=1.0.18216.7, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABDataModel\ABDataModel.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABLicense, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABLicense\ABLicense.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABLoggerEvents, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABLoggerEvents\ABLoggerEvents.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABLoggerSQL, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABLoggerSQL\ABLoggerSQL.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABLoggerSQLEntity, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABLoggerSQLEntity\ABLoggerSQLEntity.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABLoggerSQLEntityUI, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABLoggerSQLEntityUI\ABLoggerSQLEntityUI.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABPermissionsClient, Version=1.1.18110.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABPermissionsClient\ABPermissionsClient.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="ABSettingsClient, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABSettingsClient\ABSettingsClient.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="IABUserLogin, Version=1.0.18109.3, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\IABUserLogin\IABUserLogin.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="MongoDB.Bson, Version=1.10.0.62, Culture=neutral, PublicKeyToken=f686731cfb9cc103, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABLoggerEvents\MongoDB.Bson.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="MongoDB.Driver, Version=1.10.0.62, Culture=neutral, PublicKeyToken=f686731cfb9cc103, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ext\ABLoggerEvents\MongoDB.Driver.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
 </Project>

@@ -50,7 +50,7 @@ namespace AB.UI.GHF
         {
             InitializeComponent();
 
-            pictureBox1.Image = (Image)SystemIcons.Error.ToBitmap();
+            pictureBox1.Image = global::AB.UI.GHF.Properties.Resources.systemicon_error;
             pictureBox1.SizeMode = PictureBoxSizeMode.CenterImage;
 
             this.m_ex = ex;

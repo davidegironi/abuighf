@@ -175,7 +175,7 @@
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="abuighftestModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
-        <EntityContainer Name="abuighftestEntities" annotation:LazyLoadingEnabled="true">
+        <EntityContainer Name="abuighftestContext" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="comments" EntityType="abuighftestModel.comments" />
           <EntitySet Name="commentsuseful" EntityType="abuighftestModel.commentsuseful" />
           <EntitySet Name="posts" EntityType="abuighftestModel.posts" />
@@ -358,7 +358,7 @@
     <!-- C-S mapping content -->
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
-        <EntityContainerMapping StorageEntityContainer="abuighftestModelStoreContainer" CdmEntityContainer="abuighftestEntities">
+        <EntityContainerMapping StorageEntityContainer="abuighftestModelStoreContainer" CdmEntityContainer="abuighftestContext">
           <EntitySetMapping Name="comments">
             <EntityTypeMapping TypeName="abuighftestModel.comments">
               <MappingFragment StoreEntitySet="comments">

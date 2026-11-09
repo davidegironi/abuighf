@@ -31,7 +31,7 @@ namespace AB.UIGHFSample.Model
         public ABUIGHFSampleModel(bool loadExtCalls, bool loggerEnabled, string loggerSQLConnectionString, string username, string application, string module, Nullable<int> exprirationdays, bool loggedrecordsexpiresonremove)
             : base()
         {
-            Type contextType = typeof(abuighftestEntities);
+            Type contextType = typeof(abuighftestContext);
             object[] contextParameters = null;
 
             Initialize(loadExtCalls, contextType, contextParameters, loggerEnabled, loggerSQLConnectionString, username, application, module, exprirationdays, loggedrecordsexpiresonremove);

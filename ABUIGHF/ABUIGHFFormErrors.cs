@@ -46,7 +46,7 @@ namespace AB.UI.GHF
 
             this._buttons = buttons;
 
-            pictureBox1.Image = (Image)SystemIcons.Exclamation.ToBitmap();
+            pictureBox1.Image = global::AB.UI.GHF.Properties.Resources.systemicon_exclamation;
             pictureBox1.SizeMode = PictureBoxSizeMode.CenterImage;
 
             if (this._buttons == Buttons.OK)

@@ -13,10 +13,10 @@ namespace AB.UIGHFSample.Model.Entity
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class abuighftestEntities : DbContext
+    public partial class abuighftestContext : DbContext
     {
-        public abuighftestEntities()
-            : base("name=abuighftestEntities")
+        public abuighftestContext()
+            : base("name=abuighftestContext")
         {
         }
     
