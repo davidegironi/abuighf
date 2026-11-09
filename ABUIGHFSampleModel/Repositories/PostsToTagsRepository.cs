@@ -1,6 +1,10 @@
 ﻿using AB.Data.Model;
-using AB.UIGHFSample.Model.Entity;
 using System.Linq;
+#if NETFRAMEWORK
+using AB.UIGHFSample.Model.Entity;
+#else
+using AB.UIGHFSample.Model.Entity.Models;
+#endif
 
 namespace AB.UIGHFSample.Model
 {

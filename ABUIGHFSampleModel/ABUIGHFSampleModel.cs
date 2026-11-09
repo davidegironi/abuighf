@@ -1,6 +1,15 @@
 ﻿using AB.Data.Model;
+#if NETFRAMEWORK
 using AB.UIGHFSample.Model.Entity;
+#else
+using AB.UIGHFSample.Model.Entity.Context;
+#endif
 using System;
+#if !NETFRAMEWORK
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+#endif
 
 namespace AB.UIGHFSample.Model
 {

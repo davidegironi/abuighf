@@ -1,6 +1,6 @@
-<Project Sdk="Microsoft.NET.Sdk;Microsoft.NET.Sdk.Publish">
+﻿<Project Sdk="Microsoft.NET.Sdk;Microsoft.NET.Sdk.Publish">
   <PropertyGroup>
-    <TargetFrameworks>net452</TargetFrameworks>
+    <TargetFrameworks>net472</TargetFrameworks>
     <RootNamespace>AB.UIGHFSample</RootNamespace>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
@@ -20,12 +20,6 @@
     <EmbeddedResource Include="about_logoimg.png" />
     <Content Include="ico_window.ico" />
     <EmbeddedResource Include="splashscreen_logo.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="..\packages\Ext\ABUserLoginFaker\ABUserLoginFaker.dll">
-      <Link>ABUserLoginFaker.dll</Link>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
   <ItemGroup>
     <None Update="ABPermissionsImportBuilder.bat">
@@ -81,6 +75,7 @@
     <TransformXml Source="App.config" Destination="$(IntermediateOutputPath)$(TargetFileName).config" Transform="App.$(Configuration).config" />
   </Target>
   <ItemGroup>
+    <PackageReference Include="AvioBrain.UserLoginFaker" Version="1.3.32309.1" />
     <PackageReference Include="DG.AdvancedDataGridView" Version="1.1.25411.9" />
   </ItemGroup>
   <ItemGroup>
@@ -88,58 +83,6 @@
     <ProjectReference Include="..\ABUIGHF\ABUIGHF.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="ABDataConcurrencyHelper, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABDataConcurrencyHelper\ABDataConcurrencyHelper.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABDataLoggedModel, Version=1.0.18216.7, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABDataLoggedModel\ABDataLoggedModel.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABDataModel, Version=1.0.18216.7, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABDataModel\ABDataModel.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABLicense, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABLicense\ABLicense.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABLoggerEvents, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABLoggerEvents\ABLoggerEvents.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABLoggerSQL, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABLoggerSQL\ABLoggerSQL.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABLoggerSQLEntity, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABLoggerSQLEntity\ABLoggerSQLEntity.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABLoggerSQLEntityUI, Version=1.0.18216.19, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABLoggerSQLEntityUI\ABLoggerSQLEntityUI.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABPermissionsClient, Version=1.1.18110.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABPermissionsClient\ABPermissionsClient.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="ABSettingsClient, Version=1.0.18110.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABSettingsClient\ABSettingsClient.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="IABUserLogin, Version=1.0.18109.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\IABUserLogin\IABUserLogin.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="MongoDB.Bson, Version=1.10.0.62, Culture=neutral, PublicKeyToken=f686731cfb9cc103, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABLoggerEvents\MongoDB.Bson.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="MongoDB.Driver, Version=1.10.0.62, Culture=neutral, PublicKeyToken=f686731cfb9cc103, processorArchitecture=MSIL">
-      <HintPath>..\packages\Ext\ABLoggerEvents\MongoDB.Driver.dll</HintPath>
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.configuration" />
     <Reference Include="System.Data.DataSetExtensions" />
