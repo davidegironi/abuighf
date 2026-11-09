@@ -1,4 +1,10 @@
-﻿namespace AB.UIGHFSample
+﻿#if NETFRAMEWORK
+using AB.UIGHFSample.Model.Entity;
+#else
+using AB.UIGHFSample.Model.Entity.Models;
+#endif
+
+namespace AB.UIGHFSample
 {
     partial class FormBlogs
     {
@@ -369,7 +375,7 @@
             // 
             // blogsBindingSource
             // 
-            this.blogsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.blogs);
+            this.blogsBindingSource.DataSource = typeof(blogs);
             // 
             // blogs_descriptionTextBox
             // 
@@ -534,7 +540,7 @@
             // 
             // postsBindingSource
             // 
-            this.postsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.posts);
+            this.postsBindingSource.DataSource = typeof(posts);
             // 
             // posts_textTextBox
             // 
@@ -685,7 +691,7 @@
             // 
             // commentsBindingSource
             // 
-            this.commentsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.comments);
+            this.commentsBindingSource.DataSource = typeof(comments);
             // 
             // comments_emailTextBox
             // 
@@ -801,7 +807,7 @@
             // 
             // commentsusefulBindingSource
             // 
-            this.commentsusefulBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.commentsuseful);
+            this.commentsusefulBindingSource.DataSource = typeof(commentsuseful);
             this.commentsusefulBindingSource.CurrentChanged += new System.EventHandler(this.commentsusefulBindingSource_CurrentChanged);
             // 
             // panel_tabPostslist_tabCommentslist_tabCommentsuseful_actions

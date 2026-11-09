@@ -1,7 +1,12 @@
 ﻿using AB.Data.Model.Helpers;
 using AB.UI.GHF;
 using AB.UIGHFSample.Model;
+#if NETFRAMEWORK
 using AB.UIGHFSample.Model.Entity;
+#else
+using AB.UIGHFSample.Model.Entity.Models;
+using AB.UIGHFSample.Model.Entity.Context;
+#endif
 using AB.UIGHFSample.Objects.View;
 using System;
 using System.Collections.Generic;

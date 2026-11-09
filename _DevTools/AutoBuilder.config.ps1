@@ -6,7 +6,7 @@ $solutionName = "ABUIGHF"
 $versionMajor = "1"
 $versionMinor = "3"
 $versionBuild = GetVersionBuild
-$versionRevision = "0"
+$versionRevision = "1"
 #build version number
 $version = GetVersion $versionMajor $versionMinor $versionBuild $versionRevision
 

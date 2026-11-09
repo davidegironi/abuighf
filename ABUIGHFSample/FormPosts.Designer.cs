@@ -1,4 +1,10 @@
-﻿namespace AB.UIGHFSample
+﻿#if NETFRAMEWORK
+using AB.UIGHFSample.Model.Entity;
+#else
+using AB.UIGHFSample.Model.Entity.Models;
+#endif
+
+namespace AB.UIGHFSample
 {
     partial class FormPosts
     {
@@ -250,7 +256,7 @@
             // 
             // postsBindingSource
             // 
-            this.postsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.posts);
+            this.postsBindingSource.DataSource = typeof(posts);
             // 
             // vCBlogsBindingSource
             // 
@@ -456,7 +462,7 @@
             // 
             // postsadditionalsBindingSource
             // 
-            this.postsadditionalsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.postsadditionals);
+            this.postsadditionalsBindingSource.DataSource = typeof(postsadditionals);
             // 
             // panel_tabPostsextra_tabPostsadditionals_actions
             // 
@@ -731,7 +737,7 @@
             // 
             // poststotagsBindingSource
             // 
-            this.poststotagsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.poststotags);
+            this.poststotagsBindingSource.DataSource = typeof(poststotags);
             // 
             // FormPosts
             // 

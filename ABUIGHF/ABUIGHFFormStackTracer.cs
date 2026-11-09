@@ -8,7 +8,8 @@
 using System;
 using System.Drawing;
 using System.IO;
-using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -122,7 +123,7 @@ namespace AB.UI.GHF
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void button_send_Click(object sender, EventArgs e)
+        private async void button_send_Click(object sender, EventArgs e)
         {
             button_details.Enabled = false;
             button_continue.Enabled = false;
@@ -135,7 +136,6 @@ namespace AB.UI.GHF
 
             string fileName = Path.GetTempFileName();
 
-            WebClient cl = new WebClient();
             try
             {
                 FileInfo fileInfo = new FileInfo(fileName);
@@ -147,13 +147,26 @@ namespace AB.UI.GHF
                 streamWriter.Close();
 
                 string filesign = "";
-                using (SHA1Managed sha1 = new SHA1Managed())
+                using (SHA1 sha1 = SHA1.Create())
                 {
                     filesign = BitConverter.ToString(sha1.ComputeHash(Encoding.ASCII.GetBytes((new FileInfo(fileName).Length).ToString() + m_stacktracerServiceSignSeed))).Replace("-", "");
                 }
 
-                byte[] resp = cl.UploadFile(m_stacktracerServiceURI + "?sign=" + filesign, fileName);
-                string rests = System.Text.Encoding.UTF8.GetString(resp);
+                string rests;
+                using (HttpClient client = new HttpClient())
+                using (MultipartFormDataContent content = new MultipartFormDataContent())
+                using (ByteArrayContent fileContent = new ByteArrayContent(File.ReadAllBytes(fileName)))
+                {
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                    content.Add(fileContent, "file", Path.GetFileName(fileName));
+
+                    using (HttpResponseMessage response = await client.PostAsync(m_stacktracerServiceURI + "?sign=" + filesign, content))
+                    {
+                        response.EnsureSuccessStatusCode();
+                        rests = await response.Content.ReadAsStringAsync();
+                    }
+                }
+
                 if (rests.CompareTo("1") == 0)
                 {
                     MessageBox.Show("Thank you for sending us this report, it will help us make better software.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -170,8 +183,6 @@ namespace AB.UI.GHF
             }
             finally
             {
-                cl.Dispose();
-
                 try
                 {
                     if (File.Exists(fileName))

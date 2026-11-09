@@ -1,4 +1,10 @@
-﻿namespace AB.UIGHFSample
+﻿#if NETFRAMEWORK
+using AB.UIGHFSample.Model.Entity;
+#else
+using AB.UIGHFSample.Model.Entity.Models;
+# endif
+
+namespace AB.UIGHFSample
 {
     partial class FormTags
     {
@@ -187,7 +193,7 @@
             // 
             // tagsBindingSource
             // 
-            this.tagsBindingSource.DataSource = typeof(AB.UIGHFSample.Model.Entity.tags);
+            this.tagsBindingSource.DataSource = typeof(tags);
             // 
             // panel_list
             // 
