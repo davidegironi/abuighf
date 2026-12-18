@@ -1,7 +1,7 @@
 About
 ===
 
-**ABUIGHF** is a **UI GUI Helper Framework** built for *.NET WinForms*.
+**ABUIGHF** is a .NET WinForms framework with reusable UI helpers, forms, and application components.
 
 ## Development
 
