@@ -14,8 +14,8 @@
     <ProjectReference Include="..\ABUIGHFSampleModelEFCore\ABUIGHFSampleModelEFCore.csproj" Condition="'$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32417.1" />
-    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32417.1" />
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32418.1" />
+    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32418.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <PackageReference Include="EntityFramework" Version="6.5.2" />
