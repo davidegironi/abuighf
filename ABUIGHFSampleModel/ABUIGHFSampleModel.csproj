@@ -4,9 +4,9 @@
     <OutputType>Library</OutputType>
     <RootNamespace>AB.UIGHFSample.Model</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.3.32420.1</Version>
-    <AssemblyVersion>1.3.32420.1</AssemblyVersion>
-    <FileVersion>1.3.32420.1</FileVersion>
+    <Version>1.3.32421.1</Version>
+    <AssemblyVersion>1.3.32421.1</AssemblyVersion>
+    <FileVersion>1.3.32421.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ABUIGHFSampleModelEFFramework\ABUIGHFSampleModelEFFramework.csproj" Condition="'$(TargetFramework)' == 'net472'" />
@@ -14,8 +14,8 @@
     <ProjectReference Include="..\ABUIGHFSampleModelEFCore\ABUIGHFSampleModelEFCore.csproj" Condition="'$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32420.2" />
-    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32420.2" />
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32421.2" />
+    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32421.2" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <PackageReference Include="EntityFramework" Version="6.5.2" />
